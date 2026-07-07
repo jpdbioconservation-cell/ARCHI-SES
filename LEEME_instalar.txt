@@ -1,0 +1,1 @@
+ARCHI SES — PWA instalable. Sirva la carpeta por HTTP (npx serve o suba a GitHub Pages/Netlify) y use 'Instalar app'. ARCHI_SES_v14.html es autonomo (doble clic).
