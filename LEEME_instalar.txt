@@ -1,1 +1,1 @@
-ARCHI SES — PWA instalable. Sirva la carpeta por HTTP (npx serve o suba a GitHub Pages/Netlify) y use 'Instalar app'. ARCHI_SES_v14.html es autonomo (doble clic).
+ARCHI SES — PWA (archivos externos). Sube TODO el contenido de esta carpeta a GitHub Pages/Netlify (incluido .nojekyll, app.js y jspdf.umd.min.js). Abre la URL en el movil y 'Anadir a pantalla de inicio'.
