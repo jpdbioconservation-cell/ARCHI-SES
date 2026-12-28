@@ -642,14 +642,15 @@ document.getElementById('pvGo').onclick=()=>{
 };
 
 document.getElementById('newBtn').onclick=()=>{
-  if(!confirm('¿Iniciar una nueva evaluación? Se borrarán las respuestas actuales.')) return;
+  if(!confirm(t('confirm_new'))) return;
   for(const k in ANS) delete ANS[k];
   fotoList=[]; lastGeo=null; editingId=null; lastResult=null;
   document.querySelectorAll('input,textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
   renderFotoGallery();
   setToday();
   renderAllChips(); onAnswer(); renderResult();
-  go('eval'); toast('Nueva evaluación');
+  if(typeof dirty!=='undefined') dirty=false;
+  go('eval'); toast(t('new_eval'));
 };
 
 /* ============================================================
@@ -955,8 +956,10 @@ function renderHistory(){
     html+='</div>';
   });
   cont.innerHTML=html;
-  cont.querySelectorAll('.hist-del').forEach(b=>{ b.onclick=()=>{ const id=Number(b.dataset.id); setStore(getStore().filter(x=>x.id!==id)); renderHistory(); }; });
-  cont.querySelectorAll('.hist-reopen').forEach(b=>{ b.onclick=()=>reopenRecord(Number(b.dataset.id)); });
+  cont.querySelectorAll('.hist-del').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); const id=Number(b.dataset.id); if(!confirm(t('confirm_del'))) return; setStore(getStore().filter(x=>x.id!==id)); renderHistory(); if(typeof renderInicio==='function') renderInicio(); }; });
+  cont.querySelectorAll('.hist-reopen').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); const id=Number(b.dataset.id); if(typeof dirty!=='undefined' && dirty && (Object.keys(ANS).length>0||lastResult)){ if(!confirm(t('confirm_reopen_dirty'))) return; } if(!confirm(t('confirm_edit'))) return; reopenRecord(id); }; });
+  cont.querySelectorAll('.hist-item').forEach(it=>{ it.onclick=(e)=>{ if(e.target.closest('.hist-del,.hist-reopen')) return; const idb=it.querySelector('[data-id]'); if(idb && typeof viewRecord==='function') viewRecord(Number(idb.dataset.id)); }; });
+  cont.style.cursor='default';
 }
 
 /* ============================================================
@@ -1930,6 +1933,76 @@ Object.assign(T.de,{
   res_title:"Offizielle Ressourcen", res_sub:"Leitfaden, Buch und Links des Autors",
   res_intro:"Dokumente und Links des Methodenautors und des CNPF. Diese App ist ein inoffizielles Werkzeug, das die Methode anwendet.",
   res_note_html:"<b>Zu Neuigkeiten:</b> Die Methode hat sich seit Drénous offiziellem Leitfaden (2023) nicht geändert, der die Referenz bleibt. Das Neueste ist Öffentlichkeitsarbeit (FOREST4EU-Infoblatt, 2024). Es gibt nur 8 offizielle Schlüssel; diese App gibt keine urheberrechtlich geschützten Illustrationen des Autors wieder.",
+});
+
+/* ---- v17: Inicio, detalle, confirmaciones + renombrado a «Diagnóstico» ---- */
+Object.assign(T.es,{
+  new_eval:"Nuevo diagnóstico", saved_title:"Diagnósticos guardados", t_saved:"Diagnóstico guardado", reopened:"Diagnóstico reabierto",
+  hist_empty:"No hay diagnósticos guardados en este dispositivo.", batch_none:"No hay diagnósticos que exportar.",
+  imp_preview:"El archivo contiene <b>{file}</b> diagnósticos: <b>{new}</b> nuevos y <b>{dup}</b> ya presentes. Ahora tienes <b>{cur}</b>. Al combinar no se pierde nada.",
+  home:"Inicio",
+  ini_new:"Nuevo diagnóstico", ini_new_sub:"Evaluar un árbol con el método ARCHI", ini_recent:"Diagnósticos recientes",
+  ini_see_all:"Ver todos", ini_shortcuts:"Accesos", ini_greeting:"Hola,", ini_welcome:"Bienvenido/a",
+  ini_none:"Aún no hay diagnósticos. Empieza uno nuevo.", ini_foot:"App no oficial · metodología ARCHI © C. Drénou / CNPF-IDF",
+  det_title:"Diagnóstico", det_readonly:"Ficha guardada", det_edit:"Editar", det_delete:"Eliminar",
+  det_species:"Especie", det_tag:"Etiqueta", det_loc:"Localización", det_date:"Fecha",
+  confirm_edit:"¿Reabrir este diagnóstico para editarlo?", confirm_del:"¿Eliminar este diagnóstico? Esta acción no se puede deshacer.",
+  confirm_reopen_dirty:"Tienes un diagnóstico en curso sin guardar. Si continúas, se perderá. ¿Seguir?",
+  confirm_new:"¿Iniciar un nuevo diagnóstico? Se borrarán las respuestas actuales.",
+  exit_title:"Diagnóstico sin guardar", exit_msg:"Tienes un diagnóstico sin guardar. ¿Qué quieres hacer?",
+  exit_msg_nodiag:"Tienes datos sin guardar que se perderán. ¿Qué quieres hacer?",
+  exit_save:"Guardar y volver al inicio", exit_discard:"Salir sin guardar", exit_cancel:"Cancelar",
+});
+Object.assign(T.en,{
+  new_eval:"New diagnosis", saved_title:"Saved diagnoses", t_saved:"Diagnosis saved", reopened:"Diagnosis reopened",
+  hist_empty:"No diagnoses saved on this device.", batch_none:"No diagnoses to export.",
+  imp_preview:"The file contains <b>{file}</b> diagnoses: <b>{new}</b> new and <b>{dup}</b> already present. You now have <b>{cur}</b>. Merging loses nothing.",
+  home:"Home",
+  ini_new:"New diagnosis", ini_new_sub:"Assess a tree with the ARCHI method", ini_recent:"Recent diagnoses",
+  ini_see_all:"See all", ini_shortcuts:"Shortcuts", ini_greeting:"Hello,", ini_welcome:"Welcome",
+  ini_none:"No diagnoses yet. Start a new one.", ini_foot:"Unofficial app · ARCHI method © C. Drénou / CNPF-IDF",
+  det_title:"Diagnosis", det_readonly:"Saved record", det_edit:"Edit", det_delete:"Delete",
+  det_species:"Species", det_tag:"Tag", det_loc:"Location", det_date:"Date",
+  confirm_edit:"Reopen this diagnosis to edit it?", confirm_del:"Delete this diagnosis? This cannot be undone.",
+  confirm_reopen_dirty:"You have an unsaved diagnosis in progress. Continuing will discard it. Proceed?",
+  confirm_new:"Start a new diagnosis? The current answers will be cleared.",
+  exit_title:"Unsaved diagnosis", exit_msg:"You have an unsaved diagnosis. What would you like to do?",
+  exit_msg_nodiag:"You have unsaved data that will be lost. What would you like to do?",
+  exit_save:"Save and go home", exit_discard:"Leave without saving", exit_cancel:"Cancel",
+});
+Object.assign(T.fr,{
+  new_eval:"Nouveau diagnostic", saved_title:"Diagnostics enregistrés", t_saved:"Diagnostic enregistré", reopened:"Diagnostic rouvert",
+  hist_empty:"Aucun diagnostic enregistré sur cet appareil.", batch_none:"Aucun diagnostic à exporter.",
+  imp_preview:"Le fichier contient <b>{file}</b> diagnostics : <b>{new}</b> nouveaux et <b>{dup}</b> déjà présents. Vous avez maintenant <b>{cur}</b>. La fusion ne perd rien.",
+  home:"Accueil",
+  ini_new:"Nouveau diagnostic", ini_new_sub:"Évaluer un arbre avec la méthode ARCHI", ini_recent:"Diagnostics récents",
+  ini_see_all:"Voir tout", ini_shortcuts:"Accès", ini_greeting:"Bonjour,", ini_welcome:"Bienvenue",
+  ini_none:"Aucun diagnostic pour l'instant. Commencez-en un.", ini_foot:"App non officielle · méthode ARCHI © C. Drénou / CNPF-IDF",
+  det_title:"Diagnostic", det_readonly:"Fiche enregistrée", det_edit:"Modifier", det_delete:"Supprimer",
+  det_species:"Espèce", det_tag:"Étiquette", det_loc:"Localisation", det_date:"Date",
+  confirm_edit:"Rouvrir ce diagnostic pour le modifier ?", confirm_del:"Supprimer ce diagnostic ? Action irréversible.",
+  confirm_reopen_dirty:"Un diagnostic en cours n'est pas enregistré. Continuer le supprimera. Poursuivre ?",
+  confirm_new:"Commencer un nouveau diagnostic ? Les réponses actuelles seront effacées.",
+  exit_title:"Diagnostic non enregistré", exit_msg:"Vous avez un diagnostic non enregistré. Que voulez-vous faire ?",
+  exit_msg_nodiag:"Des données non enregistrées seront perdues. Que voulez-vous faire ?",
+  exit_save:"Enregistrer et revenir à l'accueil", exit_discard:"Quitter sans enregistrer", exit_cancel:"Annuler",
+});
+Object.assign(T.de,{
+  new_eval:"Neue Diagnose", saved_title:"Gespeicherte Diagnosen", t_saved:"Diagnose gespeichert", reopened:"Diagnose wieder geöffnet",
+  hist_empty:"Keine Diagnosen auf diesem Gerät gespeichert.", batch_none:"Keine Diagnosen zum Exportieren.",
+  imp_preview:"Die Datei enthält <b>{file}</b> Diagnosen: <b>{new}</b> neue und <b>{dup}</b> bereits vorhanden. Sie haben jetzt <b>{cur}</b>. Beim Zusammenführen geht nichts verloren.",
+  home:"Start",
+  ini_new:"Neue Diagnose", ini_new_sub:"Einen Baum mit der ARCHI-Methode bewerten", ini_recent:"Letzte Diagnosen",
+  ini_see_all:"Alle ansehen", ini_shortcuts:"Zugänge", ini_greeting:"Hallo,", ini_welcome:"Willkommen",
+  ini_none:"Noch keine Diagnosen. Starten Sie eine neue.", ini_foot:"Inoffizielle App · ARCHI-Methode © C. Drénou / CNPF-IDF",
+  det_title:"Diagnose", det_readonly:"Gespeicherter Datensatz", det_edit:"Bearbeiten", det_delete:"Löschen",
+  det_species:"Art", det_tag:"Etikett", det_loc:"Standort", det_date:"Datum",
+  confirm_edit:"Diese Diagnose zum Bearbeiten erneut öffnen?", confirm_del:"Diese Diagnose löschen? Kann nicht rückgängig gemacht werden.",
+  confirm_reopen_dirty:"Es gibt eine nicht gespeicherte Diagnose. Fortfahren verwirft sie. Weiter?",
+  confirm_new:"Neue Diagnose starten? Die aktuellen Antworten werden gelöscht.",
+  exit_title:"Nicht gespeicherte Diagnose", exit_msg:"Sie haben eine nicht gespeicherte Diagnose. Was möchten Sie tun?",
+  exit_msg_nodiag:"Nicht gespeicherte Daten gehen verloren. Was möchten Sie tun?",
+  exit_save:"Speichern und zum Start", exit_discard:"Ohne Speichern verlassen", exit_cancel:"Abbrechen",
 });
 
 /* ---- traducción de los chips (QOPTS) ---- */
@@ -3119,7 +3192,7 @@ function init(){
   document.getElementById('hubAbout').onclick=openWelcome;
   try{ setContrast(localStorage.getItem('archi_hc')==='1', false); }catch(e){}
   applyLang(LANG, true);
-  try{ if(localStorage.getItem('archi_seen')!=='1') openWelcome(); }catch(e){}
+  try{ if(localStorage.getItem('archi_seen')!=='1'){ _welcomeFirstRun=true; openWelcome(); } else { openInicio(); } }catch(e){ try{ openInicio(); }catch(_){} }
 }
 
 
@@ -3236,6 +3309,115 @@ function renderResources(){
   if(note) note.innerHTML = t('res_note_html');
 }
 
+/* =======================================================================
+   v17 — ventana de Inicio, botón casa, detalle de diagnóstico, confirmaciones
+   ======================================================================= */
+let dirty=false;            // ¿hay un diagnóstico en curso sin guardar?
+let _welcomeFirstRun=false; // la bienvenida se abrió en el primer arranque
+let detailId=null;          // id del diagnóstico mostrado en el detalle
+function markDirty(){ dirty=true; }
+
+function resetEvalForm(){
+  for(const k in ANS) delete ANS[k];
+  fotoList=[]; lastGeo=null; editingId=null; lastResult=null;
+  document.querySelectorAll('#view-eval input, #view-eval textarea, #view-eval select').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
+  if(typeof renderFotoGallery==='function') renderFotoGallery();
+  if(typeof setToday==='function') setToday();
+  if(typeof renderAllChips==='function') renderAllChips();
+  if(typeof onAnswer==='function') onAnswer();
+  if(typeof renderResult==='function') renderResult();
+  dirty=false;
+}
+
+/* ---- INICIO ---- */
+function openInicio(){
+  const el=document.getElementById('inicio'); if(!el) return;
+  if(typeof renderInicio==='function') renderInicio();
+  el.classList.remove('hidden'); document.body.style.overflow='hidden';
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function closeInicio(){
+  const el=document.getElementById('inicio'); if(el) el.classList.add('hidden');
+  document.body.style.overflow='';
+}
+function renderInicio(){
+  // logo (reutiliza el de la bienvenida)
+  try{ const wl=document.querySelector('.wel-logo'); const il=document.getElementById('iniLogo'); if(wl&&il&&wl.src) il.src=wl.src; }catch(e){}
+  // saludo
+  let name=''; try{ name=(localStorage.getItem('archi_profile')||'').trim(); }catch(e){}
+  const g=document.getElementById('iniGreet'); if(g) g.textContent = name ? (t('ini_greeting')+' '+name) : t('ini_welcome');
+  // estadísticas
+  const arr=getStore(); const tags={}; arr.forEach(r=>{ const k=(r.etiqueta||'').trim(); if(k) tags[k]=1; });
+  const E=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
+  E('iniStatTrees', arr.length); E('iniStatTags', Object.keys(tags).length);
+  // recientes (4)
+  const box=document.getElementById('iniRecent'); if(!box) return;
+  const rec=arr.slice().sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,4);
+  const sgt=(typeof stageTr==='function')?stageTr:(x=>x);
+  if(!rec.length){ box.innerHTML='<div class="ini-empty">'+t('ini_none')+'</div>'; return; }
+  box.innerHTML = rec.map(r=>`
+    <button class="ini-rec" data-id="${r.id}">
+      <span class="ir-code" style="background:${r.hex||'#46543F'}">${esc(r.code||'')}</span>
+      <span class="ir-tx"><b>${esc(r.especie||'')}${r.etiqueta?' · '+esc(r.etiqueta):''}</b>
+        <span>${esc(r.name||'')}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}</span></span>
+      <span class="ir-go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></span>
+    </button>`).join('');
+  box.querySelectorAll('.ini-rec').forEach(b=>{ b.onclick=()=>viewRecord(Number(b.dataset.id)); });
+}
+
+/* ---- Botón casa: volver al inicio con aviso de guardado ---- */
+function homeReturn(){
+  if(dirty && (Object.keys(ANS).length>0 || (fotoList&&fotoList.length) || lastResult)){
+    openExitSheet();
+  } else { resetEvalForm(); openInicio(); }
+}
+function openExitSheet(){
+  const canSave=!!lastResult;
+  const sv=document.getElementById('exitSave'); if(sv) sv.style.display=canSave?'':'none';
+  const msg=document.getElementById('exitMsg'); if(msg) msg.textContent = canSave? t('exit_msg') : t('exit_msg_nodiag');
+  const el=document.getElementById('exitSheet'); if(el){ el.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+}
+function closeExitSheet(){ const el=document.getElementById('exitSheet'); if(el) el.classList.add('hidden'); document.body.style.overflow=''; }
+
+/* ---- Detalle de diagnóstico (solo lectura) ---- */
+function viewRecord(id){
+  const r=getStore().find(x=>x.id===id); if(!r) return;
+  detailId=id;
+  if(typeof renderRecordDetail==='function') renderRecordDetail(r);
+  const el=document.getElementById('detail'); if(el){ el.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+}
+function closeDetail(){ const el=document.getElementById('detail'); if(el) el.classList.add('hidden'); document.body.style.overflow=''; detailId=null; }
+function renderRecordDetail(r){
+  const body=document.getElementById('detBody'); if(!body) return;
+  const st=(typeof stTr==='function')?stTr(r.stateKey):(STATES[r.stateKey]);
+  const sgt=(typeof stageTr==='function')?stageTr:(x=>x);
+  const col=r.hex||(st&&st.hex)||'#46543F';
+  const def=st&&st.def?st.def:''; const evol=st&&st.evol?st.evol:''; const recs=(st&&st.rec)||[];
+  const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
+  const fotos=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
+  const meta=[[t('det_species'), r.especie],[t('det_tag'), r.etiqueta],[t('det_loc'), r.local],[t('det_date'), r.fecha]].filter(x=>x[1]);
+  body.innerHTML = `
+    <div class="rcard">
+      <div class="rcard-top" style="background:${col}">
+        <div class="stage-tag">${r.stage&&r.stage!=='—'?esc(sgt(r.stage)):'ARCHI'}</div>
+        <div class="rcode">${esc(r.code||'')}</div>
+        <div class="rname">${esc((st&&st.name)||r.name||'')}</div>
+      </div>
+      <div class="rcard-body">
+        ${def?`<div class="rblock"><h3>${t('r_def')}</h3><p>${lk(esc(def))}</p></div>`:''}
+        ${evol?`<div class="rblock"><h3>${t('r_evol')}</h3><p>${lk(esc(evol))}</p></div>`:''}
+        ${recs.length?`<div class="rblock"><h3>${t('r_rec')}</h3><ul>${recs.map(x=>`<li>${lk(esc(x))}</li>`).join('')}</ul></div>`:''}
+      </div>
+    </div>
+    <dl class="det-meta">
+      ${meta.map(m=>`<dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd>`).join('')}
+      ${r.geo?`<dt>GPS</dt><dd>${r.geo.lat.toFixed(5)}, ${r.geo.lon.toFixed(5)}</dd>`:''}
+    </dl>
+    ${fotos.length?`<div class="det-photos">${fotos.map(f=>`<img src="${f}" alt="">`).join('')}</div>`:''}
+    <p class="note warn">${t('safety_note')}</p>`;
+  body.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
+}
+
 /* ---- arranque ---- */
 init();
 
@@ -3252,4 +3434,40 @@ init();
   }
   const icf=document.getElementById('impConfirm'); if(icf) icf.onclick=confirmImport;
   const icc=document.getElementById('impCancel'); if(icc) icc.onclick=cancelImport;
+})();
+
+/* ---- Cableado v17 (tras init: el DOM ya existe) ---- */
+(function wireV17(){
+  const on=(id,ev,fn)=>{ const e=document.getElementById(id); if(e) e[ev]=fn; };
+  // botón casa (cabecera)
+  on('homeBtn','onclick',homeReturn);
+  // Inicio: acciones
+  on('iniNew','onclick',()=>{ closeInicio(); resetEvalForm(); go('eval'); });
+  on('iniHist','onclick',()=>{ closeInicio(); go('history'); });
+  on('iniData','onclick',()=>{ closeInicio(); go('data'); });
+  on('iniMethod','onclick',()=>{ closeInicio(); go('about'); });
+  on('iniSeeAll','onclick',()=>{ closeInicio(); go('history'); });
+  on('iniSet','onclick',()=>{ if(typeof openSettings==='function') openSettings(); });
+  // hoja de salida
+  on('exitSave','onclick',()=>{ closeExitSheet(); if(lastResult && typeof saveAssessment==='function') saveAssessment(); resetEvalForm(); openInicio(); });
+  on('exitDiscard','onclick',()=>{ closeExitSheet(); resetEvalForm(); openInicio(); });
+  on('exitCancel','onclick',closeExitSheet);
+  on('exitX','onclick',closeExitSheet);
+  { const es=document.getElementById('exitSheet'); if(es) es.addEventListener('click',e=>{ if(e.target.id==='exitSheet') closeExitSheet(); }); }
+  // detalle
+  on('detBack','onclick',closeDetail);
+  on('detEdit','onclick',()=>{ if(!confirm(t('confirm_edit'))) return; const id=detailId; closeDetail(); closeInicio(); if(typeof reopenRecord==='function') reopenRecord(id); });
+  on('detDel','onclick',()=>{ if(!confirm(t('confirm_del'))) return; const id=detailId; setStore(getStore().filter(x=>x.id!==id)); closeDetail(); if(typeof renderHistory==='function') renderHistory(); if(typeof renderInicio==='function') renderInicio(); });
+  // goDataBtn también cierra Inicio si estaba abierto
+  on('goDataBtn','onclick',()=>{ if(typeof closeSettings==='function') closeSettings(); closeInicio(); go('data'); });
+  // marcar "sin guardar" ante interacción del usuario en Evaluar
+  { const ve=document.getElementById('view-eval');
+    if(ve){ ve.addEventListener('input',markDirty); ve.addEventListener('change',markDirty);
+      ve.addEventListener('click',e=>{ if(e.target.closest('.chip,.keyopt,.keygo')) markDirty(); }); }
+    const db=document.getElementById('diagBtn'); if(db) db.addEventListener('click',markDirty);
+  }
+  // primer arranque: al aceptar la bienvenida, ir a Inicio
+  { const wg=document.getElementById('welGo');
+    if(wg){ wg.onclick=()=>{ if(typeof closeWelcome==='function') closeWelcome(); if(_welcomeFirstRun){ _welcomeFirstRun=false; openInicio(); } }; }
+  }
 })();

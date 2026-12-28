@@ -301,7 +301,7 @@ body.hc .tab.active{color:#000}
 body.hc .rcard-body h3{color:#000}
 
 /* ---- hoja de ajustes ---- */
-.sheet{position:fixed; inset:0; z-index:95; display:flex; align-items:flex-end; justify-content:center; background:rgba(18,24,18,.5); animation:fade .2s ease}
+.sheet{position:fixed; inset:0; z-index:130; display:flex; align-items:flex-end; justify-content:center; background:rgba(18,24,18,.5); animation:fade .2s ease}
 .sheet-card{background:var(--paper); width:100%; max-width:520px; border-radius:20px 20px 0 0; padding:20px 20px calc(24px + var(--safe-b)); box-shadow:0 -8px 40px rgba(0,0,0,.28); animation:sheetup .24s cubic-bezier(.2,.8,.2,1)}
 @keyframes sheetup{from{transform:translateY(30px);opacity:.6}to{transform:translateY(0);opacity:1}}
 .sheet-h{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px}
@@ -571,6 +571,67 @@ body.dark img.mark{background:#F4F7EE}
 /* microdetalle: foco accesible */
 a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-visible,.res-card:focus-visible{
   outline:2px solid var(--sap); outline-offset:2px}
+
+/* =======================================================================
+   v17 — ventana de Inicio, detalle de diagnóstico y confirmación de salida
+   ======================================================================= */
+
+/* --- INICIO (ventana inicial) --- */
+.inicio{position:fixed; inset:0; z-index:115; background:var(--paper); overflow-y:auto; animation:fade .2s ease;
+  background-image:radial-gradient(transparent 0,transparent 1px,rgba(46,125,70,.03) 1px,rgba(46,125,70,.03) 2px); background-size:3px 3px}
+.ini-wrap{max-width:560px; margin:0 auto; padding:calc(var(--safe-t) + 22px) 18px calc(28px + var(--safe-b))}
+.ini-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px}
+.ini-logo{height:34px; width:auto; max-width:62%; object-fit:contain}
+.ini-gear{background:var(--card); border:1px solid var(--line); color:var(--ink-soft); width:40px; height:40px; border-radius:12px; display:grid; place-items:center; box-shadow:var(--shadow-s)}
+.ini-gear:active{background:var(--sap-l)}
+.ini-title{font-family:var(--display); font-size:30px; letter-spacing:-.02em; color:var(--ink); margin:0}
+.ini-sub{color:var(--ink-faint); font-size:14px; margin:3px 0 20px}
+.ini-cta{width:100%; display:flex; align-items:center; gap:14px; text-align:left; border:none; border-radius:18px; padding:17px 18px; margin-bottom:16px;
+  color:#fff; background:linear-gradient(135deg,var(--sap),var(--sap-d)); box-shadow:0 10px 26px rgba(31,92,51,.30); transition:transform .1s,box-shadow .18s}
+.ini-cta:active{transform:translateY(1px) scale(.995); box-shadow:0 6px 18px rgba(31,92,51,.28)}
+.ini-cta-ic{flex:0 0 auto; width:46px; height:46px; border-radius:14px; background:rgba(255,255,255,.18); display:grid; place-items:center}
+.ini-cta-ic svg{width:24px; height:24px}
+.ini-cta-tx{flex:1; min-width:0}
+.ini-cta-tx b{display:block; font-family:var(--display); font-size:19px; line-height:1.1}
+.ini-cta-tx span{font-size:12.5px; opacity:.9}
+.ini-stats{display:flex; gap:10px; margin-bottom:8px}
+.ini-stats .ds{flex:1; background:var(--card); border:1px solid var(--line-2); border-radius:15px; padding:13px 14px; box-shadow:var(--shadow-s)}
+.ini-stats .ds b{font-family:var(--display); font-size:24px; color:var(--ink); display:block; line-height:1}
+.ini-stats .ds span{font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em}
+.ini-sec-h{display:flex; align-items:center; justify-content:space-between; margin:20px 2px 10px; font-family:var(--display); font-size:12.5px; font-weight:600; color:var(--sap-d); text-transform:uppercase; letter-spacing:.09em}
+.ini-link{background:none; border:none; color:var(--sap-d); font-size:12px; font-weight:700; text-transform:none; letter-spacing:0}
+.ini-link:active{opacity:.6}
+.ini-rec{width:100%; text-align:left; display:flex; align-items:center; gap:11px; background:var(--card); border:1px solid var(--line-2); border-radius:14px; padding:11px 12px; margin-bottom:8px; box-shadow:var(--shadow-s); transition:transform .1s,border-color .14s}
+.ini-rec:active{transform:scale(.99); border-color:var(--sap); background:var(--sap-l)}
+.ini-rec .ir-code{font-family:var(--mono); font-weight:700; font-size:14px; color:#fff; padding:6px 9px; border-radius:9px; min-width:44px; text-align:center; flex:0 0 auto}
+.ini-rec .ir-tx{flex:1; min-width:0}
+.ini-rec .ir-tx b{display:block; font-size:14px; color:var(--ink); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.ini-rec .ir-tx span{font-size:11.5px; color:var(--ink-faint)}
+.ini-rec .ir-go{flex:0 0 auto; color:var(--ink-faint)}
+.ini-empty{font-size:13px; color:var(--ink-faint); text-align:center; padding:14px; background:var(--card-2); border:1px dashed var(--line); border-radius:14px}
+.ini-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.ini-tile{display:flex; flex-direction:column; align-items:center; gap:7px; background:var(--card); border:1px solid var(--line-2); border-radius:15px; padding:16px 8px; color:var(--ink-soft); box-shadow:var(--shadow-s); transition:transform .1s,border-color .14s}
+.ini-tile:active{transform:scale(.98); border-color:var(--sap); background:var(--sap-l); color:var(--sap-d)}
+.ini-tile svg{width:24px; height:24px; stroke-width:1.8}
+.ini-tile span{font-size:12px; font-weight:600; text-align:center}
+.ini-foot{text-align:center; font-size:11px; color:var(--ink-faint); margin-top:22px; line-height:1.5}
+
+/* --- DETALLE DE DIAGNÓSTICO --- */
+.detail{position:fixed; inset:0; z-index:118; background:var(--paper); display:flex; flex-direction:column; animation:fade .2s ease}
+.det-head{padding:calc(var(--safe-t) + 12px) 16px 12px; background:linear-gradient(180deg,var(--head-1),var(--head-2)); color:var(--head-ink); display:flex; align-items:center; gap:10px}
+.det-body{flex:1; overflow-y:auto; padding:16px 14px; max-width:560px; margin:0 auto; width:100%}
+.det-actions{display:flex; gap:8px; padding:12px 14px calc(14px + var(--safe-b)); border-top:1px solid var(--line); background:var(--card); max-width:560px; margin:0 auto; width:100%}
+.det-actions .btn{flex:1; font-size:13.5px; padding:12px 8px}
+.btn.danger{color:var(--irreversible); border-color:var(--warn-bd)}
+.btn.danger:active{background:var(--warn-bg)}
+.det-meta{display:grid; grid-template-columns:auto 1fr; gap:6px 12px; font-size:13px; background:var(--card); border:1px solid var(--line-2); border-radius:14px; padding:13px 14px; margin-bottom:14px; box-shadow:var(--shadow-s)}
+.det-meta dt{color:var(--ink-faint)} .det-meta dd{margin:0; color:var(--ink); font-weight:500; text-align:right}
+.det-photos{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px}
+.det-photos img{width:calc(50% - 4px); border-radius:12px; border:1px solid var(--line)}
+
+/* --- CONFIRMACIÓN DE SALIDA --- */
+.exit-btns{display:flex; flex-direction:column; gap:9px}
+.exit-btns .btn{justify-content:center; font-size:15px; padding:14px}
 </style>
 </head>
 <body>
@@ -589,6 +650,9 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
       <b style="font-size:15px">ARCHI · Arquitectura arbórea</b><span data-i18n="brand_sub">Vitalidad y resiliencia de los árboles</span>
     </div>
     <div class="spacer"></div>
+    <button class="iconbtn" id="homeBtn" data-i18n-ttl="home" title="Inicio" aria-label="Inicio">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+    </button>
     <button class="iconbtn" id="setBtn" data-i18n-ttl="settings" title="Ajustes" aria-label="Ajustes">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -1048,6 +1112,69 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
       <span data-i18n="tab_more">Más</span><i class="tdot"></i>
     </button>
   </nav>
+
+  <!-- INICIO (ventana inicial / home) -->
+  <div class="inicio hidden" id="inicio">
+    <div class="ini-wrap">
+      <div class="ini-top">
+        <img class="ini-logo" id="iniLogo" alt="Sylvestris Environmental Solutions">
+        <button class="ini-gear" id="iniSet" data-i18n-ttl="settings" aria-label="Ajustes">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <h1 class="ini-title">ARCHI</h1>
+      <p class="ini-sub" id="iniGreet"></p>
+
+      <button class="ini-cta" id="iniNew">
+        <span class="ini-cta-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="ini-cta-tx"><b data-i18n="ini_new">Nuevo diagnóstico</b><span data-i18n="ini_new_sub">Evaluar un árbol con el método ARCHI</span></span>
+      </button>
+
+      <div class="ini-stats">
+        <div class="ds"><b id="iniStatTrees">0</b><span data-i18n="data_stat_trees">árboles</span></div>
+        <div class="ds"><b id="iniStatTags">0</b><span data-i18n="data_stat_tags">etiquetas</span></div>
+      </div>
+
+      <div class="ini-sec-h"><span data-i18n="ini_recent">Diagnósticos recientes</span><button class="ini-link" id="iniSeeAll" data-i18n="ini_see_all">Ver todos</button></div>
+      <div id="iniRecent"></div>
+
+      <div class="ini-sec-h"><span data-i18n="ini_shortcuts">Accesos</span></div>
+      <div class="ini-grid">
+        <button class="ini-tile" id="iniHist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg><span data-i18n="tab_history">Historial</span></button>
+        <button class="ini-tile" id="iniData"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg><span data-i18n="data_title">Centro de datos</span></button>
+        <button class="ini-tile" id="iniMethod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i18n="tab_about">Método</span></button>
+      </div>
+      <p class="ini-foot" data-i18n="ini_foot">App no oficial · metodología ARCHI © C. Drénou / CNPF-IDF</p>
+    </div>
+  </div>
+
+  <!-- DETALLE DE DIAGNÓSTICO (solo lectura) -->
+  <div class="detail hidden" id="detail">
+    <div class="det-head">
+      <button class="kov-back" id="detBack" aria-label="Volver">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="kov-ttl"><b data-i18n="det_title">Diagnóstico</b><span data-i18n="det_readonly">Ficha guardada</span></div>
+    </div>
+    <div class="det-body" id="detBody"></div>
+    <div class="det-actions">
+      <button class="btn" id="detEdit" data-i18n="det_edit">Editar</button>
+      <button class="btn ghost danger" id="detDel" data-i18n="det_delete">Eliminar</button>
+    </div>
+  </div>
+
+  <!-- CONFIRMACIÓN DE SALIDA (datos sin guardar) -->
+  <div class="sheet hidden" id="exitSheet">
+    <div class="sheet-card">
+      <div class="sheet-h"><b data-i18n="exit_title">Diagnóstico sin guardar</b><button class="sheet-x" id="exitX" aria-label="Cerrar">×</button></div>
+      <p class="set-note" id="exitMsg" style="margin:0 0 14px" data-i18n="exit_msg">Tienes un diagnóstico sin guardar. ¿Qué quieres hacer?</p>
+      <div class="exit-btns">
+        <button class="btn block" id="exitSave" data-i18n="exit_save">Guardar y volver al inicio</button>
+        <button class="btn ghost block" id="exitDiscard" data-i18n="exit_discard">Salir sin guardar</button>
+        <button class="btn ghost block" id="exitCancel" data-i18n="exit_cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
 
   <!-- WELCOME / LEGAL (pantalla inicial) -->
   <div class="welcome hidden" id="welcome">
