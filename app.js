@@ -5,33 +5,47 @@
    DATOS — Método ARCHI (Drénou, 2023, Guía CNPF-IDF)
    ============================================================ */
 
+/* prox: la guía no la incluye y se usa la clave de una especie próxima (guía, p. 5) */
 const SPECIES = [
-  {g:"Frondosas (feuillus)", items:[
+  {g:"Frondosas con clave ARCHI", items:[
     {n:"Plátano de sombra", sci:"Platanus × hispanica", t:"feuillu", dup:true, key:"platane"},
+    {n:"Encina", sci:"Quercus ilex", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Alcornoque", sci:"Quercus suber", t:"feuillu", dup:true, key:"chenes", dehesa:true},
     {n:"Roble común / carballo", sci:"Quercus robur", t:"feuillu", dup:true, key:"chenes"},
     {n:"Roble albar", sci:"Quercus petraea", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Melojo / rebollo", sci:"Quercus pyrenaica", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Roble americano", sci:"Quercus rubra", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Quejigo", sci:"Quercus faginea / pubescens", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Encina", sci:"Quercus ilex", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Alcornoque", sci:"Quercus suber", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Roble pubescente", sci:"Quercus pubescens", t:"feuillu", dup:true, key:"chenes"},
     {n:"Haya", sci:"Fagus sylvatica", t:"feuillu", dup:true, key:"chenes"},
     {n:"Castaño", sci:"Castanea sativa", t:"feuillu", dup:true, key:"chataignier"},
-    {n:"Otra frondosa (modelo de Troll: tilo, almez, olmo…)", sci:"varias", t:"feuillu", dup:true, troll:true, key:"generico_f"},
-    {n:"Otra frondosa", sci:"—", t:"feuillu", dup:true, key:"generico_f"},
   ]},
-  {g:"Coníferas (conifères)", items:[
+  {g:"Coníferas con clave ARCHI", items:[
+    {n:"Pino marítimo / resinero", sci:"Pinus pinaster", t:"conifere", dup:false, ded:true, key:"pins"},
+    {n:"Pino silvestre", sci:"Pinus sylvestris", t:"conifere", dup:false, ded:true, key:"pins"},
+    {n:"Pino laricio / salgareño", sci:"Pinus nigra", t:"conifere", dup:false, ded:true, key:"pins"},
+    {n:"Pino negro", sci:"Pinus uncinata", t:"conifere", dup:false, ded:true, key:"pins"},
     {n:"Cedro del Atlas", sci:"Cedrus atlantica", t:"conifere", dup:true, key:"cedre"},
-    {n:"Cedro del Líbano", sci:"Cedrus libani", t:"conifere", dup:true, key:"cedre"},
-    {n:"Cedro del Himalaya / deodar", sci:"Cedrus deodara", t:"conifere", dup:true, key:"cedre"},
-    {n:"Pino (carrasco, piñonero, silvestre, laricio, negral, negro)", sci:"Pinus spp.", t:"conifere", dup:false, ded:true, key:"pins"},
     {n:"Abeto blanco", sci:"Abies alba", t:"conifere", dup:false, key:"sapin"},
-    {n:"Pinsapo", sci:"Abies pinsapo", t:"conifere", dup:false, key:"sapin"},
     {n:"Abeto Douglas", sci:"Pseudotsuga menziesii", t:"conifere", dup:false, key:"douglas"},
-    {n:"Picea / abeto rojo", sci:"Picea abies", t:"conifere", dup:false, key:"epicea"},
-    {n:"Otra conífera", sci:"—", t:"conifere", dup:false, key:"generico_c"},
+    {n:"Pícea / abeto rojo", sci:"Picea abies", t:"conifere", dup:false, key:"epicea"},
+  ]},
+  {g:"Con la clave de una especie próxima", items:[
+    {n:"Melojo / rebollo", sci:"Quercus pyrenaica", t:"feuillu", dup:true, key:"chenes", prox:true},
+    {n:"Quejigo", sci:"Quercus faginea", t:"feuillu", dup:true, key:"chenes", prox:true},
+    {n:"Roble americano", sci:"Quercus rubra", t:"feuillu", dup:true, key:"chenes", prox:true},
+    {n:"Pino carrasco", sci:"Pinus halepensis", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
+    {n:"Pino piñonero", sci:"Pinus pinea", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
+    {n:"Pino canario", sci:"Pinus canariensis", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
+    {n:"Pino (otro)", sci:"Pinus spp.", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
+    {n:"Cedro del Líbano", sci:"Cedrus libani", t:"conifere", dup:true, key:"cedre", prox:true},
+    {n:"Cedro del Himalaya / deodar", sci:"Cedrus deodara", t:"conifere", dup:true, key:"cedre", prox:true},
+    {n:"Pinsapo", sci:"Abies pinsapo", t:"conifere", dup:false, key:"sapin", prox:true},
+  ]},
+  {g:"Otras, sin clave", items:[
+    {n:"Otra frondosa (modelo de Troll: tilo, almez, olmo…)", sci:"varias", t:"feuillu", dup:true, troll:true},
+    {n:"Otra frondosa", sci:"—", t:"feuillu", dup:true},
+    {n:"Otra conífera", sci:"—", t:"conifere", dup:false},
   ]}
 ];
+const NO_SP={n:'',sci:'',t:'feuillu',dup:true,none:true};
 
 const QOPTS = {
   forma:[
@@ -41,7 +55,7 @@ const QOPTS = {
     {v:"desmochada", l:"Desmochada", s:"étêtée"},
   ],
   vivo:[{v:"si",l:"Sí"},{v:"no",l:"No"}],
-  racines:[{v:"si",l:"Sí → Colonia"},{v:"no",l:"No → Muerto"}],
+  racines:[{v:"si",l:"Sí → Colonia"},{v:"no",l:"No"}],
   contorno_feuillu:[
     {v:"piram", l:"Piramidal", s:"joven"},
     {v:"redon", l:"Redondeado", s:"adulto"},
@@ -69,18 +83,18 @@ const QOPTS = {
   ],
   ramif:[
     {v:"normal",l:"Normal"},
-    {v:"local",l:"Empobrecida local"},
-    {v:"generalizada",l:"Empobrecida general"},
+    {v:"local",l:"Empobrecida en unas pocas"},
+    {v:"generalizada",l:"Empobrecida en general"},
   ],
   suppl:[
     {v:"ninguno",l:"Ninguno o casi"},
     {v:"orto_plagio",l:"Ortótropos y/o plagiótropos con ramificación normal"},
-    {v:"ageotropos",l:"Mayoría agéotropos (grêles, en ramillete)"},
+    {v:"ageotropos",l:"Mayoría agéotropos (finos, en ramillete)"},
   ],
   estructura:[
     {v:"no",l:"Presentes pero no jerarquizados"},
     {v:"reemplazo",l:"Reemplazan/restauran la copa de origen (retorno a la normalidad)"},
-    {v:"segundo",l:"Forman un 2º houppier estructurado, descendido bajo la copa de origen"},
+    {v:"segundo",l:"Forman una 2ª copa estructurada, descendida bajo la copa de origen"},
   ],
   compartim:[{v:"no",l:"No"},{v:"si",l:"Sí (parte alta decae, baja normal)"}],
 };
@@ -95,21 +109,21 @@ const STATES = {
     evol:"Situación de espera: puede evolucionar hacia la resiliencia o hacia el decaimiento. Requiere re-evaluación en 2–3 años.",
     rec:["Re-evaluar ARCHI en 2–3 años para conocer la trayectoria.","Investigar causas con diagnósticos complementarios.","Evitar intervenciones que aumenten el estrés."]},
   resiliente:{code:"R", name:"Resiliente", color:"var(--resiliente)", hex:"#1C8A99",
-    def:"La arquitectura muestra una dinámica de retorno a la normalidad tras haber sufrido contingencias, mediante suppléants jerarquizados.",
-    evol:"Trayectoria favorable de restauración. Un único suppléant ortótropo puede bastar para restaurar la integridad del árbol.",
-    rec:["Favorecer y proteger los suppléants ortótropos (restauradores).","Evitar podas que eliminen las reiteraciones útiles.","Acompañar la restauración natural."]},
-  descenso:{code:"D", name:"Descenso de copa", color:"var(--descenso)", hex:"#6E59A6",
-    def:"Construcción de un segundo houppier a partir de suppléants bajo la copa de origen.",
+    def:"La arquitectura muestra una dinámica de retorno a la normalidad tras haber sufrido contingencias, mediante suplentes jerarquizados.",
+    evol:"Trayectoria favorable de restauración. Un único suplente ortótropo puede bastar para restaurar la integridad del árbol.",
+    rec:["Favorecer y proteger los suplentes ortótropos (restauradores).","Evitar podas que eliminen las reiteraciones útiles.","Acompañar la restauración natural."]},
+  descenso:{code:"D", name:"Descenso de cima", color:"var(--descenso)", hex:"#6E59A6",
+    def:"Construcción de una segunda copa a partir de suplentes bajo la copa de origen.",
     evol:"Forma de resiliencia: el árbol reanuda un desarrollo normal a menor altura. Suele acompañar a la transición de ambiente forestal a abierto.",
-    rec:["Acompañar la bajada de copa preservando el 2º houppier.","Valorar adaptación del entorno y de las cargas mecánicas.","Reducción gradual si hay objetivos de seguridad."]},
+    rec:["Acompañar la bajada de copa preservando la 2ª copa.","Valorar adaptación del entorno y de las cargas mecánicas.","Reducción gradual si hay objetivos de seguridad."]},
   repli:{code:"Rp", name:"Repliegue", color:"var(--repli)", hex:"#A06A2C",
-    def:"Arquitectura compartimentada: la parte alta decae y la baja sigue desarrollándose con normalidad, sin producir suppléants.",
+    def:"Arquitectura compartimentada: la parte alta decae y la baja sigue desarrollándose con normalidad, sin producir suplentes.",
     evol:"Evolución lenta y compartimentada. La parte baja viable puede persistir largo tiempo.",
-    rec:["Seguimiento de la parte alta decadente (riesgo de caída de ramas).","Valorar gestión de chicots y madera muerta.","Diagnóstico complementario de las zonas activas."]},
+    rec:["Seguimiento de la parte alta decadente (riesgo de caída de ramas).","Valorar gestión de tocones y madera muerta.","Diagnóstico complementario de las zonas activas."]},
   irreversible:{code:"I", name:"Decaimiento irreversible", color:"var(--irreversible)", hex:"#B23A2E",
-    def:"Arquitectura degradada que ha alcanzado un punto de no retorno: ramificación empobrecida generalizada y suppléants ausentes o mayoritariamente agéotropos.",
+    def:"Arquitectura degradada que ha alcanzado un punto de no retorno: ramificación empobrecida generalizada y suplentes ausentes o mayoritariamente agéotropos.",
     evol:"Sin retorno a la normalidad. La duración de vida depende de la evolución de las condiciones ambientales.",
-    rec:["Priorizar el análisis de riesgos y la seguridad del entorno.","Valorar conservación como hábitat (dendromicrohábitats) si el contexto lo permite.","Planificar sustitución si hay enjeux."]},
+    rec:["Priorizar el análisis de riesgos y la seguridad del entorno.","Valorar conservación como hábitat (dendromicrohábitats) si el contexto lo permite.","Planificar sustitución si hay personas o bienes expuestos."]},
   senescente:{code:"Sn", name:"Senescente", color:"var(--senescente)", hex:"#5C6B7A",
     def:"Árbol en su fase final de desarrollo natural; la mortalidad observada corresponde al envejecimiento, no a un estrés.",
     evol:"Envejecimiento natural. No debe confundirse con un decaimiento prematuro.",
@@ -140,15 +154,15 @@ const DMA = [
      b:"Cuente a lo largo de varias ramas maestras y compare con árboles vecinos para descartar horquillas accidentales.",
      stages:["joven","adulto","maduro","senescente"]},
     {n:"Fructificación", fr:"Fructification", c:"#2E7D46",
-     d:"Anecdótica en jóvenes, en retiro de la zona vegetativa en adultos, invade la copa en maduros y se rarifica en senescentes. Precoz en suppléants agéotropos.",
+     d:"Anecdótica en jóvenes, en retiro de la zona vegetativa en adultos, invade la copa en maduros y se rarifica en senescentes. Precoz en suplentes agéotropos.",
      b:"Los decaimientos irreversibles, con fuerte población de agéotropos, suelen ir asociados a fructificación abundante.",
      stages:["adulto","maduro"]},
     {n:"Mortalidad anormal", fr:"Mortalité anormale", c:"#CE8A1E",
      d:"Mortalidad cuya causa no es ni la competencia por la luz ni el envejecimiento natural, observada en la copa fuera de competencia.",
-     b:"Una fuerte mortalidad anormal no implica siempre decaimiento irreversible; este se reconoce sobre todo por la ramificación empobrecida generalizada y los suppléants agéotropos.",
+     b:"Una fuerte mortalidad anormal no implica siempre decaimiento irreversible; este se reconoce sobre todo por la ramificación empobrecida generalizada y los suplentes agéotropos.",
      stages:["estresado","resiliente"], physio:true},
     {n:"Desviación horizontal del tronco", fr:"Déviation horizontale du tronc", c:"#CE8A1E",
-     d:"Inducida por condiciones desfavorables (falta de luz, trasplante difícil, compactación, viento unidireccional). Situación de espera, reversible si un suppléant ortótropo o un eje rediferenciado releva el tronco.",
+     d:"Inducida por condiciones desfavorables (falta de luz, trasplante difícil, compactación, viento unidireccional). Situación de espera, reversible si un suplente ortótropo o un eje desdiferenciado releva el tronco.",
      b:"No confundir con una reorientación fototrópica pasajera ni con las copas en meseta de pinos y cedros.",
      stages:["estresado"], physio:true},
   ]},
@@ -175,31 +189,31 @@ const DMA = [
      stages:["adulto","maduro"]},
   ]},
   {zone:"Árbol entero (réitération)", items:[
-    {n:"Suppléants ortótropos", fr:"Suppléants orthotropes", c:"#1C8A99",
+    {n:"Suplentes ortótropos", fr:"Suppléants orthotropes", c:"#1C8A99",
      d:"Reiteraciones de crecimiento vertical y simetría radial, gran diámetro y fuerte crecimiento inicial. Corteza joven, base a menudo engrosada.",
      b:"Restauración fisiológica, refuerzo mecánico, reiteración arquitectónica: aun escasos, son determinantes para la resiliencia y la esperanza de vida.",
      stages:["resiliente","descenso"], physio:true},
-    {n:"Suppléants plagiótropos", fr:"Suppléants plagiotropes", c:"#1C8A99",
+    {n:"Suplentes plagiótropos", fr:"Suppléants plagiotropes", c:"#1C8A99",
      d:"Simetría bilateral y dirección de crecimiento horizontal a oblicua. Su función principal es reiterar la arquitectura de ramas o ramillas.",
      b:"Pueden aparecer en cualquier lugar del árbol. En coníferas con draperies nacen en la cara superior de las ramas.",
      stages:["resiliente","descenso"], physio:true},
-    {n:"Suppléants agéotropos", fr:"Suppléants agéotropes", c:"#B23A2E",
-     d:"Sin simetría ni dirección de crecimiento privilegiada. Ejes grêles, poco ramificados, floración precoz, dispuestos en ramillete.",
+    {n:"Suplentes agéotropos", fr:"Suppléants agéotropes", c:"#B23A2E",
+     d:"Sin simetría ni dirección de crecimiento privilegiada. Ejes finos, poco ramificados, floración precoz, dispuestos en ramillete.",
      b:"Importa más la calidad que la cantidad: cubierto de agéotropos, un árbol corre el riesgo de bascular hacia el decaimiento irreversible.",
      stages:["irreversible"], physio:true},
-    {n:"Segundo houppier", fr:"Deuxième houppier", c:"#6E59A6",
+    {n:"Segunda copa", fr:"Deuxième houppier", c:"#6E59A6",
      d:"Construcción de una copa nueva bajo la copa de origen o encajada en ella, que acaba muriendo. Frecuente al pasar de ambiente forestal a medio abierto.",
-     b:"Para que se desarrolle, los suppléants deben jerarquizarse. Suele conducir a una descensión de copa. Es una forma de resiliencia.",
+     b:"Para que se desarrolle, los suplentes deben jerarquizarse. Suele conducir a una descenso de cima. Es una forma de resiliencia.",
      stages:["descenso","resiliente"], physio:true},
     {n:"Raíces internas", fr:"Racines internes", c:"#3E6E9E",
-     d:"Raíces nacidas por encima del suelo en microsuelos de la copa (mantillo entre horquillas, fisuras) y cavidades. Aparecen a menudo en la base de suppléants.",
+     d:"Raíces nacidas por encima del suelo en microsuelos de la copa (mantillo entre horquillas, fisuras) y cavidades. Aparecen a menudo en la base de suplentes.",
      b:"Pueden anastomosarse dentro de un tronco hueco y dar un nuevo «tronco»: el árbol evoluciona hacia una colonia potencialmente inmortal.",
      stages:["sano","resiliente","descenso"], physio:true},
   ]},
   {zone:"Ejes (axes)", items:[
     {n:"Dominancia apical", fr:"Dominance apicale", c:"#2E7D46",
      d:"Fenómeno por el que un eje principal inhibe sus yemas laterales o crece más que sus ramillas; por extensión, entre ejes próximos.",
-     b:"Las dominancias apicales fuertes corresponden a organizaciones jerárquicas. Fuerte sobre los suppléants en árboles resilientes.",
+     b:"Las dominancias apicales fuertes corresponden a organizaciones jerárquicas. Fuerte sobre los suplentes en árboles resilientes.",
      stages:["adulto","resiliente"]},
     {n:"Policiclismo", fr:"Polycyclisme", c:"#2E7D46",
      d:"Proceso por el que un eje produce varios brotes en el mismo año. Generalmente solo un anillo por año; cicatrices de escamas más numerosas entre años que dentro de una estación.",
@@ -207,11 +221,11 @@ const DMA = [
      stages:["joven","adulto"]},
     {n:"Ramificación inmediata", fr:"Ramification immédiate", c:"#2E7D46",
      d:"Ramificación simultánea al alargamiento del eje (no diferida desde una yema invernal); la ramilla carece de cicatrices de escamas en su base.",
-     b:"Expresión de fuerte vigor. Frecuente en el tronco de jóvenes y en el eje principal de suppléants ortótropos y plagiótropos.",
+     b:"Expresión de fuerte vigor. Frecuente en el tronco de jóvenes y en el eje principal de suplentes ortótropos y plagiótropos.",
      stages:["joven","resiliente"]},
-    {n:"Ejes rediferenciados", fr:"Axes dédifférenciés", c:"#1C8A99",
+    {n:"Ejes desdiferenciados", fr:"Axes dédifférenciés", c:"#1C8A99",
      d:"Ejes que cambian de morfología y función (p. ej. una rama plagiótropa que se convierte en estructura ortótropa, o un braquiblasto en macroblasto).",
-     b:"En especies incapaces de producir suppléants (muchos pinos), la rediferenciación de ejes permite relevar las partes rotas, podadas o decadentes.",
+     b:"En especies incapaces de producir suplentes (muchos pinos), la desdiferenciación de ejes permite relevar las partes rotas, podadas o decadentes.",
      stages:["resiliente","descenso"], physio:true},
     {n:"Ejes en cordel (ficelles)", fr:"Axes en ficelles", c:"#5C6B7A",
      d:"Ejes flexuosos y blandos, de diámetro pequeño y constante, sin ramificación ni fructificación, con brotes anuales muy cortos. Pueden ser muy viejos.",
@@ -222,7 +236,7 @@ const DMA = [
 
 const PRINCIPLES = [
   ["1","Los estados de un árbol siguen una dinámica cíclica","ARCHI estudia las posibilidades de reversibilidad de los decaimientos: las distintas estrategias de retorno a la normalidad. Lo irreversible aparece cuando el árbol sale del ciclo de resiliencias."],
-  ["2","La arquitectura se descompone en dos imágenes superpuestas","La imagen nº 1 (tronco, ramas, ramillas) explica cómo se construye y resiste; la imagen nº 2 (suppléants, rodetes, raíces internas) cómo reacciona y muestra resiliencia. De ahí el diagnóstico doble: ontogénico + fisiológico."],
+  ["2","La arquitectura se descompone en dos imágenes superpuestas","La imagen nº 1 (tronco, ramas, ramillas) explica cómo se construye y resiste; la imagen nº 2 (suplentes, rodetes, raíces internas) cómo reacciona y muestra resiliencia. De ahí el diagnóstico doble: ontogénico + fisiológico."],
   ["3","El razonamiento sigue la lógica vegetal","Primero se buscan las desviaciones respecto a la arquitectura normal y, si las hay, se investigan los procesos de reacción y restauración. No se trata de puntuar y promediar singularidades."],
   ["4","Tiene en cuenta las especificidades botánicas","Dos rejillas (una para frondosas, otra para coníferas) no bastan. Cada especie o grupo próximo presenta especificidades morfológicas y de resiliencia que ARCHI trata por separado."],
   ["5","Se proponen claves de determinación","Las claves específicas guían a los observadores y homogeneízan los resultados de los diagnósticos."],
@@ -233,6 +247,7 @@ const REFS = [
   "Drénou C., 2021 — La taille des arbres d'ornement. Architecture, anatomie, techniques. 2ª ed. CNPF-IDF, Paris, 320 p.",
   "Drénou C., 2019 — Face aux arbres, apprendre à les observer pour les comprendre. Ulmer, Paris, 184 p.",
   "Drénou C., Restrepo D., Slater D., 2020 — Demystifying Tree Forks: Vices and Virtues of Forks in Arboriculture. Journal of Botanical Research 3(1), 100–113.",
+  "Drénou C., 2025 — The ARCHI method, a key to understanding trees. Forêt & Innovation 12, 10–24.",
   "Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015 — Caractérisation de la croissance des chênaies pédonculées atlantiques dépérissantes : effets des sécheresses et relation avec l'architecture des houppiers. Revue Forestière Française LXVII(4), 333–351.",
   "Larrieu L., Courbaud B., Drénou C. et al., 2022 — Key factors determining the presence of Tree-related Microhabitats. Forest Ecology and Management 515, 120235.",
   "Bütler R., Lachat T., Krumm F., Kraus D., Larrieu L., 2020 — Guide de poche des dendromicrohabitats. WSL, Birmensdorf, 59 p.",
@@ -248,93 +263,24 @@ let fotoList = [];   // dataURLs de las fotos (máx. 4)
 let lastGeo = null;  // {lat, lon} de la última geolocalización
 let editingId = null; // id del registro reabierto (para corregir en vez de duplicar)
 const FOTO_MAX = 4;
-function reopenRecord(id){
-  const r=getStore().find(x=>x.id===id); if(!r) return;
-  editingId=id;
-  const sel=document.getElementById('f-especie');
-  // seleccionar la especie por nombre
-  [...sel.options].forEach(o=>{ if(o.textContent.trim().startsWith(r.especie)) sel.value=o.value; });
-  refreshContornoOpts(); refreshSpeciesContext();
-  document.getElementById('f-etiqueta').value=r.etiqueta||'';
-  document.getElementById('f-local').value=r.local||'';
-  document.getElementById('f-fecha').value=r.fecha||'';
-  document.getElementById('f-evaluador').value=r.evaluador||''; applyProfile();
-  fotoList=(r.fotos&&r.fotos.slice())||(r.foto?[r.foto]:[]); renderFotoGallery();
-  lastGeo=r.geo||null;
-  for(const k in ANS) delete ANS[k]; lastResult=null;
-  onAnswer(); go('eval'); lastSaved=null; dirty=false;
-  toast(t('reopened'));
-}
 function renderFotoGallery(){
   const g=document.getElementById('fotoGallery'); if(!g) return;
-  g.innerHTML = fotoList.map((f,i)=>`<div class="foto-thumb"><img src="${f}" alt=""><button type="button" class="foto-del" data-i="${i}" aria-label="Eliminar">×</button></div>`).join('');
-  g.querySelectorAll('.foto-del').forEach(b=>{ b.onclick=()=>{ fotoList.splice(+b.dataset.i,1); renderFotoGallery(); }; });
+  g.innerHTML = fotoList.map((f,i)=>`<div class="foto-thumb">${isRef(f)?`<span class="foto-na">${t('photo_missing')}</span>`:`<img src="${f}" alt="">`}<button type="button" class="foto-del" data-i="${i}" aria-label="${t('det_delete')}">×</button></div>`).join('');
+  g.querySelectorAll('.foto-del').forEach(b=>{ b.onclick=()=>{ if(!confirm(t('confirm_photo'))) return; fotoList.splice(+b.dataset.i,1); dirty=true; renderFotoGallery(); }; });
 }
 
 function currentSpecies(){
-  const sel = document.getElementById('f-especie').value;
-  for(const grp of SPECIES) for(const it of grp.items) if(it.sci+'|'+it.n===sel) return it;
-  return SPECIES[0].items[0];
+  const v=document.getElementById('f-especie').value;
+  for(const grp of SPECIES) for(const it of grp.items) if(it.sci+'|'+it.n===v) return it;
+  return NO_SP;
 }
 
 /* ============================================================
    LÓGICA DE DIAGNÓSTICO (doble imagen)
    ============================================================ */
-function inferStage(){
-  const f=ANS.fourches, c=ANS.contorno, bv=ANS.branchesVert, ar=ANS.arcures;
-  if(!c && !f && !bv && !ar) return null;
-  if(ar==='generalizadas' || f==='>10' || c==='disloc') return 'senescente';
-  if(ar==='bajas' || f==='5-10' || c==='colif' || bv==='no') return 'maduro';
-  if(f==='1-4' || (bv==='si' && (!ar||ar==='ausentes')) || c==='redon') return 'adulto';
-  if(f==='0' || c==='piram') return 'joven';
-  return 'adulto';
-}
 
-function inferState(stage){
-  const dev=ANS.desviacion, ram=ANS.ramif, sup=ANS.suppl, est=ANS.estructura, comp=ANS.compartim;
-  const hasDev = (dev && dev!=='no') || (ram && ram!=='normal');
-  if(!hasDev){
-    return stage==='senescente' ? 'senescente' : 'sano';
-  }
-  if(sup==='ninguno' || !sup){
-    if(comp==='si') return 'repli';
-    if(ram==='generalizada') return 'irreversible';
-    return 'estresado';
-  }
-  if(sup==='ageotropos') return 'irreversible';
-  if(sup==='orto_plagio'){
-    if(est==='segundo') return 'descenso';
-    if(est==='reemplazo') return 'resiliente';
-    return 'estresado';
-  }
-  return 'estresado';
-}
 
-function computeDiagnosis(){
-  // vitalidad
-  if(ANS.vivo==='no'){
-    if(ANS.racines==='si') return mkResult('colonia', null);
-    return mkResult('muerto', null);
-  }
-  const stage = inferStage();
-  const state = inferState(stage);
-  return mkResult(state, stage);
-}
 
-function mkResult(stateKey, stageKey){
-  const st = STATES[stateKey];
-  let code, stageName;
-  if(stateKey==='muerto'||stateKey==='colonia'){
-    code = st.code; stageName = '—';
-  } else if(stateKey==='senescente'){
-    code = 'Sn'; stageName='Senescente';
-  } else {
-    const sg = STAGES[stageKey]||STAGES.adulto;
-    stageName = sg.name;
-    code = (sg.pref||'A') + st.code;
-  }
-  return {stateKey, stageKey, code, stageName, st};
-}
 
 /* ============================================================
    RENDER — chips & formulario
@@ -360,10 +306,6 @@ function refreshContornoOpts(){
   const c=document.querySelector('[data-q="contorno"]');
   const qf=(typeof qoptsFor==='function')?qoptsFor:(k=>QOPTS[k]);
   renderChips(c,'contorno', sp.t==='conifere'?qf('contorno_conifere'):qf('contorno_feuillu'));
-  // horquillas: ocultar para no-duplicantes
-  const qf2=document.getElementById('q-fourches');
-  if(sp.dup===false){ qf2.classList.add('hidden'); }
-  else { qf2.classList.remove('hidden'); }
 }
 
 function renderAllChips(){
@@ -377,38 +319,21 @@ function renderAllChips(){
 }
 
 function onAnswer(){
-  // dependencias visibles
-  document.getElementById('q-racines').classList.toggle('hidden', ANS.vivo!=='no');
-  const dead = ANS.vivo==='no';
-  document.getElementById('block-onto').classList.toggle('hidden', dead);
-  document.getElementById('block-fisio').classList.toggle('hidden', dead);
-  // estructura solo relevante si hay orto/plagio
-  document.getElementById('q-estructura').classList.toggle('hidden', ANS.suppl!=='orto_plagio');
-
-  // inferencia de estadio (texto)
-  const stEl=document.getElementById('stage-infer');
-  const stg=inferStage();
-  const _t=(typeof t==='function')?t:(k=>k);
-  const _sg=(typeof stageTr==='function')?stageTr:(x=>x);
-  if(stg){ stEl.innerHTML = `${_t('stage_inferred')} <b>${_sg(STAGES[stg].name)}</b>. ${_t('stage_adjust')}`; }
-  else { stEl.textContent=_t('stage_prompt'); }
-
-  updatePreview();
+  const stEl=document.getElementById('stage-infer'), stg=inferStage();
+  if(stg) stEl.innerHTML=`${t('stage_inferred')} <b>${stageTr(STAGES[stg].name)}</b>. ${t('stage_adjust')}`;
+  else stEl.textContent=t('stage_prompt');
+  layoutEval(); updatePreview();
 }
 
 function updatePreview(){
-  const pv=document.getElementById('preview');
-  const ready = ANS.vivo==='no' || (ANS.contorno||ANS.fourches||ANS.branchesVert||ANS.arcures);
-  if(!ready){ pv.classList.add('hidden'); return; }
+  const pv=document.getElementById('preview'), sp=currentSpecies();
+  const ready=!sp.none&&!sp.na&&(!keyForSpecies(sp)||schemaOpen)&&!schemaMissing().length;
+  pv.classList.toggle('hidden',!ready); if(!ready) return;
   const r=computeDiagnosis();
-  pv.classList.remove('hidden');
   pv.style.background=r.st.hex;
-  const _st=(typeof stTr==='function')?stTr(r.stateKey):r.st;
-  const _sg=(typeof stageTr==='function')?stageTr:(x=>x);
-  const _t=(typeof t==='function')?t:(k=>k);
   document.getElementById('pvCode').textContent=r.code;
-  document.getElementById('pvName').textContent=_st.name;
-  document.getElementById('pvSub').textContent = r.stageName!=='—' ? _sg(r.stageName) : _t('filtro_inicial');
+  document.getElementById('pvName').textContent=stTr(r.stateKey).name;
+  document.getElementById('pvSub').textContent=t('hyp')+(r.stageName!=='—'?' · '+stageTr(r.stageName):'');
 }
 
 /* ============================================================
@@ -473,14 +398,14 @@ function renderResult(){
   c.classList.toggle('hidden', !r);
   if(!r) return;
   const sp=currentSpecies();
-  const observed = collectObserved();
+  const observed = r.clave?[]:collectObserved(ANS,sp);
   const st = stTr(r.stateKey);
   const stg = stageTr(r.stageName);
   const lkR=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
   c.innerHTML = `
     <div class="rcard">
       <div class="rcard-top" style="background:linear-gradient(140deg, ${r.st.hex}, ${shade(r.st.hex,-18)})">
-        <div class="stage-tag">${r.stageName!=='—'? t('r_stage')+' · '+stg : t('r_diag')}</div>
+        <div class="stage-tag">${r.clave?'':t('hyp')+' · '}${r.stageName!=='—'? t('r_stage')+' · '+esc(stg) : t('r_diag')}</div>
         <div class="rcode">${esc(r.code)}</div>
         <div class="rname">${esc(st.name)}</div>
         <div class="rsub">${esc(sp.n)}${sp.sci&&sp.sci!=='—'?' · <i>'+esc(sp.sci)+'</i>':''}</div>
@@ -491,11 +416,14 @@ function renderResult(){
         <div class="rblock"><h3>${t('r_evol')}</h3><p>${lkR(esc(st.evol))}</p></div>
         <div class="rblock"><h3>${t('r_rec')}</h3><ul>${st.rec.map(x=>`<li>${lkR(esc(x))}</li>`).join('')}</ul></div>
         ${observed.length?`<div class="rblock"><h3>${t('r_obs')}</h3><dl class="kv">${observed.map(o=>`<dt>${esc(o[0])}</dt><dd>${esc(o[1])}</dd>`).join('')}</dl></div>`:''}
-        <div class="rblock"><h3>${t('r_via')}</h3><p>${r.viaKey? (t('via_key')+' — '+esc(r.viaKey)+(r.keyKind==='condensada'?' '+t('via_cond'):'')) : t('via_schema')}</p></div>
+        ${pathHTML(r.clave,true)}
+        <div class="rblock"><h3>${t('r_via')}</h3><p>${esc(viaText(r.clave,sp.n))}</p></div>
       </div>
     </div>
+    ${isOld(r)?`<p class="note warn">${esc(t('old_note'))}</p>`:''}
+    ${!r.clave&&!isOld(r)&&keyForSpecies(sp)?`<p class="note">${esc(t('has_key_note'))}</p>`:''}
 
-    ${sp.nk?`<p class="note" style="border-left-color:var(--gold)"><b>${t('nonkey_warn')}</b> ${esc(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
+    ${sp.nk?`<p class="note"><b>${t('nonkey_warn')}</b> ${esc(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
     <div class="actions-row">
       <button class="btn dark" id="pdfBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
@@ -507,36 +435,24 @@ function renderResult(){
       </button>
       <button class="btn ghost" id="saveBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-        ${t('btn_save')}
+        ${t(editingId?'eb_save':'btn_save')}
       </button>
     </div>
     <p class="note warn">${t('safety_note')}</p>
   `;
   document.getElementById('pdfBtn').onclick=generatePDF;
   document.getElementById('wordBtn').onclick=wordExport;
-  document.getElementById('saveBtn').onclick=saveAssessment;
+  document.getElementById('saveBtn').onclick=saveFromUI;
+  c.querySelectorAll('[data-step]').forEach(b=>{ b.onclick=()=>openKey(r.clave.k,r.clave.p.slice(0,+b.dataset.step),r.clave.p); });
   c.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
 }
 
-function collectObserved(){
-  const map=[
-    ['forma','Forma', QOPTS.forma],
-    ['contorno','Contorno', currentSpecies().t==='conifere'?QOPTS.contorno_conifere:QOPTS.contorno_feuillu],
-    ['fourches','Horquillas maestras', QOPTS.fourches],
-    ['branchesVert','Ramas cima verticales', QOPTS.branchesVert],
-    ['arcures','Arcures', QOPTS.arcures],
-    ['desviacion','Desviación/mort. anormal', QOPTS.desviacion],
-    ['ramif','Ramificación', QOPTS.ramif],
-    ['suppl','Suppléants', QOPTS.suppl],
-    ['estructura','Organización suppléants', QOPTS.estructura],
-    ['compartim','Compartimentación', QOPTS.compartim],
-  ];
-  const out=[];
-  map.forEach(([k,lab,opts])=>{
-    if(ANS[k]!=null){
-      const o=opts.find(x=>x.v===ANS[k]);
-      if(o) out.push([lab, o.l + (o.s?' ('+o.s+')':'')]);
-    }
+function collectObserved(ans, sp){
+  ans=ans||ANS; sp=sp||currentSpecies();
+  const con=sp&&sp.t==='conifere', out=[];
+  [['forma'],['contorno',con?'contorno_conifere':'contorno_feuillu'],['fourches'],['branchesVert'],['arcures'],['desviacion'],['ramif'],['suppl'],['estructura'],['compartim'],['racines']].forEach(([k,o])=>{
+    if(ans[k]==null) return;
+    const x=qoptsFor(o||k).find(y=>y.v===ans[k]); if(x) out.push([qLabel(k), x.l+(x.s?' ('+x.s+')':'')]);
   });
   return out;
 }
@@ -603,7 +519,8 @@ function renderStatic(){
    ESPECIES select
    ============================================================ */
 function renderSpecies(){
-  const sel=document.getElementById('f-especie'); sel.innerHTML='';
+  const sel=document.getElementById('f-especie'), was=sel.value; sel.innerHTML='';
+  { const o=document.createElement('option'); o.value=''; o.textContent=t('sp_pick'); sel.appendChild(o); }
   SPECIES.forEach(grp=>{
     const og=document.createElement('optgroup'); og.label=grp.g;
     grp.items.forEach(it=>{
@@ -613,7 +530,12 @@ function renderSpecies(){
     });
     sel.appendChild(og);
   });
-  sel.onchange=()=>{ refreshContornoOpts(); ANS.contorno=null; onAnswer(); refreshSpeciesContext(); };
+  sel.value=was;
+  sel.onchange=()=>{
+    const sp=currentSpecies();
+    if(lastResult&&(sp.na||sp.none||(lastResult.clave&&lastResult.clave.k!==sp.key)||(!lastResult.clave&&!isOld(lastResult)))){ lastResult=null; renderResult(); toast(t('sp_changed')); }
+    schemaOpen=false; delete ANS.contorno; refreshContornoOpts(); onAnswer(); refreshSpeciesContext();
+  };
 }
 
 /* ============================================================
@@ -626,24 +548,18 @@ function go(view){
   const activeTab = HUBVIEWS.indexOf(view)>=0 ? 'more' : view;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===activeTab));
   if(typeof hideGloss==='function') hideGloss();
-  if(view==='data' && typeof renderDataStats==='function') renderDataStats();
+  if(view==='data'){ renderDataStats(); renderSpace(); }
   if(view==='resources' && typeof renderResources==='function') renderResources();
   window.scrollTo({top:0,behavior:'instant'});
 }
 document.querySelectorAll('.tab').forEach(t=> t.onclick=()=>go(t.dataset.view));
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-go]'); if(b) go(b.dataset.go); });
 
-document.getElementById('diagBtn').onclick=()=>{
-  if(ANS.vivo==null){ toast('Indique al menos si el árbol está vivo'); return; }
-  lastResult=computeDiagnosis();
-  renderResult();
-  go('result');
-};
-document.getElementById('pvGo').onclick=()=>{
-  lastResult=computeDiagnosis(); renderResult(); go('result');
-};
+document.getElementById('diagBtn').onclick=()=>runSchema();
+document.getElementById('pvGo').onclick=()=>runSchema();
 
 document.getElementById('newBtn').onclick=()=>{
-  if(!confirm(t('confirm_new'))) return;
+  if(dirty&&!confirm(t('confirm_new'))) return;
   resetEvalForm();
   go('eval'); toast(t('new_eval'));
 };
@@ -659,7 +575,8 @@ document.getElementById('gpsBtn').onclick=()=>{
     lastGeo={lat:latitude, lon:longitude};
     const f=document.getElementById('f-local');
     const coords=`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-    f.value = f.value ? f.value+' ('+coords+')' : coords;
+    const base=f.value.replace(/\s*\(?-?\d{1,3}\.\d{5}, -?\d{1,3}\.\d{5}\)?/g,'').trim();   // una segunda lectura sustituye a la primera
+    f.value = base ? base+' ('+coords+')' : coords; dirty=true;
     toast('Coordenadas añadidas');
   }, ()=> toast('No se pudo obtener la ubicación'), {enableHighAccuracy:true, timeout:8000});
 };
@@ -677,7 +594,7 @@ document.getElementById('f-foto').onchange=e=>{
         const cv=document.createElement('canvas');
         cv.width=img.width*sc; cv.height=img.height*sc;
         cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-        fotoList.push(cv.toDataURL('image/jpeg',0.72));
+        fotoList.push(cv.toDataURL('image/jpeg',0.72)); dirty=true;   // redibujar la foto elimina sus metadatos (GPS, móvil)
         renderFotoGallery();
       };
       img.src=ev.target.result;
@@ -687,57 +604,40 @@ document.getElementById('f-foto').onchange=e=>{
   e.target.value=null;
 };
 
-function setToday(){
-  const d=new Date();
-  document.getElementById('f-fecha').value=d.toISOString().slice(0,10);
-}
+function setToday(){ document.getElementById('f-fecha').value=hoy(); }
 
 /* ============================================================
    ALMACENAMIENTO (localStorage, con degradación segura)
    ============================================================ */
-const LSKEY='archi_evals_v1';
-function getStore(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||'[]'); }catch(e){ return []; } }
-function setStore(a){ try{ localStorage.setItem(LSKEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
 
 function saveAssessment(){
-  if(!lastResult){ return false; }
-  const sp=currentSpecies();
-  const localTxt=document.getElementById('f-local').value||'';
-  let geo=lastGeo;
-  if(!geo){ const m=localTxt.match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); if(m) geo={lat:parseFloat(m[1]),lon:parseFloat(m[2])}; }
-  const _tag=(document.getElementById('f-etiqueta').value||'').trim(), _fec=document.getElementById('f-fecha').value||'';
+  if(!lastResult) return false;
+  if(currentSpecies().none){ toast(t('sp_need')); return false; }
+  const r=formRecord(), was=editingId&&getStore().find(x=>x.id===editingId);
   // volver a guardar lo mismo (o corregir el mismo árbol del mismo día) actualiza la ficha en vez de duplicarla
-  const same = lastSaved && (!dirty || (_tag && lastSaved.tag===_tag && lastSaved.sp===sp.n && lastSaved.fecha===_fec));
-  const rec={
-    id: editingId || (same ? lastSaved.id : Date.now()),
-    code:lastResult.code, hex:lastResult.st.hex, name:lastResult.st.name, stage:lastResult.stageName,
-    stateKey:lastResult.stateKey,
-    especie:sp.n, etiqueta:document.getElementById('f-etiqueta').value||'',
-    local:localTxt,
-    fecha:document.getElementById('f-fecha').value||'',
-    evaluador:document.getElementById('f-evaluador').value||'',
-    geo: geo||null,
-    fotos: fotoList.slice(), foto: fotoList[0]||'',
-  };
-  const write=(fotos)=>{
-    let arr=getStore().filter(x=>x.id!==rec.id);   // si es edición, sustituye
-    arr.unshift(fotos?rec:Object.assign({},rec,{fotos:[],foto:''}));
-    return setStore(arr);
-  };
-  const full=write(true);
-  if(full || write(false)){
-    lastSaved={id:rec.id, tag:_tag, sp:sp.n, fecha:_fec}; editingId=null; dirty=false;
-    toast(t(full?'t_saved':'t_nospace')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder();
-    return true;
-  }
-  toast(t('t_nosave')); return false;
+  const same=lastSaved&&(!dirty||(r.etiqueta&&lastSaved.tag===r.etiqueta&&lastSaved.sp===r.especie&&lastSaved.fecha===r.fecha));
+  r.id=editingId||(same?lastSaved.id:Date.now()); r.mod=Date.now();
+  if(was&&!r.sci) r.sci=was.sci;
+  const write=x=>setStore([x].concat(getStore().filter(y=>y.id!==r.id)));
+  const full=write(r);
+  if(!full&&!write(Object.assign({},r,{fotos:[]}))){ toast(t('t_nosave')); return false; }
+  lastSaved={id:r.id,tag:r.etiqueta,sp:r.especie,fecha:r.fecha}; editingId=null; dirty=false;
+  toast(t(full?'t_saved':'t_nospace')); renderHistory(); layoutEval(); maybeBackupReminder();
+  return true;
+}
+/* botón Guardar: al editar, pide confirmación y vuelve a la ficha */
+function saveFromUI(){
+  if(!lastResult){ toast(t('need_diag')); return; }
+  const id=editingId; if(id&&!confirm(t('confirm_save_edit'))) return;
+  if(!saveAssessment()) return;
+  if(id){ resetEvalForm(); go('history'); viewRecord(id); } else renderResult();
 }
 
 function generateBatchPDF(){
   if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
   const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
   if(!recs.length){ toast(t('batch_none')); return; }
-  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  const doc=pdfDoc();
   const W=210, M=16; const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
   recs.forEach((r,idx)=>{
     if(idx>0) doc.addPage();
@@ -759,18 +659,19 @@ function generateBatchPDF(){
     para(t('r_def'), s.def); para(t('r_evol'), s.evol);
     if(s.rec&&s.rec.length){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(t('r_rec').toUpperCase(),M,y); y+=4.5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40); s.rec.forEach(x=>{ doc.splitTextToSize('•  '+x, W-2*M).forEach(l=>{doc.text(l,M,y);y+=4.8;}); }); y+=3; }
     doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
-    [['Localización',r.local],['Fecha',r.fecha],['Evaluador/a',r.evaluador]].filter(x=>x[1]).forEach(f=>{ doc.setFontSize(9.5); doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', M, y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.text(String(f[1]), M+35, y); y+=6; });
-    const fl=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
+    metaRows(r).slice(1).concat([[t('r_via'),viaText(r.clave,r.especie)],[t('r_obsfield'),r.obs]]).filter(x=>x[1]).forEach(f=>{ doc.setFontSize(9.5); doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', M, y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.splitTextToSize(String(f[1]),W-2*M-46).forEach(l=>{ if(y>280){doc.addPage();y=20;} doc.text(l, M+46, y); y+=4.8; }); y+=1; });
+    if(isOld(r)){ y+=1; doc.setTextColor(150,50,40); doc.setFontSize(8.6); doc.splitTextToSize(t('old_note'),W-2*M).forEach(l=>{ if(y>280){doc.addPage();y=20;} doc.text(l,M,y); y+=4.2; }); y+=2; }
+    const fl=fotosDe(r); if(fl.length&&y>225){ doc.addPage(); y=20; }
     if(fl.length){ y+=2; const cw=(W-2*M-4)/2; let c2=0, rowH=0; fl.slice(0,4).forEach(f=>{ try{ const pr=doc.getImageProperties(f); const ih=Math.min(46,cw*pr.height/pr.width); const iw=ih*pr.width/pr.height; if(y+ih>272)return; const x=M+c2*(cw+4); doc.addImage(f,'JPEG',x,y,Math.min(cw,iw),ih); rowH=Math.max(rowH,ih); c2++; if(c2===2){c2=0;y+=rowH+4;rowH=0;} }catch(e){} }); if(c2===1)y+=rowH+4; }
     doc.setFontSize(6.6); doc.setTextColor(150,158,140);
     doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 292);
   });
-  doc.save('ARCHI_informes_'+new Date().toISOString().slice(0,10)+'.pdf');
+  doc.save('ARCHI_informes_'+hoy()+'.pdf');
   toast(t('t_word').replace('Word','PDF'));
 }
 function generateInventoryPDF(){
   if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
-  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  const doc=pdfDoc();
   const W=210, M=16; let y=16;
   const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
   const st=inventoryStats(recs);
@@ -829,7 +730,7 @@ function generateInventoryPDF(){
   let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.3; }); y+=bh+8;
   doc.setFontSize(7); doc.setTextColor(150,158,140);
   doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 290);
-  doc.save('ARCHI_inventario_'+new Date().toISOString().slice(0,10)+'.pdf');
+  doc.save('ARCHI_inventario_'+hoy()+'.pdf');
   toast(t('t_word').replace('Word','PDF'));
 }
 
@@ -840,7 +741,7 @@ function currentHistFilter(){
 function filteredRecords(){
   const f=currentHistFilter();
   return getStore().filter(r=>{
-    const okS = !f.state || recState(r)===f.state;
+    const okS = !f.state || (f.state==='__old'?isOld(r):recState(r)===f.state);
     const okFrom = !f.from || (r.fecha && r.fecha>=f.from);
     const okTo = !f.to || (r.fecha && r.fecha<=f.to);
     const hay=(r.especie+' '+(r.etiqueta||'')+' '+(r.local||'')+' '+(r.name||'')+' '+(r.fecha||'')).toLowerCase();
@@ -850,14 +751,14 @@ function filteredRecords(){
 function histFilterActive(){
   const f=currentHistFilter(); const parts=[];
   if(f.q) parts.push('«'+f.q+'»');
-  if(f.state){ const s=stTr(f.state); parts.push((s&&s.name)||f.state); }
+  if(f.state){ const s=f.state==='__old'?{name:t('old_flag')}:stTr(f.state); parts.push((s&&s.name)||f.state); }
   if(f.from||f.to) parts.push((f.from||'…')+' → '+(f.to||'…'));
   return parts.join(' · ');
 }
 
 /* ---- comparar dos árboles ---- */
 function treeGroups(){
-  const g={}, order=[];
+  const g=Object.create(null), order=[];
   getStore().forEach(r=>{ const k=(r.etiqueta||'').trim(); if(!k) return; if(!g[k]){g[k]=[];order.push(k);} g[k].push(r); });
   return {g, order};
 }
@@ -907,8 +808,8 @@ function populateStateFilter(){
   const sel=document.getElementById('histState'); if(!sel) return;
   const cur=sel.value;
   const states=['sano','estresado','resiliente','descenso','repli','irreversible','senescente','muerto','colonia'];
-  sel.innerHTML=`<option value="">${t('all_states')}</option>`+states.map(k=>{ const s=stTr(k); return `<option value="${k}">${(s&&s.name)||k}</option>`; }).join('');
-  sel.value=cur;
+  sel.innerHTML=`<option value="">${t('all_states')}</option>`+states.map(k=>{ const s=stTr(k); return `<option value="${k}">${(s&&s.name)||k}</option>`; }).join('')+(getStore().some(isOld)?`<option value="__old">⚠ ${t('old_flag')}</option>`:'');
+  sel.value=cur; if(sel.selectedIndex<0) sel.value='';
 }
 function renderHistory(){
   const cont=document.getElementById('histList'); const all=getStore();
@@ -918,23 +819,23 @@ function renderHistory(){
   if(!all.length){ cont.innerHTML='<p class="muted" style="font-size:13px">'+T_('hist_empty')+'</p>'; return; }
   const arr=filteredRecords();
   if(!arr.length){ cont.innerHTML='<p class="muted" style="font-size:13px; text-align:center; padding:16px">'+T_('no_match')+'</p>'; return; }
-  const groups={}, order=[];
+  const groups=Object.create(null), order=[];
   arr.forEach(r=>{ const k=(r.etiqueta||'').trim()||'\u0000'; if(!groups[k]){groups[k]=[];order.push(k);} groups[k].push(r); });
   const itemHTML=r=>{
-    const first=(r.fotos&&r.fotos[0])||r.foto;
-    const nfotos=(r.fotos&&r.fotos.length)||(r.foto?1:0);
+    const fl=fotosDe(r), first=fl[0], nfotos=fl.length;
     const thumb = first ? `<div class="hist-thumb"><img src="${first}" alt="">${nfotos>1?`<span class="hist-nfoto">${nfotos}</span>`:''}</div>` : '';
     return `<div class="hist-item">
       ${thumb}
       <span class="hist-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span>
       <div class="hist-meta">
         <b>${esc(r.especie)}</b>
-        <span>${esc(r.name)}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}${r.local?' · '+esc(r.local):''}</span>
+        <span>${esc(stTr(r.stateKey).name)}${r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}${r.local?' · '+esc(r.local):''}</span>
+        ${isOld(r)?`<em class="old-flag">${esc(t('old_flag'))}</em>`:''}
       </div>
-      <button class="hist-reopen" data-id="${r.id}" aria-label="Reabrir">
+      <button class="hist-reopen" data-id="${r.id}" aria-label="${t('det_edit')}">
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/></svg>
       </button>
-      <button class="hist-del" data-id="${r.id}" aria-label="Eliminar">
+      <button class="hist-del" data-id="${r.id}" aria-label="${t('det_delete')}">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
       </button>
     </div>`;
@@ -960,7 +861,7 @@ function renderHistory(){
   });
   cont.innerHTML=html;
   cont.querySelectorAll('.hist-del').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); const id=Number(b.dataset.id); if(!confirm(t('confirm_del'))) return; setStore(getStore().filter(x=>x.id!==id)); renderHistory(); if(typeof renderInicio==='function') renderInicio(); }; });
-  cont.querySelectorAll('.hist-reopen').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); const id=Number(b.dataset.id); if(typeof dirty!=='undefined' && dirty && (Object.keys(ANS).length>0||lastResult)){ if(!confirm(t('confirm_reopen_dirty'))) return; } if(!confirm(t('confirm_edit'))) return; reopenRecord(id); }; });
+  cont.querySelectorAll('.hist-reopen').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); const id=Number(b.dataset.id); if(typeof dirty!=='undefined' && dirty){ if(!confirm(t('confirm_reopen_dirty'))) return; } else if(!confirm(t('confirm_edit'))) return; reopenRecord(id); }; });
   cont.querySelectorAll('.hist-item').forEach(it=>{ it.onclick=(e)=>{ if(e.target.closest('.hist-del,.hist-reopen')) return; const idb=it.querySelector('[data-id]'); if(idb && typeof viewRecord==='function') viewRecord(Number(idb.dataset.id)); }; });
   cont.style.cursor='default';
 }
@@ -970,10 +871,9 @@ function renderHistory(){
    ============================================================ */
 function generatePDF(){
   if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const doc=pdfDoc();
   const W=210, M=16; let y=0;
-  const r=lastResult, sp=currentSpecies();
+  const r=lastResult, sp=currentSpecies(), R=formRecord();
   const _pt={
     es:{title:'Valoración de vitalidad arbórea',route_k:'clave dicotómica',route_s:'esquematización (imágenes nº 1 + nº 2)',sheet:'FICHA DEL ÁRBOL',obs:'Observaciones',dendro:'DENDROMARCADORES OBSERVADOS',via:'Diagnóstico obtenido mediante: ',lbl:['Etiqueta / nº','Localización','Perímetro (cm)','Altura (m)','Evaluador/a','Fecha']},
     en:{title:'Tree vitality assessment',route_k:'dichotomous key',route_s:'schematisation (images no. 1 + no. 2)',sheet:'TREE RECORD',obs:'Field notes',dendro:'OBSERVED DENDROMARKERS',via:'Diagnosis obtained via: ',lbl:['Tag / no.','Location','Girth (cm)','Height (m)','Assessor','Date']},
@@ -991,7 +891,7 @@ function generatePDF(){
   doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(18);
   doc.text(PT.title, M, 14);
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(157,185,159);
-  doc.text('Método ARCHI (Drénou, CNPF-IDF) · '+(r.viaKey?PT.route_k:PT.route_s), M, 21);
+  doc.text('Método ARCHI (Drénou, CNPF-IDF) · '+(r.clave?PT.route_k:PT.route_s), M, 21);
   doc.setFontSize(8); doc.text('Sylvestris Environmental Solutions · módulo de campo', M, 26.5);
   y=38;
 
@@ -1006,10 +906,9 @@ function generatePDF(){
   y+=38;
 
   // vía de diagnóstico (clave) y aviso de especie no contemplada
-  if(r.viaKey){
-    doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(90,103,80);
-    doc.text(PT.via+r.viaKey, M, y); y+=6;
-  }
+  doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(90,103,80);
+  doc.splitTextToSize(PT.via+viaText(r.clave,sp.n), W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4.4; }); y+=2;
+  if(isOld(r)){ doc.setTextColor(150,50,40); doc.splitTextToSize(t('old_note'),W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4.4; }); y+=3; }
   if(sp.nk){
     doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
     const wtxt='AVISO — Especie no contemplada por una clave ARCHI específica. Diagnóstico realizado por esquematización general. Vía/especie-tipo orientativa: '+(sp.nkAnalog||'esquematización')+'. Interprétese con cautela.';
@@ -1050,58 +949,34 @@ function generatePDF(){
   doc.setDrawColor(203,211,191); doc.setLineWidth(.3); doc.line(M,y,W-M,y); y+=6;
   doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
   doc.text(PT.sheet, M, y); y+=5.5;
-  const val=id=>document.getElementById(id).value||'—';
-  const fields=[
-    [PT.lbl[0], val('f-etiqueta')],[PT.lbl[1], val('f-local')],
-    [PT.lbl[2], val('f-perim')],[PT.lbl[3], val('f-altura')],
-    [PT.lbl[4], val('f-evaluador')],[PT.lbl[5], val('f-fecha')],
-  ];
   doc.setFontSize(9.5);
-  fields.forEach((f,i)=>{
-    const col = i%2; const x=M+col*((W-2*M)/2);
-    if(col===0 && i>0) {}
-    doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', x, y);
-    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
-    const tw=doc.getTextWidth(f[0]+': ');
-    doc.text(String(f[1]).slice(0,32), x+tw+1, y);
-    if(col===1) y+=5.5;
-  });
-  if(fields.length%2) y+=5.5;
-  const obs=val('f-obs');
-  if(obs!=='—'){
-    y+=1; doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(PT.obs+':', M, y); y+=5;
-    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
-    doc.splitTextToSize(obs, W-2*M).forEach(l=>{ checkY(30); doc.text(l,M,y); y+=5; });
-  }
+  const line=(k,v)=>{ doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); checkY(30); doc.text(k+':',M,y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.splitTextToSize(v,W-2*M-46).forEach(l=>{ checkY(25); doc.text(l,M+46,y); y+=4.9; }); y+=.8; };
+  metaRows(R).forEach(f=>line(f[0],f[1])); if(R.obs) line(PT.obs,R.obs);
   y+=3;
 
   // observaciones registradas (DMA)
-  const observed=collectObserved();
+  const observed=r.clave?pathRows(r.clave):collectObserved(ANS,sp);
   if(observed.length){
     checkY(50);
     doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
     doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-    doc.text(PT.dendro, M, y); y+=5.5;
+    doc.text(r.clave?t('r_path').toUpperCase():PT.dendro, M, y); y+=5.5;
     doc.setFontSize(9.5);
-    observed.forEach(o=>{
-      checkY(30);
-      doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(o[0]+':', M, y);
-      doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
-      const tw=doc.getTextWidth(o[0]+': ');
-      const lines=doc.splitTextToSize(o[1], W-2*M-tw);
-      doc.text(lines[0]||'', M+tw+1, y); y+=5.2;
-      for(let i=1;i<lines.length;i++){ checkY(30); doc.text(lines[i], M+tw+1, y); y+=5.2; }
+    observed.forEach((o,i)=>{
+      const wl=doc.splitTextToSize((r.clave?(i+1)+'. ':'')+o[0]+(r.clave?'':':'), W-2*M-34), wr=doc.splitTextToSize(o[1], r.clave?30:W-2*M-70);
+      if(r.clave){ checkY(24+wl.length*4.6); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); wl.forEach((l,j)=>doc.text(l,M,y+j*4.6)); doc.setFont('helvetica','bold'); wr.forEach((l,j)=>doc.text(l,W-M,y+j*4.6,{align:'right'})); y+=Math.max(wl.length,wr.length)*4.6+1.4; }
+      else { doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); const kl=doc.splitTextToSize(o[0]+':',66); checkY(24+Math.max(kl.length,wr.length)*4.6); kl.forEach((l,j)=>doc.text(l,M,y+j*4.6)); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); wr.forEach((l,j)=>doc.text(l,M+70,y+j*4.6)); y+=Math.max(kl.length,wr.length)*4.6+1.4; }
     });
     y+=3;
   }
 
   // fotos
-  const _fotos=(typeof fotoList!=='undefined'&&fotoList.length)?fotoList:[];
+  const _fotos=fotosDe(R);
   if(_fotos.length){
     checkY(70);
     doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
     doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-    doc.text((typeof PT!=='undefined'?'':'')+'FOTOGRAFÍAS ('+_fotos.length+')', M, y); y+=5;
+    doc.text((t('data_stat_photos')+' ('+_fotos.length+')').toUpperCase(), M, y); y+=5;
     const gap=4, cw=(W-2*M-gap)/2;
     let col=0, rowH=0;
     _fotos.forEach(f=>{
@@ -1159,7 +1034,7 @@ function generatePDF(){
     doc.text('App no oficial · trabaja con la metodología ARCHI (© C. Drénou / CNPF-IDF); todos los derechos reservados al autor.', M, 293.5);
   }
 
-  const fname=`ARCHI_${r.code}_${(val('f-etiqueta')!=='—'?val('f-etiqueta'):sp.n).replace(/[^\w-]/g,'_')}.pdf`;
+  const fname=reportName(R,'pdf');
   doc.save(fname);
   toast('Informe PDF generado');
 }
@@ -1190,7 +1065,7 @@ const T = {
     brand_sub:"Vitalidad y resiliencia de los árboles",
     tab_history:"Historial", tab_more:"Más", about_legal:"Acerca de y avisos", hub_method:"Principios, cómo usar y referencias", hub_models:"Modelos de Hallé, Oldeman y Tomlinson", hub_nonkey:"Mapeo a especie-tipo", hub_legal:"Autoría, aviso legal y seguridad", hist_sub:"Agrupadas por árbol. Con la misma etiqueta en fechas distintas verás su seguimiento en el tiempo.", wel_profile:"Tu nombre / organización (opcional)", wel_accept:"Entrar",
     tab_eval:"Evaluar", tab_result:"Resultado", tab_dma:"DMA", tab_about:"Método",
-    new_eval:"Nueva evaluación", settings:"Ajustes",
+    new_eval:"Nuevo diagnóstico", settings:"Ajustes",
     set_lang:"Idioma", set_contrast:"Alto contraste (sol directo)",
     set_backup:"Copia de seguridad", set_export:"Exportar historial", set_export_csv:"Exportar CSV", set_import:"Importar historial",
     set_note:"El historial y la copia se guardan solo en este dispositivo.",
@@ -1207,8 +1082,8 @@ const T = {
     btn_pdf:"Informe PDF", btn_word:"Exportar Word", btn_save:"Guardar",
     howto_title:"Cómo usar", nonkey_title:"Especies sin clave", principles_title:"Principios",
     legal_title:"Aviso legal", refs_title:"Referencias",
-    hist_empty:"No hay evaluaciones guardadas en este dispositivo.", untagged:"Sin etiqueta", timeline:"Seguimiento:", ph_hist_search:"Buscar especie, etiqueta, lugar…", all_states:"Todos los estados", inv_total:"árboles", inv_export:"Exportar resumen", inv_pdf:"Resumen PDF", export_gps:"Exportar GPS", export_kml:"Exportar KML", set_share:"Compartir copia", compare:"Comparar árboles", compare_pick:"Elige dos árboles para compararlos.", batch_pdf:"Informes PDF (lote)", batch_none:"No hay evaluaciones que exportar.", backup_reminder:"Consejo: haz una copia de seguridad de vez en cuando (Ajustes → Compartir/Exportar copia) para no perder tus datos si cambias de dispositivo.", bn_ok:"Entendido", date_from:"Desde", date_to:"Hasta", reopened:"Evaluación reabierta", no_geo:"No hay coordenadas guardadas", inv_pdf_title:"Resumen de inventario", inv_total_line:"Total: {n} árboles evaluados", inv_col_state:"Por estado", inv_col_stage:"Por estadio",
-    t_saved:"Evaluación guardada", t_nosave:"No se pudo guardar en este dispositivo",
+    hist_empty:"No hay diagnósticos guardados en este dispositivo.", untagged:"Sin etiqueta", timeline:"Seguimiento:", ph_hist_search:"Buscar especie, etiqueta, lugar…", all_states:"Todos los estados", inv_total:"árboles", inv_export:"Exportar resumen", inv_pdf:"Resumen PDF", export_gps:"Exportar GPS", export_kml:"Exportar KML", set_share:"Compartir copia", compare:"Comparar árboles", compare_pick:"Elige dos árboles para compararlos.", batch_pdf:"Informes PDF (lote)", batch_none:"No hay diagnósticos que exportar.", backup_reminder:"Consejo: haz una copia de seguridad de vez en cuando (Ajustes → Compartir/Exportar copia) para no perder tus datos si cambias de dispositivo.", bn_ok:"Entendido", date_from:"Desde", date_to:"Hasta", reopened:"Evaluación reabierta", no_geo:"No hay coordenadas guardadas", inv_pdf_title:"Resumen de inventario", inv_total_line:"Total: {n} árboles evaluados", inv_col_state:"Por estado", inv_col_stage:"Por estadio",
+    t_saved:"Diagnóstico guardado", t_nosave:"No se pudo guardar en este dispositivo",
     t_nospace:"Guardada sin la foto (almacenamiento lleno)",
     t_exported:"Historial exportado", t_imported:"Historial importado",
     t_impfail:"Archivo no válido", t_word:"Documento Word generado", t_lang:"Idioma cambiado",
@@ -1487,19 +1362,20 @@ function setContrast(on, persist){
 }
 
 /* ---- copia de seguridad ---- */
-function exportHistory(){
-  const data={ app:'ARCHI-SES', kind:'history', version:1, exported:new Date().toISOString(), items:getStore() };
-  const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url; a.download='ARCHI_historial_'+new Date().toISOString().slice(0,10)+'.json';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
-  toast(t('t_exported'));
+async function backupJSON(){
+  await photosReady;
+  const items=getStore().map(r=>Object.assign({},r,{fotos:fotosDe(r)}));
+  return JSON.stringify({ app:'ARCHI-SES', kind:'history', version:2, exported:new Date().toISOString(), items });
+}
+async function exportHistory(){
+  download(await backupJSON(),'application/json','ARCHI_historial_'+hoy()+'.json');
+  markBackup(); toast(t('t_exported'));
 }
 /* deriva la clave de estado a partir del código ARCHI (para históricos y filtros) */
 function stateFromCode(code){
   if(!code) return null;
   let c=String(code).replace(/\d+$/,'');
-  if(c==='M') return 'muerto';
+  if(c==='M'||c==='Mn'||c==='Mp') return 'muerto';
   if(c==='C') return 'colonia';
   if(c==='Sn'||/Sn$/.test(c)) return 'senescente';
   c=c.replace(/^(Fa|Fe|Fd|A|J)/,'');
@@ -1516,20 +1392,18 @@ function recState(r){ return r.stateKey || stateFromCode(r.code); }
 /* resumen de inventario (recuento por estado y estadio) */
 function inventoryStats(recs){
   const arr=recs||(typeof filteredRecords==='function'?filteredRecords():getStore());
-  const byState={}, byStage={};
+  const byState=Object.create(null), byStage=Object.create(null);
   arr.forEach(r=>{ const s=recState(r)||'—'; byState[s]=(byState[s]||0)+1;
     const g=(r.stage&&r.stage!=='—')?r.stage:'—'; byStage[g]=(byStage[g]||0)+1; });
   return {total:arr.length, byState, byStage};
 }
 /* comparte la copia .json con la hoja nativa del sistema (móvil); si no, descarga */
 async function shareHistory(){
-  const data={ app:'ARCHI-SES', kind:'history', version:1, exported:new Date().toISOString(), items:getStore() };
-  const json=JSON.stringify(data,null,2);
-  const fname='ARCHI_historial_'+new Date().toISOString().slice(0,10)+'.json';
+  const json=await backupJSON();
   try{
     if(navigator.canShare){
-      const file=new File([json], fname, {type:'application/json'});
-      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Copia ARCHI'}); return; }
+      const file=new File([json], 'ARCHI_historial_'+hoy()+'.json', {type:'application/json'});
+      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Copia ARCHI'}); markBackup(); return; }
     }
   }catch(e){ if(e && e.name==='AbortError') return; }
   exportHistory(); // reserva: descarga el archivo
@@ -1538,11 +1412,9 @@ async function shareHistory(){
 /* exporta las coordenadas GPS a KML (Google Earth) */
 function exportKML(){
   const arr=getStore(); const pts=[];
-  const e2=x=>String(x==null?'':x).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+  const e2=x=>esc(String(x==null?'':x).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''));
   arr.forEach(r=>{
-    let g=r.geo;
-    if(!g && r.local){ const m=r.local.match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); if(m) g={lat:parseFloat(m[1]),lon:parseFloat(m[2])}; }
-    if(!g || isNaN(g.lat) || isNaN(g.lon)) return;
+    const g=r.geo||geoFromText(r.local); if(!g) return;
     const s=stTr(recState(r));
     const desc=(r.especie||'')+' · '+(r.code||'')+' · '+((s&&s.name)||'')+(r.stage&&r.stage!=='—'?' · '+r.stage:'')+(r.fecha?' · '+r.fecha:'');
     pts.push(`<Placemark><name>${e2(r.etiqueta||r.especie||'árbol')}</name><description>${e2(desc)}</description><Point><coordinates>${g.lon},${g.lat},0</coordinates></Point></Placemark>`);
@@ -1550,79 +1422,52 @@ function exportKML(){
   if(!pts.length){ toast(t('no_geo')); return; }
   const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ARCHI</name>${pts.join('')}</Document></kml>`;
   const blob=new Blob([kml],{type:'application/vnd.google-earth.kml+xml'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url; a.download='ARCHI_arboles_'+new Date().toISOString().slice(0,10)+'.kml';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  download(blob,'','ARCHI_arboles_'+hoy()+'.kml');
   toast(t('t_exported'));
 }
 function exportGeoJSON(){
   const arr=getStore(); const feats=[];
   arr.forEach(r=>{
-    let g=r.geo;
-    if(!g && r.local){ const m=r.local.match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); if(m) g={lat:parseFloat(m[1]),lon:parseFloat(m[2])}; }
-    if(!g || isNaN(g.lat) || isNaN(g.lon)) return;
+    const g=r.geo||geoFromText(r.local); if(!g) return;
     const s=stTr(recState(r));
     feats.push({type:'Feature', geometry:{type:'Point', coordinates:[g.lon, g.lat]},
       properties:{etiqueta:r.etiqueta||'', especie:r.especie||'', codigo:r.code||'',
-        estado:(s&&s.name)||recState(r)||'', estadio:r.stage||'', fecha:r.fecha||''}});
+        cientifico:r.sci, estado:(s&&s.name)||recState(r)||'', estadio:r.stage||'', fecha:r.fecha||'', perimetro_cm:r.perim, altura_m:r.altura, evaluador:r.evaluador, observaciones:r.obs, por_revisar:isOld(r)}});
   });
   if(!feats.length){ toast(t('no_geo')); return; }
   const fc={type:'FeatureCollection', name:'ARCHI', features:feats};
   const blob=new Blob([JSON.stringify(fc,null,2)],{type:'application/geo+json'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url; a.download='ARCHI_arboles_'+new Date().toISOString().slice(0,10)+'.geojson';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  download(blob,'','ARCHI_arboles_'+hoy()+'.geojson');
   toast(t('t_exported'));
 }
 function exportInventoryCSV(){
   const st=inventoryStats();
   const nm=k=>{ const s=stTr(k); return s&&s.name?s.name:k; };
   const lines=[];
-  lines.push('Resumen de inventario;'+new Date().toISOString().slice(0,10));
+  lines.push('Resumen de inventario;'+hoy());
   const fa=(typeof histFilterActive==='function')?histFilterActive():'';
-  if(fa) lines.push('Filtros;'+fa.replace(/;/g,','));
+  if(fa) lines.push('Filtros;'+csvCell(fa));
   lines.push('Total;'+st.total);
   lines.push('');
   lines.push('Estado;N');
-  Object.keys(st.byState).forEach(k=>lines.push(nm(k)+';'+st.byState[k]));
+  Object.keys(st.byState).forEach(k=>lines.push(csvCell(nm(k))+';'+st.byState[k]));
   lines.push('');
   lines.push('Estadio;N');
-  Object.keys(st.byStage).forEach(k=>lines.push((typeof stageTr==='function'?stageTr(k):k)+';'+st.byStage[k]));
+  Object.keys(st.byStage).forEach(k=>lines.push(csvCell(stageTr(k))+';'+st.byStage[k]));
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url; a.download='ARCHI_inventario_'+new Date().toISOString().slice(0,10)+'.csv';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  download(blob,'','ARCHI_inventario_'+hoy()+'.csv');
   toast(t('t_exported'));
 }
 function exportHistoryCSV(){
   const rows=getStore();
-  const cols=['id','fecha','etiqueta','especie','code','name','stage','local'];
-  const head=['fecha','etiqueta','especie','codigo','estado','estadio','localizacion','evaluador'];
-  const q=s=>{ s=String(s==null?'':s).replace(/"/g,'""'); return /[",;\n]/.test(s)?'"'+s+'"':s; };
+  const head=['fecha','etiqueta','especie','nombre_cientifico','codigo','estado','estadio','localizacion','latitud','longitud','perimetro_cm','altura_m','evaluador','via','observaciones','respuestas','fotos','por_revisar'];
   const lines=[head.join(';')];
-  rows.forEach(r=>{ lines.push([r.fecha,r.etiqueta,r.especie,r.code,r.name,r.stage,r.local,r.evaluador].map(q).join(';')); });
+  rows.forEach(r=>{ const g=r.geo||geoFromText(r.local)||{}, sp=spByName(r.especie);
+    const resp=(r.clave?pathRows(r.clave):collectObserved(r.ans,sp)).map(x=>x[0]+' '+x[1]).join(' | ');
+    lines.push([r.fecha,r.etiqueta,r.especie,r.sci,r.code,stTr(r.stateKey).name,stageTr(r.stage),r.local,g.lat,g.lon,r.perim,r.altura,r.evaluador,isOld(r)&&!r.clave?'':viaText(r.clave,r.especie),r.obs,resp,r.fotos.length,isOld(r)?'sí':'no'].map(csvCell).join(';')); });
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  a.href=url; a.download='ARCHI_historial_'+new Date().toISOString().slice(0,10)+'.csv';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  download(blob,'','ARCHI_historial_'+hoy()+'.csv');
   toast(t('t_exported'));
-}
-function importHistory(file){
-  const rd=new FileReader();
-  rd.onload=ev=>{
-    try{
-      const parsed=JSON.parse(ev.target.result);
-      const items=Array.isArray(parsed)?parsed:(parsed.items||[]);
-      if(!Array.isArray(items)) throw new Error('bad');
-      // fusionar por id, mantener los más recientes primero
-      const cur=getStore(); const byId={};
-      cur.concat(items).forEach(r=>{ if(r&&r.id!=null) byId[r.id]=r; });
-      const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0));
-      if(setStore(merged)){ toast(t('t_imported')); renderHistory(); }
-      else toast(t('t_nosave'));
-    }catch(e){ toast(t('t_impfail')); }
-  };
-  rd.readAsText(file);
 }
 
 /* ============================================================
@@ -1631,37 +1476,29 @@ function importHistory(file){
 function wordExport(){
   const r=lastResult; if(!r){ toast(t('result_empty')); return; }
   const sp=currentSpecies(); const st=stTr(r.stateKey);
-  const g=id=>{const el=document.getElementById(id); return el?el.value:'';};
-  const rows=[
-    ['Nº / '+ 'etiqueta', g('f-etiqueta')],[t('r_stage'), stageTr(r.stageName)],
-    ['Especie', sp.n+(sp.sci&&sp.sci!=='—'?' ('+sp.sci+')':'')],
-    ['Localización', g('f-local')],['Fecha', g('f-fecha')],['Evaluador', g('f-evaluador')],
-  ].filter(x=>x[1]);
-  const via = r.viaKey ? (t('via_key')+' — '+r.viaKey+(r.keyKind==='condensada'?' '+t('via_cond'):'')) : t('via_schema');
-  const esc2=s=>String(s==null?'':s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-  const _fl=(typeof fotoList!=='undefined'&&fotoList.length)?fotoList:[];
-  const foto = _fl.length ? '<p>'+_fl.map(f=>`<img src="${f}" style="max-width:300px;margin:4px"/>`).join('')+'</p>' : '';
+  const R=formRecord(), rows=[[t('r_stage'),stageTr(r.stageName)]].concat(metaRows(R)), esc2=esc;
+  const obs=r.clave?pathRows(r.clave):collectObserved(ANS,sp);
+  const foto=fotosDe(R).length?'<p>'+fotosDe(R).map(f=>`<img src="${f}" style="max-width:300px;margin:4px"/>`).join('')+'</p>':'';
   const html=
 `<!DOCTYPE html><html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word'><head><meta charset="utf-8">
 <title>ARCHI ${esc2(r.code)}</title></head><body style="font-family:Calibri,Arial,sans-serif;color:#20281f">
 <h1 style="color:#2b3a2b;margin:0 0 2px">ARCHI · ${esc2(r.code)} — ${esc2(st.name)}</h1>
-<p style="color:#6a7a5a;margin:0 0 12px">${t('r_diag')} · ${esc2(via)}</p>
+<p style="color:#6a7a5a;margin:0 0 12px">${r.clave?t('r_diag'):t('hyp')} · ${esc2(viaText(r.clave,sp.n))}</p>
+${isOld(r)?`<p style="color:#96322a"><b>${esc2(t('old_note'))}</b></p>`:''}
 <table cellpadding="5" style="border-collapse:collapse;margin-bottom:14px">
 ${rows.map(x=>`<tr><td style="border:1px solid #cbd3c0;background:#eef2e6"><b>${esc2(x[0])}</b></td><td style="border:1px solid #cbd3c0">${esc2(x[1])}</td></tr>`).join('')}
 </table>
+${R.obs?`<h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_obsfield')}</h3><p>${esc2(R.obs).replace(/\n/g,'<br>')}</p>`:''}
 ${foto}
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_def')}</h3><p>${esc2(st.def)}</p>
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_evol')}</h3><p>${esc2(st.evol)}</p>
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_rec')}</h3><ul>${(st.rec||[]).map(x=>`<li>${esc2(x)}</li>`).join('')}</ul>
+${obs.length?`<h3 style="color:#2b3a2b;margin:10px 0 3px">${t(r.clave?'r_path':'r_obs')}</h3><ol>${obs.map(x=>`<li>${esc2(x[0])} <b>${esc2(x[1])}</b></li>`).join('')}</ol>`:''}
 ${sp.nk?`<p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${t('nonkey_warn')} ${esc2(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
 <p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${esc2(t('safety_note'))}</p>
 <hr><p style="font-size:9pt;color:#8a917f">Sylvestris Environmental Solutions · ${t('legal_title')}: app no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.</p>
 </body></html>`;
-  const blob=new Blob(['\ufeff'+html],{type:'application/msword'});
-  const url=URL.createObjectURL(blob); const a=document.createElement('a');
-  const label=(g('f-etiqueta')||sp.n||'informe').replace(/[^\w-]/g,'_');
-  a.href=url; a.download='ARCHI_'+r.code+'_'+label+'.doc';
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+  download('\ufeff'+html,'application/msword',reportName(R,'doc'));
   toast(t('t_word'));
 }
 
@@ -1727,16 +1564,16 @@ Object.assign(T.es,{
   stage_prompt:"Complete los campos para inferir el estadio.",
   stage_inferred:"Estadio inferido:", stage_adjust:"Puede ajustar las observaciones si no coincide con su lectura de campo.",
   filtro_inicial:"Filtro inicial",
-  sec_img2:"Imagen nº 2 · Estado", sec_img2_sub:"Cómo reacciona el árbol (diagnóstico fisiológico): desviaciones, ramificación y reiteraciones (suppléants).",
+  sec_img2:"Imagen nº 2 · Estado", sec_img2_sub:"Cómo reacciona el árbol (diagnóstico fisiológico): desviaciones, ramificación y reiteraciones (suplentes).",
   q_desv:"Desviación / mortalidad anormal de la arquitectura",
   desv_help:"En la <b>mitad superior de la copa de origen, fuera de competencia</b>. Excluya la mortalidad por sombreado o por vejez natural.",
   q_ramif:"Ramificación de las ramas de la cima",
   method_title:"El método ARCHI", dma_title:"Dendromarcadores (DMA)",
   dma_sub:"Las firmas arquitectónicas de la guía ARCHI. Toque cada una para ver descripción y valor diagnóstico.",
-  saved_title:"Evaluaciones guardadas",
+  saved_title:"Diagnósticos guardados",
   key_ov_title:"Clave dicotómica ARCHI", key_step:"Paso", key_close:"Cerrar", key_back:"Atrás",
   key_card_official:"Clave dicotómica oficial reconstruida de Drénou (2023).",
-  key_card_cond:"Clave de conífera (adaptación condensada de la clave oficial; las matizaciones por tipo de pousses anuales están en el guía).",
+  key_card_cond:"Clave de conífera (adaptación condensada de la clave oficial; las matizaciones por tipo de brotes anuales están en la guía).",
   key_start:"Iniciar clave guiada",
   na_txt:"ARCHI no es aplicable a esta especie.",
   analog_nokey:"Sin clave ARCHI para esta especie.", analog_route:"Especie-tipo / vía recomendada:",
@@ -1872,7 +1709,7 @@ Object.assign(T.es,{
   dc_invpdf:"Recuento por estado y estadio, con gráfico", dc_invcsv:"Recuentos para hoja de cálculo",
   dc_batch:"Una ficha por árbol del filtro aplicado",
   imp_title:"Importar copia", imp_cancel:"Cancelar", imp_confirm:"Importar y combinar",
-  imp_preview:"El archivo contiene <b>{file}</b> evaluaciones: <b>{new}</b> nuevas y <b>{dup}</b> ya presentes. Ahora tienes <b>{cur}</b>. Al combinar no se pierde nada.",
+  imp_preview:"El archivo contiene <b>{file}</b> diagnósticos: <b>{new}</b> nuevas y <b>{dup}</b> ya presentes. Ahora tienes <b>{cur}</b>. Al combinar no se pierde nada.",
   res_title:"Recursos oficiales", res_sub:"Guía, libro y enlaces del autor",
   res_intro:"Documentos y enlaces del autor de la metodología y del CNPF. Esta app es una herramienta no oficial que aplica el método.",
   res_note_html:"<b>Sobre novedades:</b> la metodología no ha cambiado desde la guía oficial de Drénou (2023), que sigue siendo la referencia. Lo más reciente es material de difusión (ficha FOREST4EU, 2024). Solo existen 8 claves oficiales; esta app no reproduce ilustraciones con derechos del autor.",
@@ -2032,42 +1869,42 @@ Object.assign(T.de,{ data_stat_trees:"Diagnosen", res_note_html:"<b>Neuigkeiten<
 const QOPTS_TR = {
   en:{
     forma:["Natural / free","Semi-free",["Architected","cat's-head, topiary"],["Pollarded","étêtée"]],
-    vivo:["Yes","No"], racines:["Yes → Colony","No → Dead"],
+    vivo:["Yes","No"], racines:["Yes → Colony","No"],
     contorno_feuillu:[["Pyramidal","young"],["Rounded","adult"],["Cauliflower","mature"],["Disrupted","senescent"]],
     contorno_conifere:[["Pyramidal","young"],["Dome","adult"],["Brush plateau","mature"],["Flat plateau","senescent"]],
     fourches:["0","1 – 4","5 – 10","> 10"],
     branchesVert:["Yes, vertical and straight","No, arched"],
     arcures:["Absent","On low branches","Up to the top"],
     desviacion:[["None","architecture consistent"],["Slight","< 25 %"],["Moderate","25 – 75 %"],["Severe","≥ 75 %"]],
-    ramif:["Normal","Locally impoverished","Generally impoverished"],
+    ramif:["Normal","Impoverished in a few","Generally impoverished"],
     suppl:["None or almost","Orthotropic and/or plagiotropic with normal branching","Mostly ageotropic (slender, tufted)"],
     estructura:["Present but not hierarchical","Replacing/restoring the original crown (return to normality)","Forming a structured 2nd crown, descended below the original crown"],
     compartim:["No","Yes (upper part declines, lower normal)"],
   },
   fr:{
     forma:["Naturelle / libre","Semi-libre",["Architecturée","tête de chat, topiaire"],["Étêtée","étêtée"]],
-    vivo:["Oui","Non"], racines:["Oui → Colonie","Non → Mort"],
+    vivo:["Oui","Non"], racines:["Oui → Colonie","Non"],
     contorno_feuillu:[["Pyramidal","jeune"],["Arrondi","adulte"],["Chou-fleur","mûr"],["Disloqué","sénescent"]],
     contorno_conifere:[["Pyramidal","jeune"],["Dôme","adulte"],["Plateau en brosse","mûr"],["Plateau aplati","sénescent"]],
     fourches:["0","1 – 4","5 – 10","> 10"],
     branchesVert:["Oui, verticales et droites","Non, arquées"],
     arcures:["Absentes","Sur branches basses","Jusqu'à la cime"],
     desviacion:[["Aucun","architecture conforme"],["Léger","< 25 %"],["Modéré","25 – 75 %"],["Sévère","≥ 75 %"]],
-    ramif:["Normale","Appauvrie localement","Appauvrie généralisée"],
+    ramif:["Normale","Appauvrie sur quelques-unes","Appauvrie généralisée"],
     suppl:["Aucun ou presque","Orthotropes et/ou plagiotropes à ramification normale","Majorité agéotropes (grêles, en bouquet)"],
     estructura:["Présents mais non hiérarchisés","Remplacent/restaurent le houppier d'origine (retour à la normale)","Forment un 2e houppier structuré, descendu sous le houppier d'origine"],
     compartim:["Non","Oui (partie haute dépérit, basse normale)"],
   },
   de:{
     forma:["Natürlich / frei","Halbfrei",["Architekturiert","Katzenkopf, Formschnitt"],["Gekappt","étêtée"]],
-    vivo:["Ja","Nein"], racines:["Ja → Kolonie","Nein → Tot"],
+    vivo:["Ja","Nein"], racines:["Ja → Kolonie","Nein"],
     contorno_feuillu:[["Pyramidal","jung"],["Rundlich","adult"],["Blumenkohl","reif"],["Aufgelöst","seneszent"]],
     contorno_conifere:[["Pyramidal","jung"],["Kuppel","adult"],["Bürstenplateau","reif"],["Flaches Plateau","seneszent"]],
     fourches:["0","1 – 4","5 – 10","> 10"],
     branchesVert:["Ja, senkrecht und gerade","Nein, gebogen"],
     arcures:["Fehlen","An unteren Ästen","Bis zum Gipfel"],
     desviacion:[["Keine","Architektur konform"],["Gering","< 25 %"],["Mäßig","25 – 75 %"],["Stark","≥ 75 %"]],
-    ramif:["Normal","Örtlich verarmt","Allgemein verarmt"],
+    ramif:["Normal","Vereinzelt verarmt","Allgemein verarmt"],
     suppl:["Keine oder fast keine","Orthotrop und/oder plagiotrop mit normaler Verzweigung","Überwiegend ageotrop (dünn, büschelig)"],
     estructura:["Vorhanden, aber nicht hierarchisiert","Ersetzen/erneuern die Ursprungskrone (Rückkehr zur Normalität)","Bilden eine strukturierte 2. Krone, abgesenkt unter der Ursprungskrone"],
     compartim:["Nein","Ja (oberer Teil verfällt, unterer normal)"],
@@ -2141,7 +1978,7 @@ const MODELS = [
    name:{es:"Troll",en:"Troll",fr:"Troll",de:"Troll"},
    tag:{es:"Ejes plagiótropos apilados; el tronco se edifica a posteriori",en:"Stacked plagiotropic axes; trunk built a posteriori",fr:"Axes plagiotropes empilés ; tronc édifié a posteriori",de:"Gestapelte plagiotrope Achsen; Stamm nachträglich aufgebaut"},
    char:{es:"Todos los ejes inicialmente plagiótropos · el tronco se edifica por apilamiento y enderezamiento de sus bases · muy frecuente en frondosas templadas.",en:"All axes initially plagiotropic · the trunk is built by stacking and straightening their bases · very common in temperate broadleaves.",fr:"Tous les axes d'abord plagiotropes · le tronc s'édifie par empilement et redressement de leurs bases · très fréquent chez les feuillus tempérés.",de:"Alle Achsen zunächst plagiotrop · der Stamm entsteht durch Stapelung und Aufrichtung ihrer Basen · sehr häufig bei Laubbäumen der gemäßigten Zone."},
-   desc:{es:"Importante en arbolado urbano: en ARCHI, la reiteración de estas especies se lee con «suppléants verticaux».",en:"Important in urban trees: in ARCHI, reiteration of these species is read with 'suppléants verticaux'.",fr:"Important pour l'arbre urbain : en ARCHI, la réitération de ces espèces se lit avec des « suppléants verticaux ».",de:"Wichtig bei Stadtbäumen: In ARCHI wird die Reiteration dieser Arten mit „suppléants verticaux“ gelesen."},
+   desc:{es:"Importante en arbolado urbano: en ARCHI, la reiteración de estas especies se lee con «suplentes verticales».",en:"Important in urban trees: in ARCHI, reiteration of these species is read with 'suppléants verticaux'.",fr:"Important pour l'arbre urbain : en ARCHI, la réitération de ces espèces se lit avec des « suppléants verticaux ».",de:"Wichtig bei Stadtbäumen: In ARCHI wird die Reiteration dieser Arten mit „suppléants verticaux“ gelesen."},
    ex:{es:"Haya, olmo, tilo, sófora, almez, carpe",en:"Beech, elm, lime, pagoda tree, hackberry, hornbeam",fr:"Hêtre, orme, tilleul, sophora, micocoulier, charme",de:"Buche, Ulme, Linde, Schnurbaum, Zürgelbaum, Hainbuche"}},
   {id:"koriba", ini:"K",
    name:{es:"Koriba",en:"Koriba",fr:"Koriba",de:"Koriba"},
@@ -2179,17 +2016,17 @@ const APPHOWTO = [
   {t:{es:"2 · Colócate bien",en:"2 · Position yourself well",fr:"2 · Placez-vous bien",de:"2 · Richtig positionieren"},
    b:{es:"Solo árboles dominantes o codominantes. Sitúate a una distancia ≈ la altura del árbol y rodéalo. Evita lluvia, niebla o mucho muérdago. Tras una perturbación reciente, espera 2-3 años.",en:"Dominant or co-dominant trees only. Stand at ≈ the tree's height and walk around it. Avoid rain, fog or heavy mistletoe. After a recent disturbance, wait 2-3 years.",fr:"Seulement des arbres dominants ou co-dominants. Placez-vous à ≈ la hauteur de l'arbre et contournez-le. Évitez pluie, brouillard ou fort gui. Après une perturbation récente, attendez 2-3 ans.",de:"Nur herrschende oder mitherrschende Bäume. Im Abstand ≈ Baumhöhe aufstellen und umrunden. Regen, Nebel oder starke Mistel meiden. Nach jüngster Störung 2-3 Jahre warten."}},
   {t:{es:"3 · Filtro inicial",en:"3 · Initial filter",fr:"3 · Filtre initial",de:"3 · Erstfilter"},
-   b:{es:"Indica si el árbol está vivo. Si no, comprueba si hay raíces internas (colonia) o está muerto. Las palmeras y otras especies sin arquitectura quedan excluidas automáticamente.",en:"State whether the tree is alive. If not, check for internal roots (colony) or dead. Palms and other species without architecture are excluded automatically.",fr:"Indiquez si l'arbre est vivant. Sinon, vérifiez la présence de racines internes (colonie) ou s'il est mort. Les palmiers et autres espèces sans architecture sont exclus automatiquement.",de:"Angeben, ob der Baum lebt. Falls nicht, auf innere Wurzeln (Kolonie) prüfen oder tot. Palmen und andere Arten ohne Architektur werden automatisch ausgeschlossen."}},
+   b:{es:"Las claves empiezan preguntando si el árbol está vivo y, en frondosas, si hay raíces internas: en ese caso es una colonia y cada individuo se diagnostica por separado. Las palmeras y otras especies sin arquitectura quedan excluidas automáticamente.",en:"Keys start by asking whether the tree is alive and, for broadleaves, whether there are internal roots: if so it is a colony and each individual is diagnosed separately. Palms and other species without architecture are excluded automatically.",fr:"Les clés commencent par demander si l'arbre est vivant et, chez les feuillus, s'il a des racines internes : c'est alors une colonie et chaque individu se diagnostique à part. Les palmiers et autres espèces sans architecture sont exclus automatiquement.",de:"Die Schlüssel fragen zuerst, ob der Baum lebt, und bei Laubbäumen, ob innere Wurzeln vorhanden sind: dann ist es eine Kolonie und jedes Individuum wird einzeln diagnostiziert. Palmen und andere Arten ohne Architektur werden automatisch ausgeschlossen."}},
   {t:{es:"4 · Imagen nº 1 — Estadio",en:"4 · Image no. 1 — Stage",fr:"4 · Image n° 1 — Stade",de:"4 · Bild Nr. 1 — Stadium"},
    b:{es:"Cómo se construyó el árbol: contorno de la copa, nº de horquillas maestras, ramas verticales o arqueadas y arcures. La app infiere el estadio (joven, adulto, maduro, senescente).",en:"How the tree was built: crown outline, number of main forks, vertical or arched branches and arcures. The app infers the stage (young, adult, mature, senescent).",fr:"Comment l'arbre s'est construit : contour du houppier, nombre de fourches maîtresses, branches verticales ou arquées et arcures. L'app déduit le stade (jeune, adulte, mûr, sénescent).",de:"Wie der Baum aufgebaut wurde: Kronenumriss, Anzahl Hauptgabelungen, senkrechte oder gebogene Äste und Arcures. Die App leitet das Stadium ab (jung, adult, reif, seneszent)."}},
   {t:{es:"5 · Imagen nº 2 — Estado",en:"5 · Image no. 2 — State",fr:"5 · Image n° 2 — État",de:"5 · Bild Nr. 2 — Zustand"},
-   b:{es:"Cómo reacciona: desviación/mortalidad anormal (fuera de competencia), ramificación normal o empobrecida, y suppléants (ortótropos, plagiótropos o agéotropos) y su organización.",en:"How it reacts: deviation/abnormal mortality (out of competition), normal or impoverished branching, and suppléants (orthotropic, plagiotropic or ageotropic) and their organisation.",fr:"Comment il réagit : écart/mortalité anormale (hors concurrence), ramification normale ou appauvrie, et suppléants (orthotropes, plagiotropes ou agéotropes) et leur organisation.",de:"Wie er reagiert: Abweichung/abnorme Mortalität (außer Konkurrenz), normale oder verarmte Verzweigung und Suppléants (orthotrop, plagiotrop oder ageotrop) und deren Organisation."}},
+   b:{es:"Cómo reacciona: desviación/mortalidad anormal (fuera de competencia), ramificación normal o empobrecida, y suplentes (ortótropos, plagiótropos o agéotropos) y su organización.",en:"How it reacts: deviation/abnormal mortality (out of competition), normal or impoverished branching, and suppléants (orthotropic, plagiotropic or ageotropic) and their organisation.",fr:"Comment il réagit : écart/mortalité anormale (hors concurrence), ramification normale ou appauvrie, et suppléants (orthotropes, plagiotropes ou agéotropes) et leur organisation.",de:"Wie er reagiert: Abweichung/abnorme Mortalität (außer Konkurrenz), normale oder verarmte Verzweigung und Suppléants (orthotrop, plagiotrop oder ageotrop) und deren Organisation."}},
   {t:{es:"6 · Clave o esquematización",en:"6 · Key or schematisation",fr:"6 · Clé ou schématisation",de:"6 · Schlüssel oder Schematisierung"},
    b:{es:"Si la especie tiene clave, pulsa «Iniciar clave guiada» y responde una pregunta por pantalla. Si no, pulsa «Calcular por esquematización». En ambos casos obtienes el código ARCHI y el estado.",en:"If the species has a key, tap 'Start guided key' and answer one question per screen. Otherwise tap 'Compute by schematisation'. Either way you get the ARCHI code and state.",fr:"Si l'espèce a une clé, appuyez sur « Démarrer la clé guidée » et répondez à une question par écran. Sinon, « Calculer par schématisation ». Dans les deux cas vous obtenez le code ARCHI et l'état.",de:"Bei vorhandenem Schlüssel „Geführten Schlüssel starten“ tippen und je Bildschirm eine Frage beantworten. Sonst „Per Schematisierung berechnen“. In beiden Fällen erhalten Sie den ARCHI-Code und den Zustand."}},
   {t:{es:"7 · Resultado e informe",en:"7 · Result and report",fr:"7 · Résultat et rapport",de:"7 · Ergebnis und Bericht"},
    b:{es:"En «Resultado» verás el diagnóstico con definición, evolución previsible y orientaciones de gestión. Exporta a PDF o Word, y pulsa «Guardar» para conservarlo en el historial.",en:"In 'Result' you'll see the diagnosis with definition, likely evolution and management guidance. Export to PDF or Word, and tap 'Save' to keep it in the history.",fr:"Dans « Résultat », le diagnostic avec définition, évolution prévisible et orientations de gestion. Exportez en PDF ou Word, et « Enregistrer » pour le conserver dans l'historique.",de:"In „Ergebnis“ sehen Sie die Diagnose mit Definition, voraussichtlicher Entwicklung und Pflegehinweisen. Als PDF oder Word exportieren und „Speichern“, um sie im Verlauf zu behalten."}},
   {t:{es:"8 · Seguimiento y copia",en:"8 · Monitoring and backup",fr:"8 · Suivi et sauvegarde",de:"8 · Monitoring und Sicherung"},
-   b:{es:"Para el seguimiento temporal, guarda evaluaciones sucesivas del mismo árbol (misma etiqueta) con su foto. En Ajustes puedes cambiar de idioma, activar el alto contraste y exportar/importar el historial.",en:"For temporal monitoring, save successive assessments of the same tree (same tag) with its photo. In Settings you can switch language, enable high contrast and export/import the history.",fr:"Pour le suivi temporel, enregistrez des évaluations successives du même arbre (même étiquette) avec sa photo. Dans les Réglages : langue, contraste élevé, export/import de l'historique.",de:"Für das zeitliche Monitoring aufeinanderfolgende Bewertungen desselben Baumes (gleiches Etikett) mit Foto speichern. In den Einstellungen: Sprache, hoher Kontrast, Verlauf exportieren/importieren."}},
+   b:{es:"Para el seguimiento temporal, guarda diagnósticos sucesivos del mismo árbol (misma etiqueta) con su foto. En Ajustes puedes cambiar de idioma, activar el alto contraste y exportar/importar el historial.",en:"For temporal monitoring, save successive assessments of the same tree (same tag) with its photo. In Settings you can switch language, enable high contrast and export/import the history.",fr:"Pour le suivi temporel, enregistrez des évaluations successives du même arbre (même étiquette) avec sa photo. Dans les Réglages : langue, contraste élevé, export/import de l'historique.",de:"Für das zeitliche Monitoring aufeinanderfolgende Bewertungen desselben Baumes (gleiches Etikett) mit Foto speichern. In den Einstellungen: Sprache, hoher Kontrast, Verlauf exportieren/importieren."}},
   {t:{es:"9 · Historial: buscar, reabrir y exportar",en:"9 · History: search, reopen and export",fr:"9 · Historique : rechercher, rouvrir et exporter",de:"9 · Verlauf: suchen, wieder öffnen und exportieren"},
    b:{es:"En «Historial» filtras por especie, estado o fechas, ves el resumen por estado y la trayectoria de cada árbol en el ciclo. El botón «reabrir» (↺) carga una ficha para corregirla o continuar el seguimiento. Puedes exportar el resumen (CSV/PDF) y las coordenadas GPS a GeoJSON para QGIS.",en:"In 'History' you filter by species, state or dates, see the summary by state and each tree's trajectory in the cycle. The 'reopen' (↺) button loads a record to correct it or continue the follow-up. You can export the summary (CSV/PDF) and the GPS coordinates to GeoJSON for QGIS.",fr:"Dans « Historique », filtrez par espèce, état ou dates, voyez le résumé par état et la trajectoire de chaque arbre dans le cycle. Le bouton « rouvrir » (↺) charge une fiche pour la corriger ou poursuivre le suivi. Vous pouvez exporter le résumé (CSV/PDF) et les coordonnées GPS en GeoJSON pour QGIS.",de:"Im „Verlauf“ filtern Sie nach Art, Zustand oder Datum, sehen die Zusammenfassung nach Zustand und die Bahn jedes Baumes im Zyklus. Die Taste „wieder öffnen“ (↺) lädt einen Datensatz zum Korrigieren oder Fortsetzen. Sie können die Zusammenfassung (CSV/PDF) und die GPS-Koordinaten als GeoJSON für QGIS exportieren."}},
   {t:{es:"10 · Copia de seguridad (sencillo)",en:"10 · Backup (made simple)",fr:"10 · Sauvegarde (en simple)",de:"10 · Sicherung (einfach)"},
@@ -2234,7 +2071,7 @@ const DMA_TR = {
   "Nombre de fourches maîtresses":{n:"No. of successive main forks",d:"Endogenous main forks form as the crown is built by trunk duplication. Thresholds: 0 (young), 1–4 (adult), 5–10 (mature), >10 (senescent).",b:"Count along several main branches and compare with neighbouring trees to rule out accidental forks."},
   "Fructification":{n:"Fruiting",d:"Anecdotal in young trees, withdrawing from the vegetative zone in adults, invading the crown in mature trees and thinning out in senescent ones. Early on ageotropic suppléants.",b:"Irreversible declines, with a strong population of ageotropes, are usually associated with abundant fruiting."},
   "Mortalité anormale":{n:"Abnormal mortality",d:"Mortality whose cause is neither competition for light nor natural ageing, observed in the crown out of competition.",b:"Strong abnormal mortality does not always mean irreversible decline; the latter is recognised mainly by generalised impoverished branching and ageotropic suppléants."},
-  "Déviation horizontale du tronc":{n:"Horizontal trunk deviation",d:"Induced by unfavourable conditions (lack of light, difficult transplant, compaction, one-way wind). A wait-and-see state, reversible if an orthotropic suppléant or a redifferentiated axis relays the trunk.",b:"Do not confuse with a passing phototropic reorientation or with the plateau crowns of pines and cedars."},
+  "Déviation horizontale du tronc":{n:"Horizontal trunk deviation",d:"Induced by unfavourable conditions (lack of light, difficult transplant, compaction, one-way wind). A wait-and-see state, reversible if an orthotropic suppléant or a dedifferentiated axis relays the trunk.",b:"Do not confuse with a passing phototropic reorientation or with the plateau crowns of pines and cedars."},
   "Branches verticales et rectilignes":{n:"Vertical, straight branches",d:"Vertical, straight summit branches → height-growth dynamic (adult). Otherwise → mature or senescent.",b:"Cross-checking with the number of main forks confirms the ontogenic diagnosis. Inoperative on pollarded or architected forms."},
   "Arcures":{n:"Arcures",d:"Systems of naturally downward-curved, superimposed axes. They appear first on low branches (mature) and become generalised up to the top (senescent).",b:"Arcures are long-lived; they shade the trunk and, in some species, may layer when they reach the ground."},
   "Ramification normale et appauvrie":{n:"Normal / impoverished branching",d:"Impoverished: a main axis bearing short twigs directly without intermediate twigs, or long unbranched axes, or loss of apical dominance.",b:"It does not appear after a mild isolated disturbance: it reflects a deep physiological change of the meristems. In senescent trees branching is naturally impoverished."},
@@ -2248,7 +2085,7 @@ const DMA_TR = {
   "Dominance apicale":{n:"Apical dominance",d:"The phenomenon by which a main axis inhibits its lateral buds or grows more than its twigs; by extension, between neighbouring axes.",b:"Strong apical dominances correspond to hierarchical organisations. Strong over the suppléants in resilient trees."},
   "Polycyclisme":{n:"Polycyclism",d:"A process by which an axis produces several flushes in the same year. Usually only one ring per year; bud-scale scars more numerous between years than within a season.",b:"Its disappearance is a sign of ageing. Usually only the spring flush is reproductive."},
   "Ramification immédiate":{n:"Immediate branching",d:"Branching simultaneous with axis elongation (not delayed from a winter bud); the twig lacks bud-scale scars at its base.",b:"An expression of strong vigour. Frequent on the trunk of young trees and on the main axis of orthotropic and plagiotropic suppléants."},
-  "Axes dédifférenciés":{n:"Redifferentiated axes",d:"Axes that change morphology and function (e.g. a plagiotropic branch becoming an orthotropic structure, or a short shoot becoming a long shoot).",b:"In species unable to produce suppléants (many pines), axis redifferentiation allows relaying broken, pruned or declining parts."},
+  "Axes dédifférenciés":{n:"Dedifferentiated axes",d:"Axes that change morphology and function (e.g. a plagiotropic branch becoming an orthotropic structure, or a short shoot becoming a long shoot).",b:"In species unable to produce suppléants (many pines), axis dedifferentiation allows relaying broken, pruned or declining parts."},
   "Axes en ficelles":{n:"String-like axes",d:"Flexuous, soft axes of small, constant diameter, without branching or fruiting, with very short annual shoots. They can be very old.",b:"Typical of the flat-plateau crowns of senescent pines. In mature broadleaves (plane, horse chestnut) arcures tend to evolve into string-like axes."},
  },
  fr:{
@@ -2256,7 +2093,7 @@ const DMA_TR = {
   "Nombre de fourches maîtresses":{n:"Nombre de fourches maîtresses",d:"Les fourches maîtresses endogènes se forment quand le houppier se construit par duplication du tronc. Seuils : 0 (jeune), 1–4 (adulte), 5–10 (mûr), >10 (sénescent).",b:"Comptez le long de plusieurs branches maîtresses et comparez aux arbres voisins pour écarter les fourches accidentelles."},
   "Fructification":{n:"Fructification",d:"Anecdotique chez les jeunes, en retrait de la zone végétative chez les adultes, envahit le houppier chez les mûrs et se raréfie chez les sénescents. Précoce sur les suppléants agéotropes.",b:"Les dépérissements irréversibles, à forte population d'agéotropes, s'associent souvent à une fructification abondante."},
   "Mortalité anormale":{n:"Mortalité anormale",d:"Mortalité dont la cause n'est ni la concurrence pour la lumière ni le vieillissement naturel, observée dans le houppier hors concurrence.",b:"Une forte mortalité anormale n'implique pas toujours un dépérissement irréversible ; celui-ci se reconnaît surtout à la ramification appauvrie généralisée et aux suppléants agéotropes."},
-  "Déviation horizontale du tronc":{n:"Déviation horizontale du tronc",d:"Induite par des conditions défavorables (manque de lumière, transplantation difficile, tassement, vent unidirectionnel). Situation d'attente, réversible si un suppléant orthotrope ou un axe redifférencié relaie le tronc.",b:"Ne pas confondre avec une réorientation phototropique passagère ni avec les houppiers en plateau des pins et cèdres."},
+  "Déviation horizontale du tronc":{n:"Déviation horizontale du tronc",d:"Induite par des conditions défavorables (manque de lumière, transplantation difficile, tassement, vent unidirectionnel). Situation d'attente, réversible si un suppléant orthotrope ou un axe dédifférencié relaie le tronc.",b:"Ne pas confondre avec une réorientation phototropique passagère ni avec les houppiers en plateau des pins et cèdres."},
   "Branches verticales et rectilignes":{n:"Branches verticales et rectilignes",d:"Branches sommitales verticales et droites → dynamique de croissance en hauteur (adulte). Sinon → mûr ou sénescent.",b:"Le croisement avec le nombre de fourches maîtresses confirme le diagnostic ontogénique. Inopérant sur les formes étêtées ou architecturées."},
   "Arcures":{n:"Arcures",d:"Systèmes d'axes naturellement courbés vers le bas et superposés. Ils apparaissent d'abord sur les branches basses (mûr) et se généralisent jusqu'à la cime (sénescent).",b:"Les arcures vivent longtemps ; elles protègent le tronc du soleil et, chez certaines espèces, peuvent marcotter en atteignant le sol."},
   "Ramification normale et appauvrie":{n:"Ramification normale et appauvrie",d:"Appauvrie : axe principal portant directement des ramilles courtes sans ramilles intermédiaires, ou axes longs non ramifiés, ou perte de dominance apicale.",b:"Elle n'apparaît pas après une perturbation légère isolée : elle traduit une modification physiologique profonde des méristèmes. Chez les sénescents la ramification est naturellement appauvrie."},
@@ -2270,7 +2107,7 @@ const DMA_TR = {
   "Dominance apicale":{n:"Dominance apicale",d:"Phénomène par lequel un axe principal inhibe ses bourgeons latéraux ou croît plus que ses ramilles ; par extension, entre axes voisins.",b:"Les fortes dominances apicales correspondent à des organisations hiérarchisées. Forte sur les suppléants chez les arbres résilients."},
   "Polycyclisme":{n:"Polycyclisme",d:"Processus par lequel un axe produit plusieurs pousses la même année. Généralement un seul cerne par an ; cicatrices d'écailles plus nombreuses entre années qu'au sein d'une saison.",b:"Sa disparition est un caractère de vieillesse. Généralement seule la pousse de printemps est sexuée."},
   "Ramification immédiate":{n:"Ramification immédiate",d:"Ramification simultanée à l'allongement de l'axe (non différée depuis un bourgeon d'hiver) ; la ramille n'a pas de cicatrices d'écailles à sa base.",b:"Expression d'une forte vigueur. Fréquente sur le tronc des jeunes et sur l'axe principal des suppléants orthotropes et plagiotropes."},
-  "Axes dédifférenciés":{n:"Axes dédifférenciés",d:"Axes qui changent de morphologie et de fonction (p. ex. une branche plagiotrope devenant structure orthotrope, ou un brachyblaste en macroblaste).",b:"Chez les espèces incapables de produire des suppléants (nombreux pins), la redifférenciation des axes permet de relayer les parties cassées, taillées ou dépérissantes."},
+  "Axes dédifférenciés":{n:"Axes dédifférenciés",d:"Axes qui changent de morphologie et de fonction (p. ex. une branche plagiotrope devenant structure orthotrope, ou un brachyblaste en macroblaste).",b:"Chez les espèces incapables de produire des suppléants (nombreux pins), la dédifférenciation des axes permet de relayer les parties cassées, taillées ou dépérissantes."},
   "Axes en ficelles":{n:"Axes en ficelles",d:"Axes flexueux et mous, de petit diamètre constant, sans ramification ni fructification, à pousses annuelles très courtes. Ils peuvent être très vieux.",b:"Typiques des houppiers en plateau aplati des pins sénescents. Chez les feuillus mûrs (platane, marronnier) les arcures tendent à évoluer en axes en ficelles."},
  },
  de:{
@@ -2278,7 +2115,7 @@ const DMA_TR = {
   "Nombre de fourches maîtresses":{n:"Anzahl Hauptgabelungen",d:"Endogene Hauptgabelungen entstehen, wenn die Krone durch Stammduplikation aufgebaut wird. Schwellen: 0 (jung), 1–4 (adult), 5–10 (reif), >10 (seneszent).",b:"Entlang mehrerer Starkäste zählen und mit Nachbarbäumen vergleichen, um zufällige Gabelungen auszuschließen."},
   "Fructification":{n:"Fruchtbildung",d:"Bei jungen Bäumen anekdotisch, bei adulten aus der Vegetationszone zurückweichend, bei reifen die Krone einnehmend, bei seneszenten sich verringernd. Früh an ageotropen Suppléants.",b:"Irreversible Verfälle mit starker Ageotropen-Population gehen oft mit reicher Fruchtbildung einher."},
   "Mortalité anormale":{n:"Abnorme Mortalität",d:"Mortalität, deren Ursache weder Lichtkonkurrenz noch natürliche Alterung ist, beobachtet in der Krone außer Konkurrenz.",b:"Starke abnorme Mortalität bedeutet nicht immer irreversiblen Verfall; dieser zeigt sich vor allem durch allgemein verarmte Verzweigung und ageotrope Suppléants."},
-  "Déviation horizontale du tronc":{n:"Horizontale Stammabweichung",d:"Durch ungünstige Bedingungen ausgelöst (Lichtmangel, schwierige Verpflanzung, Verdichtung, einseitiger Wind). Abwartende Lage, umkehrbar, wenn ein orthotroper Suppléant oder eine redifferenzierte Achse den Stamm ersetzt.",b:"Nicht mit einer vorübergehenden phototropen Neuausrichtung oder den Plateaukronen von Kiefern und Zedern verwechseln."},
+  "Déviation horizontale du tronc":{n:"Horizontale Stammabweichung",d:"Durch ungünstige Bedingungen ausgelöst (Lichtmangel, schwierige Verpflanzung, Verdichtung, einseitiger Wind). Abwartende Lage, umkehrbar, wenn ein orthotroper Suppléant oder eine dedifferenzierte Achse den Stamm ersetzt.",b:"Nicht mit einer vorübergehenden phototropen Neuausrichtung oder den Plateaukronen von Kiefern und Zedern verwechseln."},
   "Branches verticales et rectilignes":{n:"Senkrechte, gerade Äste",d:"Senkrechte, gerade Gipfeläste → Höhenwachstum (adult). Sonst → reif oder seneszent.",b:"Der Abgleich mit der Zahl der Hauptgabelungen bestätigt die ontogenetische Diagnose. Bei gekappten oder architekturierten Formen unwirksam."},
   "Arcures":{n:"Arcures",d:"Systeme natürlich nach unten gebogener, übereinanderliegender Achsen. Sie erscheinen zuerst an unteren Ästen (reif) und breiten sich bis zum Gipfel aus (seneszent).",b:"Arcures leben lange; sie beschatten den Stamm und können bei manchen Arten beim Bodenkontakt absenken."},
   "Ramification normale et appauvrie":{n:"Normale / verarmte Verzweigung",d:"Verarmt: Hauptachse trägt direkt kurze Zweige ohne Zwischenzweige, oder lange unverzweigte Achsen, oder Verlust der Apikaldominanz.",b:"Sie tritt nicht nach einer leichten Einzelstörung auf: sie spiegelt eine tiefe physiologische Änderung der Meristeme wider. Bei seneszenten Bäumen ist die Verzweigung natürlich verarmt."},
@@ -2292,7 +2129,7 @@ const DMA_TR = {
   "Dominance apicale":{n:"Apikaldominanz",d:"Phänomen, bei dem eine Hauptachse ihre Seitenknospen hemmt oder stärker wächst als ihre Zweige; im weiteren Sinne zwischen benachbarten Achsen.",b:"Starke Apikaldominanzen entsprechen hierarchischen Organisationen. Stark über den Suppléants bei resilienten Bäumen."},
   "Polycyclisme":{n:"Polyzyklismus",d:"Prozess, bei dem eine Achse mehrere Triebe im selben Jahr bildet. Meist nur ein Jahrring; Knospenschuppen-Narben zwischen Jahren zahlreicher als innerhalb einer Saison.",b:"Sein Verschwinden ist ein Alterungsmerkmal. Meist ist nur der Frühjahrstrieb geschlechtlich."},
   "Ramification immédiate":{n:"Sofortige Verzweigung",d:"Verzweigung gleichzeitig mit der Achsenstreckung (nicht aus einer Winterknospe verzögert); der Zweig hat an seiner Basis keine Knospenschuppen-Narben.",b:"Ausdruck starker Vitalität. Häufig am Stamm junger Bäume und an der Hauptachse orthotroper und plagiotroper Suppléants."},
-  "Axes dédifférenciés":{n:"Redifferenzierte Achsen",d:"Achsen, die Morphologie und Funktion wechseln (z. B. ein plagiotroper Ast wird orthotrope Struktur, oder ein Kurztrieb wird Langtrieb).",b:"Bei Arten, die keine Suppléants bilden können (viele Kiefern), erlaubt die Achsen-Redifferenzierung, gebrochene, geschnittene oder verfallende Teile zu ersetzen."},
+  "Axes dédifférenciés":{n:"Dedifferenzierte Achsen",d:"Achsen, die Morphologie und Funktion wechseln (z. B. ein plagiotroper Ast wird orthotrope Struktur, oder ein Kurztrieb wird Langtrieb).",b:"Bei Arten, die keine Suppléants bilden können (viele Kiefern), erlaubt die Achsen-Dedifferenzierung, gebrochene, geschnittene oder verfallende Teile zu ersetzen."},
   "Axes en ficelles":{n:"Schnurartige Achsen",d:"Biegsame, weiche Achsen von kleinem, gleichbleibendem Durchmesser, ohne Verzweigung oder Fruchtbildung, mit sehr kurzen Jahrestrieben. Sie können sehr alt sein.",b:"Typisch für die Flachplateau-Kronen seneszenter Kiefern. Bei reifen Laubbäumen (Platane, Rosskastanie) entwickeln sich Arcures zu schnurartigen Achsen."},
  },
 };
@@ -2301,150 +2138,6 @@ function dmaTr(it){
   return Object.assign({}, it, DMA_TR[LANG][it.fr]);
 }
 function dmaZone(z){ return (LANG==='es'||!DMA_ZONE_TR[LANG])?z:(DMA_ZONE_TR[LANG][z]||z); }
-
-/* ---------- Claves: preguntas (EN/DE; el FR es el oficial de cada nodo) ---------- */
-const KEYQ_TR = {
- en:{
-  "Árbol dominante o codominante: ¿vivo?":"Dominant or co-dominant tree: alive?",
-  "Árbol entero: ¿presencia de raíces internas?":"Whole tree: internal roots present?",
-  "Árbol entero: ¿está o ha estado en forma arquitecturada? (cabeza de gato, topiaria, tonte, prolongement)":"Whole tree: is it (or was it) in an architected form? (cat's-head, topiary, tonte, prolongement)",
-  "¿Se mantiene con poda de formación periódica (forma entretenida)?":"Is it maintained by periodic formative pruning (kept form)?",
-  "Estructura del houppier: ¿mortalidad anormal?":"Crown framework: abnormal mortality?",
-  "Mortalidad anormal: ¿relevo por suppléants ortótropos y/o plagiótropos con ramificación normal?":"Abnormal mortality: relayed by orthotropic and/or plagiotropic suppléants with normal branching?",
-  "Suppléants inducidos por las podas: ¿ramificación normal?":"Pruning-induced suppléants: normal branching?",
-  "Cabezas de gato/caras entretenidas: ¿mortalidad y «vacíos» (chicots) ≥ 75 % del espacio?":"Cat's-heads/maintained faces: mortality and 'gaps' (snags) ≥ 75 % of the space?",
-  "¿Forma desmochada (étêtée) reciente o con fuerte discontinuidad de diámetros entre suppléants y heridas?":"Recently pollarded (étêtée) form, or strong diameter discontinuity between suppléants and wounds?",
-  "Suppléants ort./plagiótropos con ramificación normal: ¿forman un 2º houppier estructurado encajado/insertado debajo?":"Ortho-/plagiotropic suppléants with normal branching: do they form a structured 2nd crown, nested or inserted below?",
-  "Árbol entero: ¿desmochado reciente (1 año o menos)?":"Whole tree: recent pollarding (1 year or less)?",
-  "Árbol entero: ¿suppléants ausentes o casi ausentes?":"Whole tree: suppléants absent or nearly absent?",
-  "Espacio ocupado por los suppléants: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?":"Space occupied by suppléants: are more than 25 % plagiotropic and orthotropic with normal branching?",
-  "Tronco: ¿duplicado en una o varias horquillas maestras?":"Trunk: duplicated into one or more main forks?",
-  "Cima del tronco (sommet): ¿muerta y/o rota/cortada?":"Trunk top (sommet): dead and/or broken/cut?",
-  "Cima del árbol: ¿clara dominancia apical y ramificación normal (no constituida solo por módulos sin dominancia)?":"Top of the tree: clear apical dominance and normal branching (not made only of modules without dominance)?",
-  "Tronco: ¿relevado por 1 o varios suppléants ortótropos con ramificación normal?":"Trunk: relayed by 1 or more orthotropic suppléants with normal branching?",
-  "Tronco: ¿mortalidad o rotura/corte reciente (1 año o menos)?":"Trunk: mortality or breakage/cut recent (1 year or less)?",
-  "¿Formación de un 2º houppier estructurado, encajado en la copa de origen o insertado debajo?":"Formation of a structured 2nd crown, nested in the original crown or inserted below?",
-  "Ramas somitales (de la cima) de la copa de origen: ¿verticales y rectilíneas?":"Summit branches of the original crown: vertical and straight?",
-  "Ramas somitales: ¿agenciadas en arcures? (módulos de tipo 5)":"Summit branches: arranged in arcures? (type-5 modules)",
-  "# Mitad superior de la copa de origen (fuera de competencia): ¿mortalidad anormal y/o «vacíos» por chicots ≥ 25 %?":"# Upper half of the original crown (out of competition): abnormal mortality and/or 'gaps' from snags ≥ 25 %?",
-  "Ramas somitales: ¿ramificación normal (se toleran algunas ramificaciones empobrecidas)?":"Summit branches: normal branching (a few impoverished ramifications tolerated)?",
-  "La mortalidad anormal, ¿es relevada por suppléants ortótropos y/o plagiótropos con ramificación normal?":"Is the abnormal mortality relayed by orthotropic and/or plagiotropic suppléants with normal branching?",
-  "¿El relevo afecta a más del 50 % del volumen de la copa de origen (o releva más del 50 % de las ramificaciones empobrecidas)?":"Does the relay affect more than 50 % of the original crown volume (or relay more than 50 % of the impoverished ramifications)?",
-  "¿Los suppléants forman un 2º houppier estructurado descendido bajo la copa de origen?":"Do the suppléants form a structured 2nd crown descended below the original crown?",
-  "Bajo las zonas decadentes: ¿ramas de origen con al menos 50 % de ramificación normal?":"Below the declining zones: original branches with at least 50 % normal branching?",
-  "Ramas somitales: ¿agenciadas en arcures? (arcures afaisadas)":"Summit branches: arranged in arcures? (collapsed arcures)",
-  "Ramas somitales: ¿agenciadas en arcures? (módulos de tipo 4)":"Summit branches: arranged in arcures? (type-4 modules)",
-  "Contorno de la copa de origen:":"Outline of the original crown:",
-  "Pousses anuales n y n-1 dominantes (RL = rameau long, RC = rameau court):":"Dominant annual shoots n and n-1 (RL = long shoot, RC = short shoot):",
-  "# Mitad superior del houppier (fuera de competencia): ¿mortalidad y/o «vacíos» por chicots y/o follaje con coloración anormal/microfilia ≥ 25 %?":"# Upper half of the crown (out of competition): mortality and/or 'gaps' from snags and/or foliage with abnormal colour/microphylly ≥ 25 %?",
-  "Houppier fuera de competencia: ¿ramificación/ramillas normales en toda su longitud?":"Crown out of competition: normal branching/twigs along its whole length?",
-  "¿Relevo por suppléants ortótropos/plagiótropos a ramificación normal?":"Relay by orthotropic/plagiotropic suppléants with normal branching?",
-  "¿El relevo afecta a más del 50 % del houppier de origen?":"Does the relay affect more than 50 % of the original crown?",
-  "¿Forman un 2º houppier estructurado descendido bajo la copa de origen?":"Do they form a structured 2nd crown descended below the original crown?",
-  "Árbol entero: ¿relevos (suppléants ortótropos/plagiótropos) ausentes o casi ausentes?":"Whole tree: relays (orthotropic/plagiotropic suppléants) absent or nearly absent?",
-  "Contorno de la copa de origen (estadios del pino):":"Outline of the original crown (pine stages):",
-  "Flecha (6 últimos pisos de ramas en la cima): ¿neta dominancia apical?":"Leader (6 uppermost branch tiers): clear apical dominance?",
-  "¿Relevo por ejes rediferenciados a ramificación normal?":"Relay by redifferentiated axes with normal branching?",
-  "Árbol entero: ¿relevos (ejes rediferenciados) ausentes o casi ausentes?":"Whole tree: relays (redifferentiated axes) absent or nearly absent?",
-  "Árbol entero: ¿formación de un 2º houppier estructurado, encajado en la copa de origen o insertado debajo?":"Whole tree: formation of a structured 2nd crown, nested in the original crown or inserted below?",
-  "Follaje de las ramas fuera de competencia bajo la flecha: ¿oculta casi todo el tronco?":"Foliage of the branches out of competition below the leader: does it hide almost the whole trunk?",
-  "Houppier fuera de competencia: ¿mortalidad anormal, coloración anormal y/o microfilia?":"Crown out of competition: abnormal mortality, abnormal colour and/or microphylly?",
-  "¿Relevo por suppléants ortótropos o plagiótropos a ramificación normal?":"Relay by orthotropic or plagiotropic suppléants with normal branching?",
-  "¿Relevos numerosos (o más del 50 % del houppier en reemplazo)?":"Numerous relays (or more than 50 % of the crown being replaced)?",
-  "Houppier entero: ¿déficit foliar ≥ 75 %?":"Whole crown: foliar deficit ≥ 75 %?",
-  "Follaje de las ramas fuera de competencia bajo la flecha: ¿oculta casi todo el tronco (flecha viva, no defoliada >75 % ni con coloración anormal)?":"Foliage of the branches out of competition below the leader: does it hide almost the whole trunk (leader alive, not >75 % defoliated nor abnormally coloured)?",
-  "¿Relevo por suppléants ortótropos (flecha) o plagiótropos a ramificación normal?":"Relay by orthotropic (leader) or plagiotropic suppléants with normal branching?",
-  "Ramas fuera de competencia: ¿llevan ramillos en toda su longitud, con longitud creciente hacia el tronco y escotaduras del follaje que no alcanzan el tronco?":"Branches out of competition: do they bear twigs along their whole length, with length increasing towards the trunk and foliage notches not reaching the trunk?",
-  "¿Relevo por ejes rediferenciados o suppléants ortótropos a ramificación normal?":"Relay by redifferentiated axes or orthotropic suppléants with normal branching?",
- },
- de:{
-  "Árbol dominante o codominante: ¿vivo?":"Herrschender oder mitherrschender Baum: lebend?",
-  "Árbol entero: ¿presencia de raíces internas?":"Ganzer Baum: innere Wurzeln vorhanden?",
-  "Árbol entero: ¿está o ha estado en forma arquitecturada? (cabeza de gato, topiaria, tonte, prolongement)":"Ganzer Baum: ist oder war er in architekturierter Form? (Katzenkopf, Formschnitt, tonte, prolongement)",
-  "¿Se mantiene con poda de formación periódica (forma entretenida)?":"Wird er durch regelmäßigen Erziehungsschnitt gepflegt (gepflegte Form)?",
-  "Estructura del houppier: ¿mortalidad anormal?":"Kronengerüst: abnorme Mortalität?",
-  "Mortalidad anormal: ¿relevo por suppléants ortótropos y/o plagiótropos con ramificación normal?":"Abnorme Mortalität: Ersatz durch orthotrope und/oder plagiotrope Suppléants mit normaler Verzweigung?",
-  "Suppléants inducidos por las podas: ¿ramificación normal?":"Durch Schnitt induzierte Suppléants: normale Verzweigung?",
-  "Cabezas de gato/caras entretenidas: ¿mortalidad y «vacíos» (chicots) ≥ 75 % del espacio?":"Katzenköpfe/gepflegte Flächen: Mortalität und „Lücken“ (Stummel) ≥ 75 % des Raums?",
-  "¿Forma desmochada (étêtée) reciente o con fuerte discontinuidad de diámetros entre suppléants y heridas?":"Kürzlich gekappte (étêtée) Form oder starke Durchmesser-Diskontinuität zwischen Suppléants und Wunden?",
-  "Suppléants ort./plagiótropos con ramificación normal: ¿forman un 2º houppier estructurado encajado/insertado debajo?":"Ortho-/plagiotrope Suppléants mit normaler Verzweigung: bilden sie eine strukturierte 2. Krone, eingebettet/darunter eingesetzt?",
-  "Árbol entero: ¿desmochado reciente (1 año o menos)?":"Ganzer Baum: kürzliche Kappung (1 Jahr oder weniger)?",
-  "Árbol entero: ¿suppléants ausentes o casi ausentes?":"Ganzer Baum: Suppléants fehlend oder fast fehlend?",
-  "Espacio ocupado por los suppléants: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?":"Von Suppléants eingenommener Raum: mehr als 25 % plagiotrop und orthotrop mit normaler Verzweigung?",
-  "Tronco: ¿duplicado en una o varias horquillas maestras?":"Stamm: in eine oder mehrere Hauptgabelungen dupliziert?",
-  "Cima del tronco (sommet): ¿muerta y/o rota/cortada?":"Stammspitze (sommet): tot und/oder gebrochen/geschnitten?",
-  "Cima del árbol: ¿clara dominancia apical y ramificación normal (no constituida solo por módulos sin dominancia)?":"Baumspitze: klare Apikaldominanz und normale Verzweigung (nicht nur aus Modulen ohne Dominanz)?",
-  "Tronco: ¿relevado por 1 o varios suppléants ortótropos con ramificación normal?":"Stamm: ersetzt durch 1 oder mehrere orthotrope Suppléants mit normaler Verzweigung?",
-  "Tronco: ¿mortalidad o rotura/corte reciente (1 año o menos)?":"Stamm: Mortalität oder Bruch/Schnitt kürzlich (1 Jahr oder weniger)?",
-  "¿Formación de un 2º houppier estructurado, encajado en la copa de origen o insertado debajo?":"Bildung einer strukturierten 2. Krone, in die Ursprungskrone eingebettet oder darunter eingesetzt?",
-  "Ramas somitales (de la cima) de la copa de origen: ¿verticales y rectilíneas?":"Gipfeläste der Ursprungskrone: senkrecht und gerade?",
-  "Ramas somitales: ¿agenciadas en arcures? (módulos de tipo 5)":"Gipfeläste: in Arcures angeordnet? (Typ-5-Module)",
-  "# Mitad superior de la copa de origen (fuera de competencia): ¿mortalidad anormal y/o «vacíos» por chicots ≥ 25 %?":"# Obere Hälfte der Ursprungskrone (außer Konkurrenz): abnorme Mortalität und/oder „Lücken“ durch Stummel ≥ 25 %?",
-  "Ramas somitales: ¿ramificación normal (se toleran algunas ramificaciones empobrecidas)?":"Gipfeläste: normale Verzweigung (einige verarmte Verzweigungen toleriert)?",
-  "La mortalidad anormal, ¿es relevada por suppléants ortótropos y/o plagiótropos con ramificación normal?":"Wird die abnorme Mortalität durch orthotrope und/oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?",
-  "¿El relevo afecta a más del 50 % del volumen de la copa de origen (o releva más del 50 % de las ramificaciones empobrecidas)?":"Betrifft der Ersatz mehr als 50 % des Volumens der Ursprungskrone (oder ersetzt er mehr als 50 % der verarmten Verzweigungen)?",
-  "¿Los suppléants forman un 2º houppier estructurado descendido bajo la copa de origen?":"Bilden die Suppléants eine strukturierte, abgesenkte 2. Krone unter der Ursprungskrone?",
-  "Bajo las zonas decadentes: ¿ramas de origen con al menos 50 % de ramificación normal?":"Unter den verfallenden Zonen: Ursprungsäste mit mindestens 50 % normaler Verzweigung?",
-  "Ramas somitales: ¿agenciadas en arcures? (arcures afaisadas)":"Gipfeläste: in Arcures angeordnet? (abgesackte Arcures)",
-  "Ramas somitales: ¿agenciadas en arcures? (módulos de tipo 4)":"Gipfeläste: in Arcures angeordnet? (Typ-4-Module)",
-  "Contorno de la copa de origen:":"Umriss der Ursprungskrone:",
-  "Pousses anuales n y n-1 dominantes (RL = rameau long, RC = rameau court):":"Dominante Jahrestriebe n und n-1 (RL = Langtrieb, RC = Kurztrieb):",
-  "# Mitad superior del houppier (fuera de competencia): ¿mortalidad y/o «vacíos» por chicots y/o follaje con coloración anormal/microfilia ≥ 25 %?":"# Obere Hälfte der Krone (außer Konkurrenz): Mortalität und/oder „Lücken“ durch Stummel und/oder Laub mit abnormer Färbung/Mikrophyllie ≥ 25 %?",
-  "Houppier fuera de competencia: ¿ramificación/ramillas normales en toda su longitud?":"Krone außer Konkurrenz: normale Verzweigung/Zweige auf ganzer Länge?",
-  "¿Relevo por suppléants ortótropos/plagiótropos a ramificación normal?":"Ersatz durch orthotrope/plagiotrope Suppléants mit normaler Verzweigung?",
-  "¿El relevo afecta a más del 50 % del houppier de origen?":"Betrifft der Ersatz mehr als 50 % der Ursprungskrone?",
-  "¿Forman un 2º houppier estructurado descendido bajo la copa de origen?":"Bilden sie eine strukturierte, abgesenkte 2. Krone unter der Ursprungskrone?",
-  "Árbol entero: ¿relevos (suppléants ortótropos/plagiótropos) ausentes o casi ausentes?":"Ganzer Baum: Ersatztriebe (orthotrope/plagiotrope Suppléants) fehlend oder fast fehlend?",
-  "Contorno de la copa de origen (estadios del pino):":"Umriss der Ursprungskrone (Kiefernstadien):",
-  "Flecha (6 últimos pisos de ramas en la cima): ¿neta dominancia apical?":"Leittrieb (6 oberste Aststockwerke): klare Apikaldominanz?",
-  "¿Relevo por ejes rediferenciados a ramificación normal?":"Ersatz durch redifferenzierte Achsen mit normaler Verzweigung?",
-  "Árbol entero: ¿relevos (ejes rediferenciados) ausentes o casi ausentes?":"Ganzer Baum: Ersatztriebe (redifferenzierte Achsen) fehlend oder fast fehlend?",
-  "Árbol entero: ¿formación de un 2º houppier estructurado, encajado en la copa de origen o insertado debajo?":"Ganzer Baum: Bildung einer strukturierten 2. Krone, eingebettet in die Ursprungskrone oder darunter eingesetzt?",
-  "Follaje de las ramas fuera de competencia bajo la flecha: ¿oculta casi todo el tronco?":"Laub der Äste außer Konkurrenz unter dem Leittrieb: verdeckt es fast den ganzen Stamm?",
-  "Houppier fuera de competencia: ¿mortalidad anormal, coloración anormal y/o microfilia?":"Krone außer Konkurrenz: abnorme Mortalität, abnorme Färbung und/oder Mikrophyllie?",
-  "¿Relevo por suppléants ortótropos o plagiótropos a ramificación normal?":"Ersatz durch orthotrope oder plagiotrope Suppléants mit normaler Verzweigung?",
-  "¿Relevos numerosos (o más del 50 % del houppier en reemplazo)?":"Zahlreiche Ersatztriebe (oder mehr als 50 % der Krone im Ersatz)?",
-  "Houppier entero: ¿déficit foliar ≥ 75 %?":"Ganze Krone: Blattdefizit ≥ 75 %?",
-  "Follaje de las ramas fuera de competencia bajo la flecha: ¿oculta casi todo el tronco (flecha viva, no defoliada >75 % ni con coloración anormal)?":"Laub der Äste außer Konkurrenz unter dem Leittrieb: verdeckt es fast den ganzen Stamm (Leittrieb lebend, nicht >75 % entlaubt, keine abnorme Färbung)?",
-  "¿Relevo por suppléants ortótropos (flecha) o plagiótropos a ramificación normal?":"Ersatz durch orthotrope (Leittrieb) oder plagiotrope Suppléants mit normaler Verzweigung?",
-  "Ramas fuera de competencia: ¿llevan ramillos en toda su longitud, con longitud creciente hacia el tronco y escotaduras del follaje que no alcanzan el tronco?":"Äste außer Konkurrenz: tragen sie Zweige auf ganzer Länge, mit zum Stamm hin zunehmender Länge und Laubeinschnitten, die den Stamm nicht erreichen?",
-  "¿Relevo por ejes rediferenciados o suppléants ortótropos a ramificación normal?":"Ersatz durch redifferenzierte Achsen oder orthotrope Suppléants mit normaler Verzweigung?",
- },
-};
-const KEYOPT_TR = {
- en:{"Sí":"Yes","No":"No","No (forma delaissée)":"No (neglected form)","No puedo":"Can't tell","Piramidal":"Pyramidal","Cúpula / domo":"Dome","Meseta en cepillo":"Brush plateau","Meseta aplanada":"Flat plateau","Tipo 1: RL inmediatos y diferidos + RC":"Type 1: immediate & delayed long shoots + short shoots","Tipo 2: RL diferidos + RC":"Type 2: delayed long shoots + short shoots","Tipo 3: solo RC diferidos, pousse n no ramificada":"Type 3: only delayed short shoots, shoot n unbranched","Tipo 4: pousses n y n-1 en estado de RC":"Type 4: shoots n and n-1 as short shoots","Meseta aplanada (ejes en cordel)":"Flat plateau (string-like axes)","En domo":"Dome","Meseta en cepillo (ejes erguidos)":"Brush plateau (erect axes)","Sí (follaje normal)":"Yes (normal foliage)","No (déficit)":"No (deficit)"},
- fr:{"Sí":"Oui","No":"Non","No (forma delaissée)":"Non (forme délaissée)","No puedo":"Je ne peux pas","Piramidal":"Pyramidal","Cúpula / domo":"Dôme","Meseta en cepillo":"Plateau en brosse","Meseta aplanada":"Plateau aplati","Tipo 1: RL inmediatos y diferidos + RC":"Type 1 : RL immédiats et différés + RC","Tipo 2: RL diferidos + RC":"Type 2 : RL différés + RC","Tipo 3: solo RC diferidos, pousse n no ramificada":"Type 3 : RC différés seuls, pousse n non ramifiée","Tipo 4: pousses n y n-1 en estado de RC":"Type 4 : pousses n et n-1 à l'état de RC","Meseta aplanada (ejes en cordel)":"Plateau aplati (axes en ficelles)","En domo":"En dôme","Meseta en cepillo (ejes erguidos)":"Plateau en brosse (axes dressés)","Sí (follaje normal)":"Oui (feuillage normal)","No (déficit)":"Non (déficit)"},
- de:{"Sí":"Ja","No":"Nein","No (forma delaissée)":"Nein (vernachlässigte Form)","No puedo":"Nicht beurteilbar","Piramidal":"Pyramidal","Cúpula / domo":"Kuppel","Meseta en cepillo":"Bürstenplateau","Meseta aplanada":"Flaches Plateau","Tipo 1: RL inmediatos y diferidos + RC":"Typ 1: sofortige & verzögerte Langtriebe + Kurztriebe","Tipo 2: RL diferidos + RC":"Typ 2: verzögerte Langtriebe + Kurztriebe","Tipo 3: solo RC diferidos, pousse n no ramificada":"Typ 3: nur verzögerte Kurztriebe, Trieb n unverzweigt","Tipo 4: pousses n y n-1 en estado de RC":"Typ 4: Triebe n und n-1 als Kurztriebe","Meseta aplanada (ejes en cordel)":"Flaches Plateau (schnurartige Achsen)","En domo":"Kuppel","Meseta en cepillo (ejes erguidos)":"Bürstenplateau (aufrechte Achsen)","Sí (follaje normal)":"Ja (normales Laub)","No (déficit)":"Nein (Defizit)"},
-};
-const KSUB_TR = {
- en:{joven:"young",adulto:"adult",maduro:"mature",senescente:"senescent"},
- fr:{joven:"jeune",adulto:"adulte",maduro:"mûr",senescente:"sénescent"},
- de:{joven:"jung",adulto:"adult",maduro:"reif",senescente:"seneszent"},
-};
-const KEYHELP_TR = {
- en:{
-  "Si se ha dejado de podar, espere 2-3 años tras la última poda antes de la notación.":"If pruning has stopped, wait 2–3 years after the last pruning before scoring.",
-  "No = sujeto joven (sin horquillas maestras). Sí = adulto, maduro o senescente.":"No = young tree (no main forks). Yes = adult, mature or senescent.",
-  "Si no puede responder (formas desmochadas/arquitecturadas), responda «No puedo» para ir a la valoración de estado sin precisar el estadio.":"If you can't answer (pollarded/architected forms), choose 'Can't tell' to go to the state assessment without specifying the stage.",
-  "No = sujeto joven. Sí = adulto, maduro o senescente.":"No = young tree. Yes = adult, mature or senescent.",
-  "Marcador de vigor: el tipo 1 indica pleno vigor; el tipo 4 (todo RC) indica agotamiento, propio de senescencia.":"Vigour marker: type 1 = full vigour; type 4 (all short shoots) = exhaustion, typical of senescence.",
-  "En el pino joven sano, la flecha mantiene una dominancia apical neta.":"In a healthy young pine, the leader keeps a clear apical dominance.",
-  "Follaje denso/normal = signo de sujeto sano en estas especies con draperies.":"Dense/normal foliage = sign of a healthy tree in these species with draperies.",
- },
- de:{
-  "Si se ha dejado de podar, espere 2-3 años tras la última poda antes de la notación.":"Wenn der Schnitt eingestellt wurde, 2–3 Jahre nach dem letzten Schnitt bis zur Ansprache warten.",
-  "No = sujeto joven (sin horquillas maestras). Sí = adulto, maduro o senescente.":"Nein = junger Baum (keine Hauptgabelungen). Ja = adult, reif oder seneszent.",
-  "Si no puede responder (formas desmochadas/arquitecturadas), responda «No puedo» para ir a la valoración de estado sin precisar el estadio.":"Wenn nicht beurteilbar (gekappte/architekturierte Formen), „Nicht beurteilbar“ wählen, um ohne Stadiumsangabe zur Zustandsbewertung zu gehen.",
-  "No = sujeto joven. Sí = adulto, maduro o senescente.":"Nein = junger Baum. Ja = adult, reif oder seneszent.",
-  "Marcador de vigor: el tipo 1 indica pleno vigor; el tipo 4 (todo RC) indica agotamiento, propio de senescencia.":"Vitalitätsmarker: Typ 1 = volle Vitalität; Typ 4 (nur Kurztriebe) = Erschöpfung, typisch für Seneszenz.",
-  "En el pino joven sano, la flecha mantiene una dominancia apical neta.":"Bei einer gesunden jungen Kiefer behält der Leittrieb eine klare Apikaldominanz.",
-  "Follaje denso/normal = signo de sujeto sano en estas especies con draperies.":"Dichtes/normales Laub = Zeichen eines gesunden Baumes bei diesen Arten mit Draperien.",
- },
-};
-function keyQ(node){ if(LANG==='es')return node.q; if(LANG==='fr')return node.fr||node.q; return (KEYQ_TR[LANG]&&KEYQ_TR[LANG][node.q])||node.q; }
-function keyOpt(l){ if(LANG==='es'||!l)return l; return (KEYOPT_TR[LANG]&&KEYOPT_TR[LANG][l])||l; }
-function keySub(s){ if(LANG==='es'||!s)return s; return (KSUB_TR[LANG]&&KSUB_TR[LANG][s])||s; }
-function keyHelp(h){ if(LANG==='es'||!h)return h; return (KEYHELP_TR[LANG]&&KEYHELP_TR[LANG][h])||h; }
 
 /* ============================================================
    GLOSARIO ARCHI (términos clave)  ES/EN/FR/DE
@@ -2456,25 +2149,25 @@ const GLOSS = [
  {t:{es:"Plagiótropo",en:"Plagiotropic",fr:"Plagiotrope",de:"Plagiotrop"},
   d:{es:"Eje de crecimiento horizontal a oblicuo y simetría bilateral (como una rama).",en:"Axis with horizontal-to-oblique growth and bilateral symmetry (like a branch).",fr:"Axe à croissance horizontale à oblique et symétrie bilatérale (comme une branche).",de:"Achse mit horizontalem bis schrägem Wachstum und bilateraler Symmetrie (wie ein Ast)."}},
  {t:{es:"Agéotropo",en:"Ageotropic",fr:"Agéotrope",de:"Ageotrop"},
-  d:{es:"Eje sin simetría ni dirección de crecimiento definida; grêle, poco ramificado, de floración precoz. Signo de decaimiento avanzado.",en:"Axis without symmetry or defined growth direction; slender, sparsely branched, early-flowering. A sign of advanced decline.",fr:"Axe sans symétrie ni direction de croissance définie ; grêle, peu ramifié, à floraison précoce. Signe de dépérissement avancé.",de:"Achse ohne Symmetrie oder definierte Wuchsrichtung; dünn, kaum verzweigt, früh blühend. Zeichen fortgeschrittenen Verfalls."}},
- {t:{es:"Suppléant (reiterado)",en:"Suppléant (reiterate)",fr:"Suppléant",de:"Suppléant (Reiterat)"},
+  d:{es:"Eje sin simetría ni dirección de crecimiento definida; fino, poco ramificado, de floración precoz. Signo de decaimiento avanzado.",en:"Axis without symmetry or defined growth direction; slender, sparsely branched, early-flowering. A sign of advanced decline.",fr:"Axe sans symétrie ni direction de croissance définie ; grêle, peu ramifié, à floraison précoce. Signe de dépérissement avancé.",de:"Achse ohne Symmetrie oder definierte Wuchsrichtung; dünn, kaum verzweigt, früh blühend. Zeichen fortgeschrittenen Verfalls."}},
+ {t:{es:"Suplente (suppléant)",en:"Suppléant (reiterate)",fr:"Suppléant",de:"Suppléant (Reiterat)"},
   d:{es:"Nuevo eje (reiteración) que releva o refuerza la arquitectura tras una perturbación. Su tipo (ortótropo, plagiótropo, agéotropo) informa del estado del árbol.",en:"New axis (reiteration) that relays or reinforces the architecture after a disturbance. Its type (orthotropic, plagiotropic, ageotropic) reveals the tree's state.",fr:"Nouvel axe (réitération) qui relaie ou renforce l'architecture après une perturbation. Son type (orthotrope, plagiotrope, agéotrope) renseigne sur l'état de l'arbre.",de:"Neue Achse (Reiteration), die die Architektur nach einer Störung ersetzt oder verstärkt. Ihr Typ (orthotrop, plagiotrop, ageotrop) zeigt den Zustand des Baumes."}},
  {t:{es:"Réitération (reiteración)",en:"Reiteration",fr:"Réitération",de:"Reiteration"},
   d:{es:"Repetición total o parcial de la arquitectura elemental de la especie. Puede ser adaptativa (crecimiento) o traumática (reparación).",en:"Total or partial repetition of the species' elementary architecture. It may be adaptive (growth) or traumatic (repair).",fr:"Répétition totale ou partielle de l'architecture élémentaire de l'espèce. Elle peut être adaptative (croissance) ou traumatique (réparation).",de:"Vollständige oder teilweise Wiederholung der elementaren Architektur der Art. Sie kann adaptiv (Wachstum) oder traumatisch (Reparatur) sein."}},
- {t:{es:"Arcure",en:"Arcure",fr:"Arcure",de:"Arcure"},
+ {t:{es:"Arcure (arqueada)",en:"Arcure",fr:"Arcure",de:"Arcure"},
   d:{es:"Sistema de ejes naturalmente curvados hacia abajo y superpuestos, propio de árboles maduros y senescentes.",en:"System of naturally downward-curved, superimposed axes, typical of mature and senescent trees.",fr:"Système d'axes naturellement courbés vers le bas et superposés, propre aux arbres mûrs et sénescents.",de:"System natürlich nach unten gebogener, übereinanderliegender Achsen, typisch für reife und seneszente Bäume."}},
- {t:{es:"Chicot (muñón)",en:"Snag (stub)",fr:"Chicot",de:"Stummel"},
-  d:{es:"Extremo de rama o eje muerto; los «vacíos» que dejan se cuantifican para valorar la mortalidad anormal.",en:"Dead branch or axis end; the 'gaps' they leave are quantified to assess abnormal mortality.",fr:"Extrémité de branche ou d'axe mort ; les « vides » qu'ils laissent se quantifient pour évaluer la mortalité anormale.",de:"Totes Ast- oder Achsenende; die „Lücken“, die sie hinterlassen, werden zur Bewertung der abnormen Mortalität quantifiziert."}},
- {t:{es:"Houppier (copa de origen)",en:"Houppier (original crown)",fr:"Houppier",de:"Houppier (Ursprungskrone)"},
+ {t:{es:"Tocón (chicot)",en:"Snag (stub)",fr:"Chicot",de:"Stummel"},
+  d:{es:"Rama rota o cortada, de más de 3 cm de diámetro, con la herida sin cerrar. Los huecos que dejan cuentan como mortalidad en las claves.",en:"Dead branch or axis end; the 'gaps' they leave are quantified to assess abnormal mortality.",fr:"Extrémité de branche ou d'axe mort ; les « vides » qu'ils laissent se quantifient pour évaluer la mortalité anormale.",de:"Totes Ast- oder Achsenende; die „Lücken“, die sie hinterlassen, werden zur Bewertung der abnormen Mortalität quantifiziert."}},
+ {t:{es:"Copa de origen (houppier)",en:"Houppier (original crown)",fr:"Houppier",de:"Houppier (Ursprungskrone)"},
   d:{es:"La copa construida por la arquitectura de origen del árbol, distinta de las copas secundarias formadas por reiteración.",en:"The crown built by the tree's original architecture, distinct from secondary crowns formed by reiteration.",fr:"Le houppier construit par l'architecture d'origine de l'arbre, distinct des houppiers secondaires formés par réitération.",de:"Die von der ursprünglichen Architektur gebildete Krone, verschieden von durch Reiteration gebildeten Sekundärkronen."}},
  {t:{es:"Dominancia apical",en:"Apical dominance",fr:"Dominance apicale",de:"Apikaldominanz"},
   d:{es:"Control que ejerce un ápice sobre el crecimiento de yemas o ejes subordinados; su fuerza refleja la jerarquía y el vigor.",en:"Control an apex exerts over the growth of subordinate buds or axes; its strength reflects hierarchy and vigour.",fr:"Contrôle qu'un apex exerce sur la croissance de bourgeons ou d'axes subordonnés ; sa force reflète la hiérarchie et la vigueur.",de:"Kontrolle, die eine Spitze über das Wachstum untergeordneter Knospen oder Achsen ausübt; ihre Stärke spiegelt Hierarchie und Vitalität wider."}},
  {t:{es:"Braquiblasto / Macroblasto",en:"Short shoot / Long shoot",fr:"Brachyblaste / Macroblaste",de:"Kurztrieb / Langtrieb"},
   d:{es:"Brote anual corto (RC) frente a brote anual largo (RL); su proporción indica el vigor (pino, cedro).",en:"Short annual shoot (RC) versus long annual shoot (RL); their ratio indicates vigour (pine, cedar).",fr:"Pousse annuelle courte (RC) versus pousse annuelle longue (RL) ; leur proportion indique la vigueur (pin, cèdre).",de:"Kurzer Jahrestrieb (RC) gegenüber langem Jahrestrieb (RL); ihr Verhältnis zeigt die Vitalität (Kiefer, Zeder)."}},
- {t:{es:"Ejes rediferenciados",en:"Redifferentiated axes",fr:"Axes dédifférenciés",de:"Redifferenzierte Achsen"},
-  d:{es:"Ejes que cambian de morfología/función para relevar partes dañadas. Vía de resiliencia en especies que no producen suppléants (muchos pinos).",en:"Axes that change morphology/function to relay damaged parts. A resilience route in species that do not produce suppléants (many pines).",fr:"Axes qui changent de morphologie/fonction pour relayer des parties endommagées. Voie de résilience chez les espèces sans suppléants (nombreux pins).",de:"Achsen, die Morphologie/Funktion wechseln, um beschädigte Teile zu ersetzen. Resilienzweg bei Arten ohne Suppléants (viele Kiefern)."}},
- {t:{es:"Descensión de copa",en:"Crown retreat",fr:"Descente de cime",de:"Kronenrückzug"},
-  d:{es:"Construcción de un segundo houppier a partir de suppléants por debajo de la copa de origen; forma de resiliencia a menor altura.",en:"Building of a second crown from suppléants below the original crown; a form of resilience at a lower height.",fr:"Construction d'un deuxième houppier à partir de suppléants sous le houppier d'origine ; forme de résilience à moindre hauteur.",de:"Aufbau einer zweiten Krone aus Suppléants unter der Ursprungskrone; Form der Resilienz in geringerer Höhe."}},
+ {t:{es:"Ejes desdiferenciados",en:"Dedifferentiated axes",fr:"Axes dédifférenciés",de:"Dedifferenzierte Achsen"},
+  d:{es:"Ejes que cambian de morfología/función para relevar partes dañadas. Vía de resiliencia en especies que no producen suplentes (muchos pinos).",en:"Axes that change morphology/function to relay damaged parts. A resilience route in species that do not produce suppléants (many pines).",fr:"Axes qui changent de morphologie/fonction pour relayer des parties endommagées. Voie de résilience chez les espèces sans suppléants (nombreux pins).",de:"Achsen, die Morphologie/Funktion wechseln, um beschädigte Teile zu ersetzen. Resilienzweg bei Arten ohne Suppléants (viele Kiefern)."}},
+ {t:{es:"Descenso de cima",en:"Crown retreat",fr:"Descente de cime",de:"Kronenrückzug"},
+  d:{es:"Construcción de una segunda copa a partir de suplentes por debajo de la copa de origen; forma de resiliencia a menor altura.",en:"Building of a second crown from suppléants below the original crown; a form of resilience at a lower height.",fr:"Construction d'un deuxième houppier à partir de suppléants sous le houppier d'origine ; forme de résilience à moindre hauteur.",de:"Aufbau einer zweiten Krone aus Suppléants unter der Ursprungskrone; Form der Resilienz in geringerer Höhe."}},
  {t:{es:"Colonia",en:"Colony",fr:"Colonie",de:"Kolonie"},
   d:{es:"Árbol que, por raíces internas y reiteración, se comporta como un conjunto de individuos potencialmente perenne; cada uno requiere diagnóstico propio.",en:"A tree that, through internal roots and reiteration, behaves as a potentially perennial set of individuals; each requires its own diagnosis.",fr:"Arbre qui, par racines internes et réitération, se comporte comme un ensemble d'individus potentiellement pérenne ; chacun requiert son propre diagnostic.",de:"Baum, der durch innere Wurzeln und Reiteration als potenziell ausdauernde Gemeinschaft von Individuen wirkt; jedes braucht eine eigene Diagnose."}},
 ];
@@ -2485,15 +2178,15 @@ function renderGloss(){
 
 /* ---- enlaces a glosario dentro de las preguntas de la clave ---- */
 const GLINK = [
-  {re:/suppl[eé]ants?/i, g:3},
+  {re:/suplentes?|suppl[eé]ants?/i, g:3},
   {re:/ort[oó]trop\w*/i, g:0},
   {re:/plagi[oó]trop\w*/i, g:1},
   {re:/ag[eé]otrop\w*/i, g:2},
   {re:/arcures?/i, g:5},
-  {re:/chicots?/i, g:6},
-  {re:/houppiers?/i, g:7},
+  {re:/toc[oó]n(?:es)?|chicots?/i, g:6},
+  {re:/copa de origen|houppiers?|original crown|ursprungskrone/i, g:7},
   {re:/dominancia apical|apical dominance|dominance apicale|apikaldominanz/i, g:8},
-  {re:/redifer\w*|redifférenci\w*|dédifférenci\w*|redifferenzi\w*/i, g:10},
+  {re:/desdifer\w*|dédifférenci\w*|dédifférenci\w*|redifferenzi\w*/i, g:10},
   {re:/r[eé]it[eé]r\w*|reiterat\w*|reiteration/i, g:4},
   {re:/colonias?|colony|colonie|kolonie/i, g:12},
 ];
@@ -2513,371 +2206,295 @@ function showGloss(g){
 }
 function hideGloss(){ const p=document.getElementById('glossPop'); if(p) p.classList.add('hidden'); }
 
-/* ADDON */
 /* ============================================================
-   SES · ADDON — Claves dicotómicas oficiales ARCHI (Drénou, 2023),
-   mapeo de especies no contempladas y guía de uso.
-   Reconstrucción fiel de las claves del guide CNPF-IDF (64 p.).
-   El dígito final de los códigos (AS1/AS2, AR1/AR2…) diferencia
-   itinerarios y NO tiene valor diagnóstico (guide p. 4).
+   CLAVES ARCHI — recorrido idéntico al de las 8 claves oficiales
+   Fuente contrastada el 28-12-2026, pregunta a pregunta:
+   Drénou C., 2023, Évaluer la vitalité des arbres, CNPF-IDF, p. 34-61,
+   y claves sueltas del CNPF (v10, marzo de 2025; cedro, julio de 2025).
+   Las preguntas están redactadas con palabras propias; de la clave
+   oficial solo se muestran los términos técnicos en francés y el enlace.
    ============================================================ */
+const KQ = {
+ alive:{es:"¿Está vivo el árbol?",en:"Is the tree alive?",fr:"L'arbre est-il en vie ?",de:"Lebt der Baum?",
+  h:{es:"La clave solo vale para árboles dominantes o codominantes.",en:"The key only works for dominant or co-dominant trees.",fr:"La clé ne vaut que pour les arbres dominants ou co-dominants.",de:"Der Schlüssel gilt nur für herrschende oder mitherrschende Bäume."}},
+ roots:{t:"racines internes",es:"¿Hay raíces internas en alguna parte del árbol?",en:"Are there internal roots anywhere in the tree?",fr:"Voit-on des racines internes quelque part ?",de:"Gibt es irgendwo im Baum innere Wurzeln?",
+  h:{es:"Raíces nacidas por encima del suelo: en huecos, fisuras o mantillo entre horquillas.",en:"Roots born above ground: in cavities, cracks or litter between forks.",fr:"Racines nées au-dessus du sol : cavités, fissures ou humus entre fourches.",de:"Wurzeln über dem Boden: in Höhlen, Rissen oder Humus zwischen Gabeln."}},
+ /* plátano: formas arquitecturadas y desmochadas */
+ arch:{t:"forme architecturée",es:"¿Tiene, o ha tenido, una forma arquitecturada hecha con podas repetidas?",en:"Does it have, or has it had, an architectural form made by repeated pruning?",fr:"A-t-il, ou a-t-il eu, une forme architecturée obtenue par des tailles répétées ?",de:"Hat oder hatte er eine durch wiederholten Schnitt erzeugte Architekturform?",
+  h:{es:"Cabezas de gato, bola, cortina, pérgola…",en:"Cat's heads, ball, curtain, arbour…",fr:"Têtes de chat, boule, rideau, tonnelle…",de:"Katzenköpfe, Kugel, Vorhang, Laube…"}},
+ kept:{t:"forme entretenue",es:"¿Se sigue manteniendo esa forma con podas?",en:"Is that form still maintained by pruning?",fr:"Cette forme est-elle encore entretenue par la taille ?",de:"Wird diese Form noch durch Schnitt erhalten?"},
+ domgr:{t:"dominance · groupes de suppléants",es:"Suplentes nacidos en los antiguos cortes: ¿unos grupos dominan ya claramente sobre otros?",en:"Suppléants arising from old cuts: do some groups already clearly dominate others?",fr:"Suppléants issus des anciennes coupes : certains groupes dominent-ils déjà nettement ?",de:"Suppléants aus alten Schnitten: dominieren einige Gruppen bereits deutlich?"},
+ dens:{t:"densité des suppléants co-dominants",es:"¿La densidad de suplentes codominantes es moderada (5 por m² o menos)?",en:"Is the density of co-dominant suppléants moderate (5 per m² or fewer)?",fr:"Y a-t-il au plus 5 suppléants co-dominants par m² (densité modérée) ?",de:"Ist die Dichte mitherrschender Suppléants mäßig (höchstens 5 pro m²)?"},
+ fmort:{t:"mortalité anormale",es:"Estructura principal de la copa: ¿hay mortalidad anormal?",en:"Main crown framework: is there abnormal mortality?",fr:"Dans la charpente, observe-t-on de la mortalité anormale ?",de:"Kronengerüst: gibt es abnorme Mortalität?"},
+ annual:{t:"taille d'entretien annuelle",es:"¿La poda de mantenimiento es anual?",en:"Is maintenance pruning done every year?",fr:"L'entretien par la taille a-t-il lieu chaque année ?",de:"Erfolgt der Pflegeschnitt jährlich?"},
+ indr:{t:"ramification normale",es:"Suplentes que brotan tras la poda: ¿tienen ramificación normal?",en:"Suppléants sprouting after pruning: is their branching normal?",fr:"Les suppléants nés après la taille se ramifient-ils normalement ?",de:"Suppléants nach dem Schnitt: ist ihre Verzweigung normal?",
+  h:{es:"Responda cuando hayan pasado 2-3 años desde la última poda.",en:"Answer only 2-3 years after the last pruning.",fr:"Ne répondre que 2 à 3 ans après la dernière taille.",de:"Erst 2-3 Jahre nach dem letzten Schnitt beantworten."}},
+ frelay:{t:"suppléants orthotropes, plagiotropes",es:"Zonas con mortalidad anormal: ¿las relevan suplentes ortótropos o plagiótropos con ramificación normal?",en:"Zones of abnormal mortality: are they relayed by orthotropic or plagiotropic suppléants with normal branching?",fr:"Les zones mortes sont-elles relayées par des suppléants orthotropes ou plagiotropes bien ramifiés ?",de:"Zonen abnormer Mortalität: werden sie durch ortho- oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ f75:{t:"têtes de chat · chicots",es:"Cabezas de gato o caras recortadas: ¿la mortalidad y los huecos por tocones ocupan el 75 % o más?",en:"Cat's heads or clipped faces: do mortality and gaps from stubs take up 75 % or more?",fr:"Têtes de chat ou faces taillées : mortalité et vides dus aux chicots atteignent-ils 75 % ?",de:"Katzenköpfe oder geschnittene Flächen: nehmen Mortalität und Lücken durch Stummel 75 % oder mehr ein?"},
+ topped:{t:"forme étêtée",es:"¿Es un desmochado reciente, o hay un salto brusco de grosor entre los suplentes y las heridas de corte?",en:"Is it recently topped, or is there an abrupt diameter jump between suppléants and cutting wounds?",fr:"L'étêtage est-il récent, ou le diamètre change-t-il brutalement entre plaies et suppléants ?",de:"Wurde er kürzlich gekappt, oder gibt es einen abrupten Durchmessersprung zwischen Suppléants und Schnittwunden?"},
+ fork:{t:"fourches maîtresses",es:"¿El tronco se divide en una o varias horquillas maestras?",en:"Does the trunk divide into one or more main forks?",fr:"Le tronc se divise-t-il en une ou plusieurs fourches maîtresses ?",de:"Teilt sich der Stamm in eine oder mehrere Hauptgabelungen?",
+  h:{es:"Si no las tiene, se trata como árbol joven.",en:"If not, it is treated as a young tree.",fr:"Sinon, il est traité comme un arbre jeune.",de:"Wenn nicht, gilt er als junger Baum."}},
+ erep:{t:"suppléants orthotropes et plagiotropes",es:"¿La copa de origen se está reemplazando por suplentes ortótropos y plagiótropos con ramificación normal?",en:"Is the original crown being replaced by orthotropic and plagiotropic suppléants with normal branching?",fr:"Des suppléants orthotropes et plagiotropes bien ramifiés remplacent-ils le houppier d'origine ?",de:"Wird die Ursprungskrone durch ortho- und plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ ecrown2:{t:"2e houppier",es:"Suplentes ortótropos y plagiótropos con ramificación normal: ¿forman una segunda copa estructurada, encajada en la de origen o por debajo?",en:"Orthotropic and plagiotropic suppléants with normal branching: do they form a structured second crown, nested in the original one or below it?",fr:"Les suppléants bien ramifiés construisent-ils un second houppier, dans l'ancien ou plus bas ?",de:"Ortho- und plagiotrope Suppléants mit normaler Verzweigung: bilden sie eine strukturierte zweite Krone, in der ursprünglichen oder darunter?"},
+ erecent:{t:"étêtage récent",es:"¿Se desmochó hace 1 año o menos?",en:"Was it topped 1 year ago or less?",fr:"A-t-il été étêté il y a un an au plus ?",de:"Wurde er vor höchstens 1 Jahr gekappt?"},
+ /* comunes a frondosas */
+ abs:{t:"suppléants absents",es:"Árbol entero: ¿no hay suplentes, o casi no hay?",en:"Whole tree: are suppléants absent or almost absent?",fr:"Sur l'ensemble de l'arbre, manque-t-il (presque) tout suppléant ?",de:"Ganzer Baum: fehlen Suppléants ganz oder fast ganz?"},
+ s25:{t:"plagiotropes, orthotropes · ramification normale",es:"Espacio que ocupan los suplentes: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?",en:"Space taken up by suppléants: are more than 25 % plagiotropic and orthotropic with normal branching?",fr:"Parmi les suppléants, les plagiotropes et orthotropes bien ramifiés dépassent-ils 25 % de l'espace ?",de:"Von Suppléants eingenommener Raum: sind mehr als 25 % plagio- und orthotrop mit normaler Verzweigung?",
+  h:{es:"Si la mayoría son ageótropos (finos, en ramillete, sin dirección), responda «No».",en:"If most are ageotropic (thin, tufted, without direction), answer 'No'.",fr:"Si la plupart sont agéotropes (grêles, en bouquet), répondre « Non ».",de:"Wenn die meisten ageotrop sind (dünn, büschelig, richtungslos), „Nein“ wählen."}},
+ crown2:{t:"2e houppier",es:"¿Se está formando una segunda copa estructurada, encajada en la de origen o por debajo de ella?",en:"Is a structured second crown forming, nested in the original one or below it?",fr:"Un second houppier structuré se construit-il, dans l'ancien ou plus bas ?",de:"Bildet sich eine strukturierte zweite Krone, in der ursprünglichen oder darunter?"},
+ top:{t:"sommet du tronc",es:"Punta del tronco: ¿está muerta, rota o cortada?",en:"Trunk tip: is it dead, broken or cut?",fr:"La pointe du tronc est-elle morte, cassée ou coupée ?",de:"Stammspitze: ist sie tot, gebrochen oder geschnitten?"},
+ mod12p:{t:"module sommital",es:"Último módulo de la punta del tronco: ¿es de tipo 1 o 2?",en:"Last module at the trunk tip: is it type 1 or 2?",fr:"Le dernier module du tronc est-il de type 1 ou 2 ?",de:"Letztes Modul der Stammspitze: ist es Typ 1 oder 2?",
+  h:{es:"Plátano, en su 2.º año: 1 solo vegetativo · 2 frutos y ramas · 3 frutos y relevo de verano · 4 un fruto sin relevo · 5 masculino.",en:"Plane, 2nd year: 1 vegetative only · 2 fruits and branches · 3 fruits and summer relay · 4 one fruit, no relay · 5 male.",fr:"Platane, 2e année : 1 végétatif · 2 fruits et rameaux · 3 fruits et relais estival · 4 un fruit, pas de relais · 5 mâle.",de:"Platane, 2. Jahr: 1 nur vegetativ · 2 Früchte und Äste · 3 Früchte und Sommertrieb · 4 eine Frucht ohne Folgetrieb · 5 männlich."}},
+ mod12c:{t:"module sommital",es:"Último módulo de la punta del tronco: ¿es de tipo 1 o 2?",en:"Last module at the trunk tip: is it type 1 or 2?",fr:"Le dernier module du tronc est-il de type 1 ou 2 ?",de:"Letztes Modul der Stammspitze: ist es Typ 1 oder 2?",
+  h:{es:"Castaño, en su 2.º año: 1 solo vegetativo · 2 castañas y ramas · 3 castañas y relevo por debajo · 4 masculino.",en:"Chestnut, 2nd year: 1 vegetative only · 2 chestnuts and branches · 3 chestnuts and relay below · 4 male.",fr:"Châtaignier, 2e année : 1 végétatif · 2 châtaignes et rameaux · 3 châtaignes et relais plus bas · 4 mâle.",de:"Kastanie, 2. Jahr: 1 nur vegetativ · 2 Kastanien und Äste · 3 Kastanien und Folgetrieb darunter · 4 männlich."}},
+ nodom:{t:"dominance apicale",es:"Punta del árbol: ¿solo hay módulos de tipo 4 o 5, sin dominancia apical?",en:"Tree top: are there only type 4 or 5 modules, without apical dominance?",fr:"La cime ne porte-t-elle que des modules de type 4 ou 5, sans dominance apicale ?",de:"Baumspitze: gibt es nur Module vom Typ 4 oder 5, ohne Apikaldominanz?"},
+ dom:{t:"dominance apicale",es:"Punta del árbol: ¿hay una dominancia apical clara?",en:"Tree top: is apical dominance clear?",fr:"La dominance apicale est-elle claire à la cime ?",de:"Baumspitze: ist die Apikaldominanz deutlich?"},
+ tops:{t:"suppléants orthotropes",es:"Punta del tronco: ¿hay uno o más suplentes ortótropos con ramificación normal?",en:"Trunk tip: are there one or more orthotropic suppléants with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié est-il présent en haut du tronc ?",de:"Stammspitze: gibt es einen oder mehrere orthotrope Suppléants mit normaler Verzweigung?"},
+ recent:{t:"mortalité ou cassure récente",es:"La muerte, la rotura o el corte del tronco, ¿ocurrió hace 1 año o menos?",en:"Did the trunk die, break or get cut 1 year ago or less?",fr:"La mort, la casse ou la coupe du tronc date-t-elle d'un an au plus ?",de:"Liegt Absterben, Bruch oder Schnitt des Stamms höchstens 1 Jahr zurück?"},
+ relay:{t:"suppléants orthotropes",es:"¿Relevan al tronco uno o más suplentes ortótropos con ramificación normal?",en:"Is the trunk relayed by one or more orthotropic suppléants with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié prend-il le relais du tronc ?",de:"Wird der Stamm durch einen oder mehrere orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ vert:{t:"verticales et rectilignes",es:"Ramas de la cima de la copa de origen: ¿son verticales y rectas?",en:"Top branches of the original crown: are they vertical and straight?",fr:"Les branches de la cime d'origine montent-elles droit, à la verticale ?",de:"Obere Äste der Ursprungskrone: sind sie senkrecht und gerade?",
+  h:{es:"Sirve para saber el estadio. Si no se puede ver, elija «No puedo saberlo»: se valora el estado sin precisar el estadio.",en:"This tells the stage. If it cannot be seen, choose 'Can't tell': the state is assessed without a stage.",fr:"Indique le stade. Si c'est invisible, choisir « Impossible à dire » : l'état est évalué sans stade.",de:"Zeigt das Stadium. Falls nicht sichtbar, „Nicht erkennbar“ wählen: der Zustand wird ohne Stadium bewertet."}},
+ arcA:{t:"arcures affaissées",es:"Ramas de la cima: ¿forman arcures hundidas?",en:"Top branches: do they form sagging arcures?",fr:"Les branches de la cime retombent-elles en arcures affaissées ?",de:"Obere Äste: bilden sie abgesackte Arcures?",
+  h:{es:"Arcures: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arcures: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Arcures: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
+ arc5:{t:"arcures · modules de type 5",es:"Ramas de la cima: ¿forman arcures hechas de módulos de tipo 5 (masculinos)?",en:"Top branches: do they form arcures made of type 5 (male) modules?",fr:"À la cime, les arcures sont-elles faites de modules mâles (type 5) ?",de:"Obere Äste: bilden sie Arcures aus Modulen vom Typ 5 (männlich)?",
+  h:{es:"Arcures: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arcures: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Arcures: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
+ arc4:{t:"arcures · modules de type 4",es:"Ramas de la cima: ¿forman arcures hechas de módulos de tipo 4 (masculinos)?",en:"Top branches: do they form arcures made of type 4 (male) modules?",fr:"À la cime, les arcures sont-elles faites de modules mâles (type 4) ?",de:"Obere Äste: bilden sie Arcures aus Modulen vom Typ 4 (männlich)?",
+  h:{es:"Arcures: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arcures: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Arcures: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
+ h25:{t:"hors concurrence · vides · chicots",es:"Mitad superior de la copa de origen, sin competencia: ¿la mortalidad y los huecos por tocones ocupan el 25 % o más?",en:"Upper half of the original crown, out of competition: do mortality and gaps from stubs take up 25 % or more?",fr:"En haut du houppier d'origine, hors concurrence, mortalité et vides dus aux chicots atteignent-ils 25 % ?",de:"Obere Hälfte der Ursprungskrone, außer Konkurrenz: nehmen Mortalität und Lücken durch Stummel 25 % oder mehr ein?",
+  h:{es:"No cuente lo muerto por sombra de los vecinos. Tocón: rama rota o cortada de más de 3 cm con la herida sin cerrar.",en:"Do not count what died from neighbours' shade. Stub: branch over 3 cm, broken or cut, with an open wound.",fr:"Ne pas compter ce qui est mort à l'ombre des voisins. Chicot : branche de plus de 3 cm, plaie non refermée.",de:"Durch Beschattung Abgestorbenes nicht zählen. Stummel: gebrochener oder geschnittener Ast über 3 cm mit offener Wunde."}},
+ ramok:{t:"ramification normale / appauvrie",es:"Ramas de la cima: ¿tienen ramificación normal? (se toleran unas pocas empobrecidas)",en:"Top branches: is branching normal? (a few impoverished ones are tolerated)",fr:"Les branches de la cime se ramifient-elles normalement, à quelques exceptions près ?",de:"Obere Äste: ist die Verzweigung normal? (einige verarmte sind zulässig)",
+  h:{es:"Empobrecida: eje con solo ramillas cortas, ejes largos sin ramificar o pérdida de dominancia apical.",en:"Impoverished: axis with only short twigs, long unbranched axes, or loss of apical dominance.",fr:"Appauvrie : axe à ramilles courtes seulement, axes longs non ramifiés ou perte de dominance apicale.",de:"Verarmt: Achse nur mit Kurztrieben, lange unverzweigte Achsen oder Verlust der Apikaldominanz."}},
+ poor50:{t:"ramifications appauvries · suppléants orthotropes",es:"Ramificaciones empobrecidas: ¿más del 50 % están relevadas por suplentes ortótropos con ramificación normal?",en:"Impoverished branchings: are more than 50 % relayed by orthotropic suppléants with normal branching?",fr:"Des suppléants orthotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen: werden mehr als 50 % durch orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ vol50:{t:"suppléants orthotropes · ramification normale",es:"¿Más del 50 % del volumen de la copa de origen se está reemplazando por suplentes ortótropos con ramificación normal?",en:"Is more than 50 % of the original crown volume being replaced by orthotropic suppléants with normal branching?",fr:"Des suppléants orthotropes bien ramifiés remplacent-ils plus de la moitié du houppier d'origine ?",de:"Werden mehr als 50 % des Volumens der Ursprungskrone durch orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ low50:{t:"zones dépérissantes · ramification normale",es:"Por debajo de las zonas que decaen: ¿quedan ramas de origen con al menos un 50 % de ramificación normal?",en:"Below the declining zones: are there original branches with at least 50 % normal branching?",fr:"Plus bas que les zones dépérissantes, des branches d'origine gardent-elles 50 % de ramification normale ?",de:"Unterhalb der absterbenden Zonen: gibt es Ursprungsäste mit mindestens 50 % normaler Verzweigung?"},
+ /* abeto, Douglas, pícea */
+ dmort:{t:"mortalité anormale · microphyllie",es:"Copa de origen, sin competencia: ¿hay mortalidad anormal, huecos por tocones, color anormal u hojas anormalmente pequeñas?",en:"Original crown, out of competition: is there abnormal mortality, gaps from stubs, abnormal colour or abnormally small needles?",fr:"Hors concurrence, voit-on mortalité anormale, vides, couleur anormale ou aiguilles trop petites ?",de:"Ursprungskrone, außer Konkurrenz: gibt es abnorme Mortalität, Lücken durch Stummel, abnorme Färbung oder abnorm kleine Nadeln?"},
+ smort:{t:"mortalité anormale · coloration anormale",es:"Copa sin competencia: ¿hay mortalidad anormal o follaje de color anormal?",en:"Crown out of competition: is there abnormal mortality or abnormally coloured foliage?",fr:"Hors concurrence, voit-on de la mortalité anormale ou une couleur anormale du feuillage ?",de:"Krone außer Konkurrenz: gibt es abnorme Mortalität oder abnorm gefärbtes Laub?"},
+ hide:{t:"feuillage · flèche",es:"Ramas bajo la flecha, sin competencia: ¿su follaje tapa casi todo el tronco?",en:"Branches below the leader, out of competition: does their foliage hide almost the whole trunk?",fr:"Sous la flèche, hors concurrence, le tronc est-il presque entièrement masqué par le feuillage ?",de:"Äste unter dem Leittrieb, außer Konkurrenz: verdeckt ihr Laub fast den ganzen Stamm?",
+  h:{es:"Flecha: los seis últimos pisos de ramas de la cima.",en:"Leader: the six uppermost tiers of branches.",fr:"Flèche : les six étages de branches les plus hauts.",de:"Leittrieb: die sechs obersten Aststockwerke."}},
+ lead:{t:"flèche",es:"Flecha: ¿está muerta, rota o cortada, con más del 75 % sin hojas o con color anormal?",en:"Leader: is it dead, broken or cut, more than 75 % defoliated, or abnormally coloured?",fr:"La flèche est-elle morte, cassée, dégarnie à plus de 75 % ou de couleur anormale ?",de:"Leittrieb: ist er tot, gebrochen oder geschnitten, zu über 75 % entnadelt oder abnorm gefärbt?",
+  h:{es:"Flecha: los seis últimos pisos de ramas de la cima.",en:"Leader: the six uppermost tiers of branches.",fr:"Flèche : les six étages de branches les plus hauts.",de:"Leittrieb: die sechs obersten Aststockwerke."}},
+ plag:{t:"suppléants plagiotropes",es:"Ramas y tronco sin competencia: ¿tienen suplentes plagiótropos con ramificación normal?",en:"Branches and trunk out of competition: do they bear plagiotropic suppléants with normal branching?",fr:"Hors concurrence, branches et tronc portent-ils des suppléants plagiotropes bien ramifiés ?",de:"Äste und Stamm außer Konkurrenz: tragen sie plagiotrope Suppléants mit normaler Verzweigung?"},
+ many:{t:"nombreux",es:"¿Son numerosos?",en:"Are they numerous?",fr:"Y en a-t-il beaucoup ?",de:"Sind sie zahlreich?",
+  h:{es:"Numerosos: en más de la mitad de las ramas y cubriendo más de un cuarto de su longitud; en el tronco, cuando lo tapan.",en:"Numerous: on more than half of the branches, covering over a quarter of their length; on the trunk, when they hide it.",fr:"Beaucoup : sur plus d'une branche sur deux et plus du quart de leur longueur ; sur le tronc, s'ils le masquent.",de:"Zahlreich: an mehr als der Hälfte der Äste und über mehr als ein Viertel ihrer Länge; am Stamm, wenn sie ihn verdecken."}},
+ def75:{t:"déficit foliaire",es:"Copa entera: ¿falta el 75 % o más del follaje?",en:"Whole crown: is 75 % or more of the foliage missing?",fr:"Manque-t-il au moins 75 % du feuillage sur tout le houppier ?",de:"Ganze Krone: fehlen 75 % oder mehr des Laubs?"},
+ leadrel:{t:"flèche relayée · suppléants orthotropes",es:"¿Relevan a la flecha uno o más suplentes ortótropos con ramificación normal?",en:"Is the leader relayed by one or more orthotropic suppléants with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié remplace-t-il la flèche ?",de:"Wird der Leittrieb durch einen oder mehrere orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ anyop:{t:"suppléants orthotropes ou plagiotropes",es:"Árbol entero: ¿hay suplentes ortótropos o plagiótropos con ramificación normal?",en:"Whole tree: are there orthotropic or plagiotropic suppléants with normal branching?",fr:"Trouve-t-on sur l'arbre des suppléants orthotropes ou plagiotropes bien ramifiés ?",de:"Ganzer Baum: gibt es ortho- oder plagiotrope Suppléants mit normaler Verzweigung?"},
+ notch:{t:"échancrures du feuillage",es:"Copa bajo la flecha, sin competencia: ¿los entrantes del follaje llegan hasta el tronco?",en:"Crown below the leader, out of competition: do the foliage notches reach the trunk?",fr:"Sous la flèche, hors concurrence, les creux du feuillage vont-ils jusqu'au tronc ?",de:"Krone unter dem Leittrieb, außer Konkurrenz: reichen die Laubeinschnitte bis zum Stamm?"},
+ twigs:{t:"rameaux",es:"Ramas sin competencia: ¿llevan ramillas en toda su longitud?",en:"Branches out of competition: do they bear twigs along their whole length?",fr:"Hors concurrence, les branches sont-elles garnies de rameaux d'un bout à l'autre ?",de:"Äste außer Konkurrenz: tragen sie Zweige auf ganzer Länge?"},
+ twiglen:{t:"longueur des rameaux",es:"¿Las ramillas son más largas cuanto más cerca del tronco?",en:"Do the twigs get longer towards the trunk?",fr:"Les rameaux s'allongent-ils en se rapprochant du tronc ?",de:"Werden die Zweige zum Stamm hin länger?"},
+ eplag:{t:"axes dédifférenciés · suppléants plagiotropes",es:"Esas ramas, ¿llevan ejes desdiferenciados o suplentes plagiótropos con ramificación normal?",en:"Do those branches bear dedifferentiated axes or plagiotropic suppléants with normal branching?",fr:"Ces branches ont-elles des axes dédifférenciés ou des suppléants plagiotropes bien ramifiés ?",de:"Tragen diese Äste dedifferenzierte Achsen oder plagiotrope Suppléants mit normaler Verzweigung?"},
+ eleadrel:{t:"axes dédifférenciés · suppléants orthotropes",es:"¿Relevan a la flecha ejes desdiferenciados o suplentes ortótropos con ramificación normal?",en:"Is the leader relayed by dedifferentiated axes or orthotropic suppléants with normal branching?",fr:"Un axe dédifférencié ou un suppléant orthotrope bien ramifié remplace-t-il la flèche ?",de:"Wird der Leittrieb durch dedifferenzierte Achsen oder orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ eany:{t:"axes dédifférenciés · suppléants",es:"Árbol entero: ¿hay ejes desdiferenciados o suplentes (plagiótropos u ortótropos) con ramificación normal?",en:"Whole tree: are there dedifferentiated axes or suppléants (plagio- or orthotropic) with normal branching?",fr:"Trouve-t-on sur l'arbre des axes dédifférenciés ou des suppléants bien ramifiés ?",de:"Ganzer Baum: gibt es dedifferenzierte Achsen oder Suppléants (plagio- oder orthotrop) mit normaler Verzweigung?"},
+ deadbr:{t:"branche entièrement morte",es:"Copa sin competencia: ¿hay al menos una rama completamente muerta?",en:"Crown out of competition: is at least one branch completely dead?",fr:"Hors concurrence, une branche au moins est-elle morte en entier ?",de:"Krone außer Konkurrenz: ist mindestens ein Ast völlig abgestorben?"},
+ sop:{t:"suppléants orthotropes ou plagiotropes",es:"Ramas y tronco sin competencia: ¿tienen suplentes ortótropos o plagiótropos con ramificación normal?",en:"Branches and trunk out of competition: do they bear orthotropic or plagiotropic suppléants with normal branching?",fr:"Hors concurrence, branches et tronc portent-ils des suppléants ortho- ou plagiotropes bien ramifiés ?",de:"Äste und Stamm außer Konkurrenz: tragen sie ortho- oder plagiotrope Suppléants mit normaler Verzweigung?"},
+ below:{t:"sous le houppier hors concurrence",es:"¿Los hay por debajo de la copa sin competencia?",en:"Are there any below the crown out of competition?",fr:"En trouve-t-on plus bas, dans la partie en concurrence ?",de:"Gibt es welche unterhalb der Krone außer Konkurrenz?"},
+ /* pinos */
+ string:{t:"plateau aplani · axes en ficelles",es:"Ramas de la cima: ¿forman una meseta aplanada hecha de ejes en cordel?",en:"Top branches: do they form a flat plateau made of string-like axes?",fr:"La cime est-elle un plateau aplani, fait d'axes en ficelles ?",de:"Obere Äste: bilden sie ein flaches Plateau aus schnurartigen Achsen?",
+  h:{es:"Ejes en cordel: finos, blandos, casi sin ramificar. Es la forma del pino senescente.",en:"String-like axes: thin, limp, hardly branched. This is the senescent pine shape.",fr:"Axes en ficelles : fins, souples, presque sans rameaux. C'est la forme du pin sénescent.",de:"Schnurartige Achsen: dünn, schlaff, kaum verzweigt. So sieht eine seneszente Kiefer aus."}},
+ pyr:{t:"contour du houppier",es:"Contorno de la copa de origen: ¿es piramidal?",en:"Outline of the original crown: is it pyramidal?",fr:"Le houppier d'origine a-t-il un contour en pyramide ?",de:"Umriss der Ursprungskrone: ist er pyramidal?",
+  h:{es:"Piramidal: joven. Si no lo es, las preguntas siguientes distinguen adulto, maduro y senescente.",en:"Pyramidal: young. If not, the next questions separate adult, mature and senescent.",fr:"Pyramide : jeune. Sinon, la suite distingue adulte, mature et sénescent.",de:"Pyramidal: jung. Sonst unterscheiden die nächsten Fragen adult, reif und seneszent."}},
+ ptop:{t:"sommet de l'arbre",es:"Punta del árbol: ¿está muerta, rota o cortada?",en:"Tree top: is it dead, broken or cut?",fr:"La pointe de l'arbre est-elle morte, cassée ou coupée ?",de:"Baumspitze: ist sie tot, gebrochen oder geschnitten?"},
+ pram:{t:"ramification normale / appauvrie",es:"Copa sin competencia: ¿tiene ramificación normal?",en:"Crown out of competition: is branching normal?",fr:"Hors concurrence, la ramification est-elle normale ?",de:"Krone außer Konkurrenz: ist die Verzweigung normal?"},
+ p25:{t:"mortalité · vides · chicots",es:"Copa sin competencia: ¿la mortalidad y los huecos por tocones ocupan el 25 % o más?",en:"Crown out of competition: do mortality and gaps from stubs take up 25 % or more?",fr:"Hors concurrence, mortalité et vides dus aux chicots atteignent-ils 25 % ?",de:"Krone außer Konkurrenz: nehmen Mortalität und Lücken durch Stummel 25 % oder mehr ein?"},
+ p75:{t:"mortalité · vides · chicots",es:"Copa entera: ¿la mortalidad y los huecos por tocones ocupan el 75 % o más?",en:"Whole crown: do mortality and gaps from stubs take up 75 % or more?",fr:"Sur tout le houppier, mortalité et vides dus aux chicots atteignent-ils 75 % ?",de:"Ganze Krone: nehmen Mortalität und Lücken durch Stummel 75 % oder mehr ein?"},
+ leaddom:{t:"flèche · dominance apicale",es:"Flecha: ¿tiene una dominancia apical clara?",en:"Leader: is its apical dominance clear?",fr:"La flèche garde-t-elle une dominance apicale claire ?",de:"Leittrieb: ist seine Apikaldominanz deutlich?"},
+ ptoprel:{t:"axes dédifférenciés",es:"¿Relevan a la punta uno o más ejes desdiferenciados con ramificación normal?",en:"Is the top relayed by one or more dedifferentiated axes with normal branching?",fr:"Au moins un axe dédifférencié bien ramifié remplace-t-il la pointe ?",de:"Wird die Spitze durch eine oder mehrere dedifferenzierte Achsen mit normaler Verzweigung ersetzt?"},
+ orig50:{t:"branches d'origine",es:"Copa entera: ¿quedan ramas de origen con al menos un 50 % de ramificación normal?",en:"Whole crown: are there original branches with at least 50 % normal branching?",fr:"Reste-t-il des branches d'origine gardant 50 % de ramification normale ?",de:"Ganze Krone: gibt es Ursprungsäste mit mindestens 50 % normaler Verzweigung?"},
+ below25z:{t:"sous la zone morte",es:"Por debajo de la zona muerta: ¿la mortalidad y los huecos por tocones ocupan el 25 % o más?",en:"Below the dead zone: do mortality and gaps from stubs take up 25 % or more?",fr:"Plus bas que la zone morte, mortalité et vides dus aux chicots atteignent-ils 25 % ?",de:"Unterhalb der toten Zone: nehmen Mortalität und Lücken durch Stummel 25 % oder mehr ein?"},
+ below25:{t:"sous les zones dépérissantes",es:"Por debajo de las zonas que decaen: ¿la mortalidad y los huecos por tocones ocupan el 25 % o más?",en:"Below the declining zones: do mortality and gaps from stubs take up 25 % or more?",fr:"Plus bas que les zones dépérissantes, mortalité et vides dus aux chicots atteignent-ils 25 % ?",de:"Unterhalb der absterbenden Zonen: nehmen Mortalität und Lücken durch Stummel 25 % oder mehr ein?"},
+ brush:{t:"plateau en brosse",es:"Ramas de la cima: ¿forman una meseta en cepillo, con ejes erguidos?",en:"Top branches: do they form a brush-like plateau of upright axes?",fr:"La cime est-elle un plateau en brosse, aux axes dressés ?",de:"Obere Äste: bilden sie ein bürstenartiges Plateau aus aufrechten Achsen?",
+  h:{es:"Sí: pino maduro. No (copa en cúpula): pino adulto.",en:"Yes: mature pine. No (dome-shaped crown): adult pine.",fr:"Oui : pin mature. Non (houppier en dôme) : pin adulte.",de:"Ja: reife Kiefer. Nein (Kuppelkrone): adulte Kiefer."}},
+ paxes:{t:"axes morts · coloration anormale",es:"Mitad superior de la copa, sin competencia: ¿hay ejes muertos, rotos o cortados, o follaje de color anormal?",en:"Upper half of the crown, out of competition: are there dead, broken or cut axes, or abnormally coloured foliage?",fr:"En haut du houppier, hors concurrence, voit-on des axes morts, cassés, coupés ou de couleur anormale ?",de:"Obere Kronenhälfte, außer Konkurrenz: gibt es tote, gebrochene oder geschnittene Achsen oder abnorm gefärbtes Laub?"},
+ pdz50:{t:"zones dépérissantes · axes dédifférenciés",es:"Zonas que decaen: ¿más del 50 % están relevadas por ejes desdiferenciados con ramificación normal?",en:"Declining zones: are more than 50 % relayed by dedifferentiated axes with normal branching?",fr:"Des axes dédifférenciés bien ramifiés relaient-ils plus de la moitié des zones dépérissantes ?",de:"Absterbende Zonen: werden mehr als 50 % durch dedifferenzierte Achsen mit normaler Verzweigung ersetzt?"},
+ /* cedro */
+ c25:{t:"axes morts · microphyllie",es:"Mitad superior de la copa, sin competencia: ¿los ejes muertos, huecos por tocones, color anormal u hojas pequeñas ocupan el 25 % o más?",en:"Upper half of the crown, out of competition: do dead axes, gaps from stubs, abnormal colour or small needles take up 25 % or more?",fr:"En haut du houppier, hors concurrence, axes morts, vides, couleur anormale ou petites aiguilles atteignent-ils 25 % ?",de:"Obere Kronenhälfte, außer Konkurrenz: nehmen tote Achsen, Lücken durch Stummel, abnorme Färbung oder kleine Nadeln 25 % oder mehr ein?"},
+ c75:{t:"axes morts · microphyllie",es:"Copa entera: ¿los ejes muertos, huecos por tocones, color anormal u hojas pequeñas ocupan el 75 % o más?",en:"Whole crown: do dead axes, gaps from stubs, abnormal colour or small needles take up 75 % or more?",fr:"Sur tout le houppier, axes morts, vides, couleur anormale ou petites aiguilles atteignent-ils 75 % ?",de:"Ganze Krone: nehmen tote Achsen, Lücken durch Stummel, abnorme Färbung oder kleine Nadeln 75 % oder mehr ein?"},
+ ord:{t:"rameaux longs, ramilles, rameaux courts",es:"¿Están todos los niveles de ramificación: tronco, ramas, ramos largos, ramillas y ramos cortos?",en:"Are all branching levels present: trunk, branches, long shoots, twigs and short shoots?",fr:"Tous les niveaux sont-ils là : tronc, branches, rameaux longs, ramilles, rameaux courts ?",de:"Sind alle Verzweigungsstufen vorhanden: Stamm, Äste, Langtriebe, Zweige und Kurztriebe?"},
+ t1:{t:"pousses annuelles n et n-1",es:"Flecha o flechas: ¿los brotes de este año y del anterior son de tipo 1?",en:"Leader or leaders: are this year's and last year's shoots type 1?",fr:"Sur la ou les flèches, les pousses de l'année et de l'an passé sont-elles de type 1 ?",de:"Leittrieb(e): sind der diesjährige und der letztjährige Trieb vom Typ 1?",
+  h:{es:"Tipo 1: con ramos largos inmediatos y diferidos, además de ramos cortos. Es el más vigoroso.",en:"Type 1: with immediate and delayed long shoots, plus short shoots. The most vigorous.",fr:"Type 1 : rameaux longs immédiats et différés, plus des rameaux courts. Le plus vigoureux.",de:"Typ 1: mit sofortigen und verzögerten Langtrieben sowie Kurztrieben. Der kräftigste."}},
+ clow:{t:"pousses de type 1 ou 2",es:"Por debajo de la zona que decae: ¿quedan ramas de origen con al menos un 50 % de brotes de tipo 1 o 2?",en:"Below the declining zone: are there original branches with at least 50 % type 1 or 2 shoots?",fr:"Plus bas que la zone dépérissante, des branches d'origine gardent-elles 50 % de pousses de type 1 ou 2 ?",de:"Unterhalb der absterbenden Zone: gibt es Ursprungsäste mit mindestens 50 % Trieben vom Typ 1 oder 2?",
+  h:{es:"Brotes de este año y del anterior. Tipo 1: ramos largos inmediatos y diferidos. Tipo 2: ramos largos solo diferidos.",en:"This year's and last year's shoots. Type 1: immediate and delayed long shoots. Type 2: delayed long shoots only.",fr:"Pousses de l'année et de l'an passé. Type 1 : rameaux longs immédiats et différés. Type 2 : différés seulement.",de:"Diesjährige und letztjährige Triebe. Typ 1: sofortige und verzögerte Langtriebe. Typ 2: nur verzögerte."}},
+ t4:{t:"pousses de type 4",es:"Árbol entero: ¿los brotes de este año y del anterior son de tipo 4 (todos ramos cortos)?",en:"Whole tree: are this year's and last year's shoots type 4 (all short shoots)?",fr:"Sur tout l'arbre, les deux dernières pousses sont-elles réduites à des rameaux courts (type 4) ?",de:"Ganzer Baum: sind der diesjährige und der letztjährige Trieb vom Typ 4 (nur Kurztriebe)?"},
+ cplat:{t:"plateau · branches maîtresses en fourches",es:"Ramas de la cima: ¿forman una meseta hecha de ramas maestras duplicadas en horquillas?",en:"Top branches: do they form a plateau made of main branches duplicated into forks?",fr:"La cime est-elle un plateau, bâti de branches maîtresses qui se dupliquent en fourches ?",de:"Obere Äste: bilden sie ein Plateau aus gegabelten Hauptästen?"},
+ cpoor50:{t:"ramifications appauvries · suppléants",es:"Ramificaciones empobrecidas: ¿más del 50 % están relevadas por suplentes ortótropos o plagiótropos con ramificación normal?",en:"Impoverished branchings: are more than 50 % relayed by orthotropic or plagiotropic suppléants with normal branching?",fr:"Des suppléants ortho- ou plagiotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen: werden mehr als 50 % durch ortho- oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ cvol50:{t:"suppléants orthotropes ou plagiotropes",es:"¿Más del 50 % del volumen de la copa de origen se está reemplazando por suplentes ortótropos o plagiótropos con ramificación normal?",en:"Is more than 50 % of the original crown volume being replaced by orthotropic or plagiotropic suppléants with normal branching?",fr:"Des suppléants ortho- ou plagiotropes bien ramifiés remplacent-ils plus de la moitié du houppier d'origine ?",de:"Werden mehr als 50 % des Volumens der Ursprungskrone durch ortho- oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
+};
+const KANS = {
+  y:{es:"Sí",en:"Yes",fr:"Oui",de:"Ja"}, n:{es:"No",en:"No",fr:"Non",de:"Nein"},
+  u:{es:"No puedo saberlo",en:"Can't tell",fr:"Impossible à dire",de:"Nicht erkennbar"},
+};
+const kTx=o=>!o?'':(o[LANG]||o.es);
 
-/* ---- Bloque compartido: frondosas naturales (adulto/maduro/senescente) ----
-   Usado por Plátano, Robles/Haya y Castaño. Difiere solo en el texto del
-   marcador de arcures (módulos tipo 5 en plátano, tipo 4 en castaño,
-   "arcures affaissées" en robles/haya).                              */
-function broadleafAdultNodes(arcLabel){
-  return {
-    a_2h:{q:"¿Formación de un 2º houppier estructurado, encajado en la copa de origen o insertado debajo?",
-      fr:"Formation d'un 2e houppier structuré emboîté ou inséré en-dessous ?",
-      a:[{l:"Sí",to:"R_AD"},{l:"No",to:"a_vert"}]},
-    a_vert:{q:"Ramas somitales (de la cima) de la copa de origen: ¿verticales y rectilíneas?",
-      fr:"Branches sommitales du houppier d'origine : verticales et rectilignes ?",
-      help:"Si no puede responder (formas desmochadas/arquitecturadas), responda «No puedo» para ir a la valoración de estado sin precisar el estadio.",
-      a:[{l:"Sí",to:"hash",stage:"Adulto"},{l:"No",to:"a_arc"},{l:"No puedo",to:"hash",stage:"Adulto/Maduro"}]},
-    a_arc:{q:"Ramas somitales: ¿agenciadas en arcures? "+arcLabel,
-      fr:"Branches sommitales : agencées en arcures ?",
-      a:[{l:"Sí",to:"hash",stage:"Maduro"},{l:"No",to:"hash",stage:"Maduro"}]},
-    hash:{q:"# Mitad superior de la copa de origen (fuera de competencia): ¿mortalidad anormal y/o «vacíos» por chicots ≥ 25 %?",
-      fr:"# Moitié supérieure du houppier d'origine hors concurrence : mortalité et/ou « vides » ≥ 25 % ?",
-      a:[{l:"No",to:"h_norm"},{l:"Sí",to:"h_react"}]},
-    h_norm:{q:"Ramas somitales: ¿ramificación normal (se toleran algunas ramificaciones empobrecidas)?",
-      fr:"Branches sommitales : ramification normale (tolérance de quelques ramifications appauvries) ?",
-      a:[{l:"Sí",to:"R_ASa"},{l:"No",to:"R_Sn"}]},
-    h_react:{q:"La mortalidad anormal, ¿es relevada por suppléants ortótropos y/o plagiótropos con ramificación normal?",
-      fr:"Mortalité relayée par des suppléants orthotropes et/ou plagiotropes à ramification normale ?",
-      a:[{l:"Sí",to:"h_extent"},{l:"No",to:"h_absent"}]},
-    h_extent:{q:"¿El relevo afecta a más del 50 % del volumen de la copa de origen (o releva más del 50 % de las ramificaciones empobrecidas)?",
-      fr:"Plus de 50 % du houppier en cours de remplacement par des suppléants orthotropes à ramification normale ?",
-      a:[{l:"Sí",to:"h_2nd"},{l:"No",to:"R_AS"}]},
-    h_2nd:{q:"¿Los suppléants forman un 2º houppier estructurado descendido bajo la copa de origen?",
-      fr:"Les suppléants forment-ils un 2e houppier structuré descendu ?",
-      a:[{l:"Sí",to:"R_AD"},{l:"No",to:"R_AR"}]},
-    h_absent:{q:"Árbol entero: ¿suppléants ausentes o casi ausentes?",
-      fr:"Arbre entier : suppléants absents ou quasi absents ?",
-      a:[{l:"Sí",to:"h_repli"},{l:"No",to:"R_AI2"}]},
-    h_repli:{q:"Bajo las zonas decadentes: ¿ramas de origen con al menos 50 % de ramificación normal?",
-      fr:"Sous les zones dépérissantes : branches d'origine ayant au moins 50 % de ramification normale ?",
-      a:[{l:"Sí",to:"R_ARp"},{l:"No",to:"R_AI1"}]},
-    /* terminales adulto/maduro/senescente */
-    R_ASa:{result:{code:"ASa",stage:"@",state:"sano"}},
-    R_Sn:{result:{code:"Sn",stage:"Senescente",state:"senescente"}},
-    R_AS:{result:{code:"AS1",stage:"@",state:"estresado"}},
-    R_AR:{result:{code:"AR1",stage:"@",state:"resiliente"}},
-    R_AD:{result:{code:"AD",stage:"@",state:"descenso"}},
-    R_ARp:{result:{code:"ARp",stage:"@",state:"repli"}},
-    R_AI1:{result:{code:"AI1",stage:"@",state:"irreversible"}},
-    R_AI2:{result:{code:"AI2",stage:"@",state:"irreversible"}},
-  };
+/* Nodo: [pregunta, destino si SÍ, destino si NO, destino si no se puede saber]
+   Destino: 'nodo' · 'nodo@Estadio' · '=CÓDIGO' (resultado) */
+const SP_='Sin precisar';
+const adultBroadleaf=(arc,rp)=>({          // plátano 4/4 · robles y haya · castaño 2/2
+  a1:['vert','a3@Adulto','a2','a3@'+SP_],
+  a2:[arc,'=Sn','a3@Maduro'],
+  a3:['h25','a6','a4'],
+  a4:['ramok','=ASa','a5'],
+  a5:['poor50','=AR1','=AS1'],
+  a6:['vol50','=AR2','a7'],
+  a7:['crown2','=AD',rp?'a8':'a9'],
+  ...(rp?{a8:['low50','=ARp','a9']}:{}),
+  a9:['abs','=AI2','a10'],
+  a10:['s25','=AS2','=AI1'],
+});
+const youngBroadleaf=(mod,j3)=>({          // plátano 3/4 · castaño 1/2
+  j1:['top','j5','j2'],
+  j2:[mod,'=JSa','j3'],
+  j3,
+  j4:['tops','=JR1','=JS2'],
+  j5:['recent','=JS3','j6'],
+  j6:['relay','=JR2','j7'],
+  j7:['abs','=JI2','j8'],
+  j8:['s25','=JS4','=JI1'],
+});
+const KPDF='https://www.cnpf.fr/sites/socle/files/';
+const KEYS = {
+ platane:{title:{es:"Plátano común",en:"London plane",fr:"Platane commun",de:"Gewöhnliche Platane"},page:"34-41",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PLATANE.pdf',start:'n1',nodes:{
+  n1:['alive','p1','=M'],
+  p1:['arch','p2','p8'],
+  p2:['kept','p5','p3'],
+  p3:['domgr','p4','=FdS'],
+  p4:['dens','a1','=FdS'],
+  p5:['fmort','p7','p6'],
+  p6:['annual','=FaSa','p6b'],
+  p6b:['indr','=FaSa','=FaS'],
+  p7:['frelay','=FaR','p7b'],
+  p7b:['f75','=FaI','=FaS'],
+  p8:['topped','e1','p9'],
+  p9:['fork','a1','j1'],
+  e1:['roots','=C','e2'],
+  e2:['erep','=FeR','e3'],
+  e3:['ecrown2','=FeD','e4'],
+  e4:['erecent','=FeS1','e5'],
+  e5:['abs','=FeI2','e6'],
+  e6:['s25','=FeS2','=FeI1'],
+  ...youngBroadleaf('mod12p',['nodom','j4','=JS1']), ...adultBroadleaf('arc5',false)}},
+ chenes:{title:{es:"Robles y haya",en:"Oaks and beech",fr:"Chênes et hêtre",de:"Eichen und Buche"},page:"42-43",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHENES%20HETRE.pdf',start:'n1',nodes:{
+  n1:['alive','r1','=M'],
+  r1:['roots','=C','a1'],
+  ...adultBroadleaf('arcA',true)}},
+ chataignier:{title:{es:"Castaño",en:"Sweet chestnut",fr:"Châtaignier",de:"Edelkastanie"},page:"44-47",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHATAIGNIER.pdf',start:'n1',nodes:{
+  n1:['alive','r1','=M'],
+  r1:['roots','=C','p9'],
+  p9:['fork','a1','j1'],
+  ...youngBroadleaf('mod12c',['dom','=JS1','j4']), ...adultBroadleaf('arc4',false)}},
+ cedre:{title:{es:"Cedro del Atlas",en:"Atlas cedar",fr:"Cèdre de l'Atlas",de:"Atlaszeder"},page:"48-51",pdf:KPDF+'2025-07/Clef%20ARCHI%20C%C3%A8dre-version%20guide%20de%20poche.pdf',start:'n1',nodes:{
+  n1:['alive','c1','=M'],
+  c1:['pyr','y1@Joven','o1','y1@'+SP_],
+  y1:['c25','y5','y2'],
+  y2:['ord','y3','y4'],
+  y3:['t1','=JSa','=JS1'],
+  y4:['tops','=JR1','=JS2'],
+  y5:['vol50','=JR2','y6'],
+  y6:['clow','=JRp','y7'],
+  y7:['t4','=JI2','y8'],
+  y8:['c75','=JI1','=JS3'],
+  o1:['cplat','o2','o3@Adulto','o3@'+SP_],
+  o2:['t4','=Sn','o3@Maduro'],
+  o3:['c25','o6','o4'],
+  o4:['ramok','=ASa','o5'],
+  o5:['cpoor50','=AR1','=AS1'],
+  o6:['cvol50','=AR2','o7'],
+  o7:['crown2','=AD','o8'],
+  o8:['clow','=ARp','o9'],
+  o9:['t4','=AI2','o10'],
+  o10:['c75','=AI1','=AS2']}},
+ pins:{title:{es:"Pinos",en:"Pines",fr:"Pins",de:"Kiefern"},page:"52-55",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PINS.pdf',start:'n1',nodes:{
+  n1:['alive','c1','m1'],
+  m1:['string','=Mn','=Mp','=M'],
+  c1:['pyr','y1@Joven','o1','y1@'+SP_],
+  y1:['ptop','y6','y2'],
+  y2:['pram','y3','y5'],
+  y3:['p25','=JS2','y4'],
+  y4:['leaddom','=JSa','=JS1'],
+  y5:['p75','=JI1','=JS3'],
+  y6:['ptoprel','=JR','y7'],
+  y7:['orig50','y9','y8'],
+  y8:['p75','=JI2','=JS4'],
+  y9:['below25z','=JS5','=JRp'],
+  o1:['string','=Sn','o2','o3@'+SP_],
+  o2:['brush','o3@Maduro','o3@Adulto','o3@'+SP_],
+  o3:['paxes','o7','o4'],
+  o4:['pram','o5','o6'],
+  o5:['p25','=AS1','=ASa'],
+  o6:['p75','=AI1','=AS2'],
+  o7:['pdz50','=AR','o8'],
+  o8:['low50','o10','o9'],
+  o9:['p75','=AI2','=AS3'],
+  o10:['below25','=AS4','=ARp']}},
+ sapin:{title:{es:"Abeto blanco",en:"Silver fir",fr:"Sapin pectiné",de:"Weißtanne"},page:"56-57",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20SAPIN%20PECTINE.pdf',start:'n1',adult:true,nodes:{
+  n1:['alive','s1@Adulto','=M'],
+  s1:['smort','s3','s2'],
+  s2:['hide','=ASa','s5'],
+  s3:['hide','s5','s4'],
+  s4:['deadbr','s8','s5'],
+  s5:['sop','s6','s7'],
+  s6:['many','=AR','=AS1'],
+  s7:['below','=AS3','=AS2'],
+  s8:['crown2','=AD','s9'],
+  s9:['anyop','s10','=AI2'],
+  s10:['many','=AS4','=AI1']}},
+ douglas:{title:{es:"Abeto de Douglas",en:"Douglas fir",fr:"Douglas",de:"Douglasie"},page:"58-59",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20DOUGLAS.pdf',start:'n1',adult:true,nodes:{
+  n1:['alive','d1@Adulto','=M'],
+  d1:['dmort','d3','d2'],
+  d2:['hide','=ASa','d4'],
+  d3:['lead','d7','d4'],
+  d4:['plag','d5','d6'],
+  d5:['many','=AR1','=AS1'],
+  d6:['def75','=AI1','=AS2'],
+  d7:['leadrel','=AR2','d8'],
+  d8:['crown2','=AD','d9'],
+  d9:['anyop','=AS4','d10'],
+  d10:['def75','=AI2','=AS3']}},
+ epicea:{title:{es:"Pícea común",en:"Norway spruce",fr:"Épicéa commun",de:"Gemeine Fichte"},page:"60-61",pdf:KPDF+'2025-03/Clefs%20Guide%20ARCHI%20v10%20EPICEA.pdf',start:'n1',adult:true,nodes:{
+  n1:['alive','e1@Adulto','=M'],
+  e1:['lead','e8','e2'],
+  e2:['notch','e3','=ASa'],
+  e3:['twigs','e4','e5'],
+  e4:['twiglen','=AS2','=AS3'],
+  e5:['eplag','e6','e7'],
+  e6:['many','=AR1','=AS1'],
+  e7:['def75','=AI1','=AS4'],
+  e8:['eleadrel','=AR2','e9'],
+  e9:['crown2','=AD','e10'],
+  e10:['eany','=AS6','e11'],
+  e11:['def75','=AI2','=AS5']}},
+};
+const KEY_VER=20;   // versión de la app desde la que las claves siguen las oficiales
+const kIdx={y:1,n:2,u:3};
+/* estadio que acompaña a un código; el prefijo A vale para adultos y maduros */
+function stageOfCode(code,stage){
+  if(code==='M'||code==='C') return '—';
+  if(code==='Mn') return 'Muerte natural';
+  if(code==='Mp') return 'Muerte prematura';
+  if(code==='Sn') return 'Senescente';
+  if(/^Fa/.test(code)) return 'Forma arquitecturada';
+  if(/^Fe/.test(code)) return 'Forma desmochada';
+  if(/^Fd/.test(code)) return 'Forma abandonada';
+  return stage||(code[0]==='J'?'Joven':'Adulto');
 }
-
-/* ---- Bloque compartido: frondosas jóvenes (plátano y castaño) ---- */
-function broadleafJuvenileNodes(){
-  return {
-    j_summit:{q:"Cima del tronco (sommet): ¿muerta y/o rota/cortada?",
-      fr:"Sommet du tronc : mort et/ou cassé/coupé ?",
-      a:[{l:"No",to:"j_sain"},{l:"Sí",to:"j_relay"}]},
-    j_sain:{q:"Cima del árbol: ¿clara dominancia apical y ramificación normal (no constituida solo por módulos sin dominancia)?",
-      fr:"Sommet : nette dominance apicale, ramification normale ?",
-      a:[{l:"Sí",to:"R_JSa"},{l:"No",to:"R_JS1"}]},
-    j_relay:{q:"Tronco: ¿relevado por 1 o varios suppléants ortótropos con ramificación normal?",
-      fr:"Tronc : relayé par 1 ou plusieurs suppléants orthotropes à ramification normale ?",
-      a:[{l:"Sí",to:"R_JR1"},{l:"No",to:"j_recent"}]},
-    j_recent:{q:"Tronco: ¿mortalidad o rotura/corte reciente (1 año o menos)?",
-      fr:"Tronc : mortalité ou cassure/coupure récente (1 an ou moins) ?",
-      a:[{l:"Sí",to:"R_JS2"},{l:"No",to:"j_supp"}]},
-    j_supp:{q:"Árbol entero: ¿suppléants ausentes o casi ausentes?",
-      fr:"Arbre entier : suppléants absents ou quasi absents ?",
-      a:[{l:"Sí",to:"R_JI1"},{l:"No",to:"j_25"}]},
-    j_25:{q:"Espacio ocupado por los suppléants: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?",
-      fr:"Espace occupé par les suppléants : composé à plus de 25 % de plagiotropes et orthotropes à ramification normale ?",
-      a:[{l:"Sí",to:"R_JR2"},{l:"No",to:"R_JI2"}]},
-    R_JSa:{result:{code:"JSa",stage:"Joven",state:"sano"}},
-    R_JS1:{result:{code:"JS1",stage:"Joven",state:"estresado"}},
-    R_JS2:{result:{code:"JS2",stage:"Joven",state:"estresado"}},
-    R_JR1:{result:{code:"JR1",stage:"Joven",state:"resiliente"}},
-    R_JR2:{result:{code:"JR2",stage:"Joven",state:"resiliente"}},
-    R_JI1:{result:{code:"JI1",stage:"Joven",state:"irreversible"}},
-    R_JI2:{result:{code:"JI2",stage:"Joven",state:"irreversible"}},
-  };
+/* recorre una clave con una lista de respuestas ('y','n','u'); null si no encaja */
+function walkKey(keyId, answers){
+  const key=KEYS[keyId]; if(!key||!Array.isArray(answers)) return null;
+  let node=key.start, stage=null; const steps=[];
+  for(const a of answers){
+    const nd=key.nodes[node]; if(!nd||!kIdx[a]) return null;
+    const to=nd[kIdx[a]]; if(!to) return null;
+    steps.push({node, q:nd[0], a, stage});
+    if(to[0]==='='){ const code=to.slice(1); return {steps, code, stage:stageOfCode(code,stage), done:steps.length===answers.length}; }
+    const [n,s]=to.split('@'); node=n; if(s) stage=s;
+  }
+  return {steps, node, stage, done:false};
 }
-
-/* ---- Bloque compartido: conífera (adaptación condensada de las claves
-   oficiales de Cedro y Pinos; las matizaciones por tipo de pousses anuales
-   están en el guide). relayLabel: suppléants (cedro) / ejes rediferenciados (pinos) ---- */
-function coniferNodes(relayLabel){
-  return {
-    c_contour:{q:"Contorno de la copa de origen:",
-      fr:"Contour du houppier d'origine",
-      chips:true,
-      a:[{l:"Piramidal",sub:"joven",to:"c_hash",stage:"Joven"},
-         {l:"Cúpula / domo",sub:"adulto",to:"c_hash",stage:"Adulto"},
-         {l:"Meseta en cepillo",sub:"maduro",to:"c_hash",stage:"Maduro"},
-         {l:"Meseta aplanada (ejes en cordel)",sub:"senescente",to:"c_hash",stage:"Senescente"}]},
-    c_hash:{q:"# Mitad superior del houppier (fuera de competencia): ¿mortalidad y/o «vacíos» por chicots y/o follaje con coloración anormal/microfilia ≥ 25 %?",
-      fr:"# Moitié supérieure hors concurrence : mortalité, « vides », coloration anormale ou microphyllie ≥ 25 % ?",
-      a:[{l:"No",to:"c_norm"},{l:"Sí",to:"c_react"}]},
-    c_norm:{q:"Houppier fuera de competencia: ¿ramificación/ramillas normales en toda su longitud?",
-      fr:"Houppier hors concurrence : ramification normale ?",
-      a:[{l:"Sí",to:"R_cSa"},{l:"No",to:"R_cSn"}]},
-    c_react:{q:"¿Relevo por "+relayLabel+" a ramificación normal?",
-      fr:"Relais à ramification normale ?",
-      a:[{l:"Sí",to:"c_extent"},{l:"No",to:"c_absent"}]},
-    c_extent:{q:"¿El relevo afecta a más del 50 % del houppier de origen?",
-      fr:"Plus de 50 % du houppier en cours de remplacement ?",
-      a:[{l:"Sí",to:"c_2nd"},{l:"No",to:"R_cS"}]},
-    c_2nd:{q:"¿Forman un 2º houppier estructurado descendido bajo la copa de origen?",
-      fr:"2e houppier structuré descendu ?",
-      a:[{l:"Sí",to:"R_cD"},{l:"No",to:"R_cR"}]},
-    c_absent:{q:"Árbol entero: ¿relevos ("+relayLabel+") ausentes o casi ausentes?",
-      fr:"Relais absents ou quasi absents ?",
-      a:[{l:"Sí",to:"c_low"},{l:"No",to:"R_cI2"}]},
-    c_low:{q:"Bajo las zonas decadentes: ¿ramas de origen con al menos 50 % de ramificación normal?",
-      fr:"Sous les zones dépérissantes : branches d'origine ≥ 50 % de ramification normale ?",
-      a:[{l:"Sí",to:"R_cRp"},{l:"No",to:"R_cI1"}]},
-    R_cSa:{result:{code:"ASa",stage:"@",state:"sano"}},
-    R_cSn:{result:{code:"Sn",stage:"Senescente",state:"senescente"}},
-    R_cS:{result:{code:"AS1",stage:"@",state:"estresado"}},
-    R_cR:{result:{code:"AR1",stage:"@",state:"resiliente"}},
-    R_cD:{result:{code:"AD",stage:"@",state:"descenso"}},
-    R_cRp:{result:{code:"ARp",stage:"@",state:"repli"}},
-    R_cI1:{result:{code:"AI1",stage:"@",state:"irreversible"}},
-    R_cI2:{result:{code:"AI2",stage:"@",state:"irreversible"}},
-  };
+/* recorrido legible: [[pregunta, respuesta], …] en el idioma activo */
+function pathRows(clave){
+  const w=clave&&walkKey(clave.k,clave.p); if(!w||!w.code) return [];
+  return w.steps.map(s=>[kTx(KQ[s.q]), kTx(KANS[s.a])]);
 }
-
-/* ============================================================
-   CLAVES por especie
-   ============================================================ */
-const KEYS = {};
-
-/* ---------- PLÁTANO (p. 34-41): formas arquitecturadas, desmochadas,
-   jóvenes y adultas/maduras/senescentes ---------- */
-KEYS.platane = {
-  title:"Plátano común", sci:"Platanus × hispanica", page:"guide p. 34-41", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"arch_q"},{l:"No",to:"dead_roots"}]},
-    dead_roots:{q:"Árbol entero: ¿presencia de raíces internas?",
-      fr:"Présence de racines internes ?",
-      a:[{l:"Sí",to:"R_C"},{l:"No",to:"R_M"}]},
-    arch_q:{q:"Árbol entero: ¿está o ha estado en forma arquitecturada? (cabeza de gato, topiaria, tonte, prolongement)",
-      fr:"Est ou a été en forme architecturée ?",
-      a:[{l:"Sí",to:"arch_kept"},{l:"No",to:"etete_q"}]},
-    arch_kept:{q:"¿Se mantiene con poda de formación periódica (forma entretenida)?",
-      fr:"Forme entretenue (taille d'entretien) ?",
-      help:"Si se ha dejado de podar, espere 2-3 años tras la última poda antes de la notación.",
-      a:[{l:"Sí",to:"arch_mort"},{l:"No (forma delaissée)",to:"R_FdS"}]},
-    arch_mort:{q:"Estructura del houppier: ¿mortalidad anormal?",
-      fr:"Charpente du houppier : mortalité anormale ?",
-      a:[{l:"No",to:"R_FaSa"},{l:"Sí",to:"arch_relay"}]},
-    arch_relay:{q:"Mortalidad anormal: ¿relevo por suppléants ortótropos y/o plagiótropos con ramificación normal?",
-      fr:"Relai par des suppléants à ramification normale ?",
-      a:[{l:"Sí",to:"arch_relay2"},{l:"No",to:"arch_vides"}]},
-    arch_relay2:{q:"Suppléants inducidos por las podas: ¿ramificación normal?",
-      fr:"Suppléants induits par les tailles : ramification normale ?",
-      a:[{l:"Sí",to:"R_FaR"},{l:"No",to:"R_FaS"}]},
-    arch_vides:{q:"Cabezas de gato/caras entretenidas: ¿mortalidad y «vacíos» (chicots) ≥ 75 % del espacio?",
-      fr:"Part de l'espace occupé par la mortalité et les « vides » ≥ 75 % ?",
-      a:[{l:"Sí",to:"R_FaI"},{l:"No",to:"R_FaS"}]},
-    etete_q:{q:"¿Forma desmochada (étêtée) reciente o con fuerte discontinuidad de diámetros entre suppléants y heridas?",
-      fr:"Forme étêtée récente ou forte discontinuité des diamètres ?",
-      a:[{l:"Sí",to:"etete_2h"},{l:"No",to:"nat_dup"}]},
-    etete_2h:{q:"Suppléants ort./plagiótropos con ramificación normal: ¿forman un 2º houppier estructurado encajado/insertado debajo?",
-      fr:"Forment un 2e houppier structuré ?",
-      a:[{l:"Sí",to:"R_FeD"},{l:"No",to:"etete_recent"}]},
-    etete_recent:{q:"Árbol entero: ¿desmochado reciente (1 año o menos)?",
-      fr:"Étêtage récent (1 an ou moins) ?",
-      a:[{l:"Sí",to:"etete_supp"},{l:"No",to:"etete_25"}]},
-    etete_supp:{q:"Árbol entero: ¿suppléants ausentes o casi ausentes?",
-      fr:"Suppléants absents ou quasi absents ?",
-      a:[{l:"Sí",to:"R_FeI1"},{l:"No",to:"R_FeS1"}]},
-    etete_25:{q:"Espacio ocupado por los suppléants: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?",
-      fr:"Plus de 25 % de plagiotropes et orthotropes à ramification normale ?",
-      a:[{l:"Sí",to:"R_FeR"},{l:"No",to:"R_FeI2"}]},
-    nat_dup:{q:"Tronco: ¿duplicado en una o varias horquillas maestras?",
-      fr:"Tronc : dupliqué en une ou plusieurs fourches maîtresses ?",
-      help:"No = sujeto joven (sin horquillas maestras). Sí = adulto, maduro o senescente.",
-      a:[{l:"No",to:"j_summit"},{l:"Sí",to:"a_2h"}]},
-    /* terminales formas */
-    R_C:{result:{code:"C",stage:"—",state:"colonia"}},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-    R_FdS:{result:{code:"FdS",stage:"Forma delaissée",state:"estresado"}},
-    R_FaSa:{result:{code:"FaSa",stage:"Forma arquitecturada",state:"sano"}},
-    R_FaR:{result:{code:"FaR",stage:"Forma arquitecturada",state:"resiliente"}},
-    R_FaS:{result:{code:"FaS",stage:"Forma arquitecturada",state:"estresado"}},
-    R_FaI:{result:{code:"FaI",stage:"Forma arquitecturada",state:"irreversible"}},
-    R_FeD:{result:{code:"FeD",stage:"Forma desmochada",state:"descenso"}},
-    R_FeR:{result:{code:"FeR",stage:"Forma desmochada",state:"resiliente"}},
-    R_FeS1:{result:{code:"FeS1",stage:"Forma desmochada",state:"estresado"}},
-    R_FeI1:{result:{code:"FeI1",stage:"Forma desmochada",state:"irreversible"}},
-    R_FeI2:{result:{code:"FeI2",stage:"Forma desmochada",state:"irreversible"}},
-  }, broadleafJuvenileNodes(), broadleafAdultNodes("(módulos de tipo 5)"))
-};
-
-/* ---------- ROBLES Y HAYA (p. 42-43): formas naturales, adultos/maduros/senescentes ---------- */
-KEYS.chenes = {
-  title:"Robles y Haya", sci:"Quercus robur, Q. petraea, Q. pubescens, Q. suber, Q. ilex; Fagus sylvatica",
-  page:"guide p. 42-43", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"a_2h"},{l:"No",to:"dead_roots"}]},
-    dead_roots:{q:"Árbol entero: ¿presencia de raíces internas?",
-      fr:"Présence de racines internes ?",
-      a:[{l:"Sí",to:"R_C"},{l:"No",to:"R_M"}]},
-    R_C:{result:{code:"C",stage:"—",state:"colonia"}},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-  }, broadleafAdultNodes("(arcures afaisadas)"))
-};
-
-/* ---------- CASTAÑO (p. 44-47): jóvenes y adultos/maduros/senescentes ---------- */
-KEYS.chataignier = {
-  title:"Castaño", sci:"Castanea sativa", page:"guide p. 44-47", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"nat_dup"},{l:"No",to:"dead_roots"}]},
-    dead_roots:{q:"Árbol entero: ¿presencia de raíces internas?",
-      fr:"Présence de racines internes ?",
-      a:[{l:"Sí",to:"R_C"},{l:"No",to:"R_M"}]},
-    nat_dup:{q:"Tronco: ¿duplicado en una o varias horquillas maestras?",
-      fr:"Tronc : dupliqué en une ou plusieurs fourches maîtresses ?",
-      help:"No = sujeto joven. Sí = adulto, maduro o senescente.",
-      a:[{l:"No",to:"j_summit"},{l:"Sí",to:"a_2h"}]},
-    R_C:{result:{code:"C",stage:"—",state:"colonia"}},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-  }, broadleafJuvenileNodes(), broadleafAdultNodes("(módulos de tipo 4)"))
-};
-
-/* ---------- CEDRO DEL ATLAS (p. 48-51): contorno + pousses annuelles ---------- */
-KEYS.cedre = {
-  title:"Cedro del Atlas", sci:"Cedrus atlantica", page:"guide p. 48-51",
-  kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"ce_contour"},{l:"No",to:"R_M"}]},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-    ce_contour:{q:"Contorno de la copa de origen:",
-      fr:"Contour du houppier d'origine",
-      chips:true,
-      a:[{l:"Piramidal",sub:"joven",to:"ce_pousses",stage:"Joven"},
-         {l:"Cúpula / domo",sub:"adulto",to:"ce_pousses",stage:"Adulto"},
-         {l:"Meseta en cepillo",sub:"maduro",to:"ce_pousses",stage:"Maduro"},
-         {l:"Meseta aplanada",sub:"senescente",to:"ce_pousses",stage:"Senescente"}]},
-    ce_pousses:{q:"Pousses anuales n y n-1 dominantes (RL = rameau long, RC = rameau court):",
-      fr:"Pousses annuelles n et n-1",
-      help:"Marcador de vigor: el tipo 1 indica pleno vigor; el tipo 4 (todo RC) indica agotamiento, propio de senescencia.",
-      chips:true,
-      a:[{l:"Tipo 1: RL inmediatos y diferidos + RC",to:"c_hash"},
-         {l:"Tipo 2: RL diferidos + RC",to:"c_hash"},
-         {l:"Tipo 3: solo RC diferidos, pousse n no ramificada",to:"c_hash"},
-         {l:"Tipo 4: pousses n y n-1 en estado de RC",to:"c_hash"}]},
-  }, coniferNodes("suppléants ortótropos/plagiótropos"))
-};
-
-/* ---------- PINOS (p. 52-55): contorno (plateau brosse/aplani) + flèche ---------- */
-KEYS.pins = {
-  title:"Pinos", sci:"Pinus pinaster, P. sylvestris, P. nigra, P. uncinata (carrasco y piñonero por proximidad)",
-  page:"guide p. 52-55", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"pi_contour"},{l:"No",to:"R_M"}]},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-    pi_contour:{q:"Contorno de la copa de origen (estadios del pino):",
-      fr:"Jeune: pyramidal · Adulte: dôme · Mature: plateau en brosse · Sénescent: plateau aplani",
-      chips:true,
-      a:[{l:"Piramidal",sub:"joven",to:"pi_fleche",stage:"Joven"},
-         {l:"En domo",sub:"adulto",to:"c_hash",stage:"Adulto"},
-         {l:"Meseta en cepillo (ejes erguidos)",sub:"maduro",to:"c_hash",stage:"Maduro"},
-         {l:"Meseta aplanada (ejes en cordel)",sub:"senescente",to:"c_hash",stage:"Senescente"}]},
-    pi_fleche:{q:"Flecha (6 últimos pisos de ramas en la cima): ¿neta dominancia apical?",
-      fr:"Flèche : nette dominance apicale ?",
-      help:"En el pino joven sano, la flecha mantiene una dominancia apical neta.",
-      a:[{l:"Sí",to:"c_hash"},{l:"No",to:"c_hash"}]},
-  }, coniferNodes("ejes rediferenciados"))
-};
-
-/* ---------- Coníferas con draperies, no duplicantes (Abeto, Douglas, Picea):
-   claves de adultos. El contorno apenas varía; el estado se lee por el follaje
-   (que oculta el tronco / ramillos en toda la rama) y por el relevo. ---------- */
-function coniferDraperieNodes(relayLabel, healthQ, healthFr){
-  return {
-    dc_2h:{q:"Árbol entero: ¿formación de un 2º houppier estructurado, encajado en la copa de origen o insertado debajo?",
-      fr:"Formation d'un 2e houppier structuré ?",
-      a:[{l:"Sí",to:"R_dcAD"},{l:"No",to:"dc_health"}]},
-    dc_health:{q:healthQ, fr:healthFr,
-      help:"Follaje denso/normal = signo de sujeto sano en estas especies con draperies.",
-      a:[{l:"Sí (follaje normal)",to:"dc_mort"},{l:"No (déficit)",to:"dc_react"}]},
-    dc_mort:{q:"Houppier fuera de competencia: ¿mortalidad anormal, coloración anormal y/o microfilia?",
-      fr:"Mortalité anormale, coloration anormale ou microphyllie ?",
-      a:[{l:"No",to:"R_dcSa"},{l:"Sí",to:"dc_react"}]},
-    dc_react:{q:"¿Relevo por "+relayLabel+" a ramificación normal?",
-      fr:"Relais à ramification normale ?",
-      a:[{l:"Sí",to:"dc_many"},{l:"No",to:"dc_def"}]},
-    dc_many:{q:"¿Relevos numerosos (o más del 50 % del houppier en reemplazo)?",
-      fr:"Nombreux / plus de 50 % du houppier en remplacement ?",
-      a:[{l:"Sí",to:"R_dcR"},{l:"No",to:"R_dcS"}]},
-    dc_def:{q:"Houppier entero: ¿déficit foliar ≥ 75 %?",
-      fr:"Déficit foliaire ≥ 75 % ?",
-      a:[{l:"Sí",to:"R_dcI1"},{l:"No",to:"R_dcS"}]},
-    R_dcSa:{result:{code:"ASa",stage:"Adulto",state:"sano"}},
-    R_dcS:{result:{code:"AS1",stage:"Adulto",state:"estresado"}},
-    R_dcR:{result:{code:"AR1",stage:"Adulto",state:"resiliente"}},
-    R_dcAD:{result:{code:"AD",stage:"Adulto",state:"descenso"}},
-    R_dcI1:{result:{code:"AI1",stage:"Adulto",state:"irreversible"}},
-  };
-}
-
-/* ABETO BLANCO (p. 56-57) */
-KEYS.sapin = {
-  title:"Abeto blanco", sci:"Abies alba", page:"guide p. 56-57", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"dc_2h"},{l:"No",to:"R_M"}]},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-  }, coniferDraperieNodes("suppléants ortótropos o plagiótropos",
-      "Follaje de las ramas fuera de competencia bajo la flecha: ¿oculta casi todo el tronco?",
-      "Feuillage des branches hors concurrence sous la flèche : cache la quasi-totalité du tronc ?"))
-};
-
-/* DOUGLAS (p. 58-59) */
-KEYS.douglas = {
-  title:"Abeto Douglas", sci:"Pseudotsuga menziesii", page:"guide p. 58-59", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"dc_2h"},{l:"No",to:"R_M"}]},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-  }, coniferDraperieNodes("suppléants ortótropos (flecha) o plagiótropos",
-      "Follaje de las ramas fuera de competencia bajo la flecha: ¿oculta casi todo el tronco (flecha viva, no defoliada >75 % ni con coloración anormal)?",
-      "Feuillage sous la flèche : cache la quasi-totalité du tronc ; flèche vivante ?"))
-};
-
-/* PICEA / ABETO ROJO (p. 60-61) */
-KEYS.epicea = {
-  title:"Picea / abeto rojo", sci:"Picea abies", page:"guide p. 60-61", kind:"oficial",
-  start:"vivo",
-  nodes: Object.assign({
-    vivo:{q:"Árbol dominante o codominante: ¿vivo?",
-      fr:"Arbre dominant ou co-dominant : vivant ?",
-      a:[{l:"Sí",to:"dc_2h"},{l:"No",to:"R_M"}]},
-    R_M:{result:{code:"M",stage:"—",state:"muerto"}},
-  }, coniferDraperieNodes("ejes rediferenciados o suppléants ortótropos",
-      "Ramas fuera de competencia: ¿llevan ramillos en toda su longitud, con longitud creciente hacia el tronco y escotaduras del follaje que no alcanzan el tronco?",
-      "Branches : rameaux sur toute leur longueur, longueur croissante vers le tronc, échancrures n'atteignant pas le tronc ?"))
-};
 
 /* ============================================================
    ESPECIES NO CONTEMPLADAS — mapeo a especie-tipo (guide p. 5:
@@ -2892,20 +2509,20 @@ const NONKEY = [
    analog:"Frondosa perennifolia — esquematización; orientación: Encina (Quercus ilex)",
    note:"Sin clave; copa densa perennifolia. Esquematizar con cautela."},
   {n:"Almez / Lironero", sci:"Celtis australis", fam:"Cannabaceae",
-   analog:"Modelo de Troll — esquematización; «suppléants verticaux» sustituye a «ortótropos»",
-   note:"El guide cita el Micocoulier (=almez) como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Use el marcador «suppléants verticales»."},
+   analog:"Modelo de Troll — esquematización; «suplentes verticales» sustituye a «ortótropos»",
+   note:"La guía cita el Micocoulier (=almez) como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Use el marcador «suplentes verticales»."},
   {n:"Olmo", sci:"Ulmus minor / U. pumila", fam:"Ulmaceae",
-   analog:"Modelo de Troll — esquematización; «suppléants verticaux»",
-   note:"El guide cita el Orme (=olmo) como modelo de Troll. Esquematizar."},
+   analog:"Modelo de Troll — esquematización; «suplentes verticales»",
+   note:"La guía cita el Orme (=olmo) como modelo de Troll. Esquematizar."},
   {n:"Tilo", sci:"Tilia spp.", fam:"Malvaceae",
-   analog:"Modelo de Troll — esquematización; «suppléants verticaux»",
-   note:"El guide cita el Tilleul (=tilo) como modelo de Troll. Esquematizar."},
+   analog:"Modelo de Troll — esquematización; «suplentes verticales»",
+   note:"La guía cita el Tilleul (=tilo) como modelo de Troll. Esquematizar."},
   {n:"Sófora / Acacia del Japón", sci:"Styphnolobium japonicum", fam:"Fabaceae",
-   analog:"Modelo de Troll — esquematización; «suppléants verticaux»",
-   note:"El guide cita el Sophora como modelo de Troll. Esquematizar."},
+   analog:"Modelo de Troll — esquematización; «suplentes verticales»",
+   note:"La guía cita el Sophora como modelo de Troll. Esquematizar."},
   {n:"Castaño de Indias", sci:"Aesculus hippocastanum", fam:"Sapindaceae",
    analog:"Frondosa decurrente — esquematización; orientación: Castaño/Plátano",
-   note:"El guide cita el Marronnier: las arcures tienden a evolucionar hacia ejes en cordel. Esquematizar."},
+   note:"La guía cita el Marronnier: las arcures tienden a evolucionar hacia ejes en cordel. Esquematizar."},
   {n:"Tipuana / Palo rosa", sci:"Tipuana tipu", fam:"Fabaceae",
    analog:"Frondosa decurrente — esquematización; orientación: Plátano/Robles",
    note:"Sin clave. Frondosa decurrente con fuerte reiteración. Esquematizar."},
@@ -2917,7 +2534,7 @@ const NONKEY = [
    analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
   {n:"Falsa acacia / Robinia", sci:"Robinia pseudoacacia", fam:"Fabaceae",
    analog:"Frondosa con reiteración fuerte — esquematización; orientación: Plátano",
-   note:"Sin clave. Gran capacidad de reiteración (suppléants). Esquematizar; tendencia a colonia."},
+   note:"Sin clave. Gran capacidad de reiteración (suplentes). Esquematizar; tendencia a colonia."},
   {n:"Acacia de tres espinas", sci:"Gleditsia triacanthos", fam:"Fabaceae",
    analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
   {n:"Fresno", sci:"Fraxinus angustifolia / excelsior", fam:"Oleaceae",
@@ -2983,7 +2600,7 @@ const NONKEY = [
    note:"Sin clave. Esquematizar con la terminología de coníferas."},
   /* No evaluables con ARCHI */
   {n:"Palmeras (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)", sci:"Arecaceae",
-   na:true, note:"ARCHI NO es aplicable: las palmeras son monocotiledóneas sin crecimiento secundario ni arquitectura ramificada en el sentido del método (no hay duplicación, horquillas, suppléants ni reiteración valorables)."},
+   na:true, note:"ARCHI NO es aplicable: las palmeras son monocotiledóneas sin crecimiento secundario ni arquitectura ramificada en el sentido del método (no hay duplicación, horquillas, suplentes ni reiteración valorables)."},
   {n:"Drago, Yuca, Cica", sci:"Dracaena, Yucca, Cycas", na:true,
    note:"ARCHI NO es aplicable: porte arborescente sin la arquitectura ramificada (duplicación/reiteración) que el método analiza."},
 ];
@@ -2995,151 +2612,28 @@ const HOWTO = [
   ["Solo dominantes o codominantes","La clave solo se aplica a sujetos dominantes o codominantes y con buena visibilidad de la copa. Inservible con lluvia, niebla, nieve sobre las ramas o mucho muérdago."],
   ["Distancia ≈ altura del árbol","Sitúese a una distancia aproximadamente igual a la altura del árbol y rodéelo para elegir el mejor ángulo. En masas densas, sume observaciones parciales; en montaña, posición aguas arriba."],
   ["Época","En cualquier estación; en caducifolios, el invierno evita el estorbo del follaje. Tras una perturbación reciente (clareo, fuego, retirada de liana…), espere 2-3 años antes de la primera notación."],
-  ["Doble imagen","Imagen nº 1 (tronco, ramas maestras, arcures, ramificación, mortalidad anormal) = cómo se construye. Imagen nº 2 (suppléants, rodetes, raíces internas) = cómo reacciona. ARCHI cruza ambas: estadio + estado."],
-  ["Qué da y qué no da ARCHI","Orienta sobre la vitalidad y la reversibilidad del decaimiento. No determina las causas ni evalúa la estabilidad mecánica: para enjeux de seguridad, combine con análisis de riesgos, biomecánica y diagnóstico de causas."],
+  ["Doble imagen","Imagen nº 1 (tronco, ramas maestras, arcures, ramificación, mortalidad anormal) = cómo se construye. Imagen nº 2 (suplentes, rodetes, raíces internas) = cómo reacciona. ARCHI cruza ambas: estadio + estado."],
+  ["Qué da y qué no da ARCHI","Orienta sobre la vitalidad y la reversibilidad del decaimiento. No determina las causas ni evalúa la estabilidad mecánica: cuando la seguridad esté en juego, combine con análisis de riesgos, biomecánica y diagnóstico de causas."],
   ["Material útil","Prismáticos 10×42, cámara de fotos (repetir el mismo encuadre para el seguimiento) y trabajo en binomio (seguridad e intercambio de apreciaciones)."],
 ];
 
 /* ============================================================
    MOTOR — recorrido de clave (overlay guiado)
    ============================================================ */
-let KEYRUN = null; // {keyId, key, nodeId, path:[{nodeId, answerLabel}], stage}
 
-function keyForSpecies(sp){
-  if(!sp || !sp.key) return null;
-  return KEYS[sp.key] || null;
-}
 
-function openKey(keyId){
-  const key = KEYS[keyId]; if(!key) return;
-  KEYRUN = {keyId, key, nodeId:key.start, path:[], stage:null};
-  document.getElementById('keyOverlay').classList.remove('hidden');
-  document.body.style.overflow='hidden';
-  renderKeyNode();
-}
-function closeKey(){
-  document.getElementById('keyOverlay').classList.add('hidden');
-  document.body.style.overflow='';
-  KEYRUN=null;
-  if(typeof hideGloss==='function') hideGloss();
-}
-function keyBack(){
-  if(!KEYRUN) return;
-  if(!KEYRUN.path.length){ closeKey(); return; }
-  const prev=KEYRUN.path.pop();
-  KEYRUN.nodeId=prev.nodeId; KEYRUN.stage=prev.stage;
-  renderKeyNode();
-}
 
-function renderKeyNode(){
-  const {key,nodeId}=KEYRUN;
-  const node=key.nodes[nodeId];
-  const box=document.getElementById('keyBody');
-  const crumb=document.getElementById('keyCrumb');
-  const _lang=(typeof LANG!=='undefined')?LANG:'es';
-  const kQ=(typeof keyQ==='function')?keyQ:(n=>n.q);
-  const kO=(typeof keyOpt==='function')?keyOpt:(l=>l);
-  const kS=(typeof keySub==='function')?keySub:(s=>s);
-  const kH=(typeof keyHelp==='function')?keyHelp:(h=>h);
-  const sgTr=(typeof stageTr==='function')?stageTr:(x=>x);
-  crumb.textContent = `${key.title} · ${key.page}` + (KEYRUN.stage? ' · '+sgTr(KEYRUN.stage) : '');
-  if(node.result){ finishKey(node.result); return; }
-  const opts = node.a.map((o,i)=>{
-    const sub=o.sub?`<small>${kS(o.sub)}</small>`:'';
-    return `<button class="keyopt" data-i="${i}">${kO(o.l)}${sub}</button>`;
-  }).join('');
-  // el francés (texto oficial de la guía) se muestra salvo si el idioma ya es francés
-  const showFr = node.fr && _lang!=='fr';
-  const help = kH(node.help);
-  const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
-  box.innerHTML = `
-    <div class="keyq">
-      <p class="keyq-main">${lk(kQ(node))}</p>
-      ${showFr?`<p class="keyq-fr"><span class="fr-tag">FR oficial</span> ${lk(node.fr)}</p>`:''}
-      ${help?`<p class="keyq-help">${lk(help)}</p>`:''}
-    </div>
-    <div class="keyopts ${node.chips?'col':''}">${opts}</div>`;
-  box.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
-  box.querySelectorAll('.keyopt').forEach(b=>{
-    b.onclick=()=>{
-      const o=node.a[+b.dataset.i];
-      KEYRUN.path.push({nodeId, stage:KEYRUN.stage});
-      if(o.stage) KEYRUN.stage=o.stage;
-      KEYRUN.nodeId=o.to;
-      renderKeyNode();
-    };
-  });
-  const steps=KEYRUN.path.length+1;
-  document.getElementById('keyStep').textContent = ((typeof t==='function')?t('key_step'):'Paso')+' '+steps;
-}
 
-function finishKey(res){
-  const st=STATES[res.state];
-  let stageName=res.stage==='@' ? (KEYRUN.stage||'Adulto') : res.stage;
-  lastResult={
-    stateKey:res.state, stageKey:null, code:res.code, stageName,
-    st, viaKey:KEYRUN.key.title+' · '+KEYRUN.key.page,
-    keyKind:KEYRUN.key.kind
-  };
-  closeKey();
-  renderResult();
-  go('result');
-  toast('Diagnóstico por clave: '+res.code);
-}
 
 /* ============================================================
    INTEGRACIÓN con el formulario Evaluar
    ============================================================ */
-function refreshSpeciesContext(){
-  const sp=currentSpecies();
-  const keyCard=document.getElementById('keyCard');
-  const naCard=document.getElementById('naCard');
-  const analogCard=document.getElementById('analogCard');
-  const schemaBlocks=[document.getElementById('block-onto'),document.getElementById('block-fisio')];
-  const diagBtn=document.getElementById('diagBtn');
-
-  // reset
-  keyCard.classList.add('hidden'); naCard.classList.add('hidden'); analogCard.classList.add('hidden');
-  schemaBlocks.forEach(b=>b&&b.classList.remove('hidden'));
-  diagBtn.classList.remove('hidden');
-
-  if(sp.na){ // palmeras etc.
-    naCard.querySelector('.ctx-txt').textContent = sp.nkNote || (typeof t==='function'?t('na_txt'):'ARCHI no es aplicable a esta especie.');
-    naCard.classList.remove('hidden');
-    schemaBlocks.forEach(b=>b&&b.classList.add('hidden'));
-    diagBtn.classList.add('hidden');
-    return;
-  }
-  const T_ = (typeof t==='function')?t:(k=>k);
-  const key=keyForSpecies(sp);
-  if(key){
-    const kindTxt = key.kind==='condensada' ? T_('key_card_cond') : T_('key_card_official');
-    keyCard.querySelector('.ctx-txt').innerHTML = `<b>${key.title}</b> — ${kindTxt} ${key.page}.`;
-    keyCard.dataset.key=sp.key;
-    keyCard.classList.remove('hidden');
-  }
-  if(sp.nk){ // especie sin clave (ornamental): análogo + acción de esquematizar
-    analogCard.querySelector('.ctx-txt').innerHTML =
-      `<b>${T_('analog_nokey')}</b><br>${sp.nkNote||''}<br>`+
-      `<span class="ctx-an">${T_('analog_route')}</span> ${sp.nkAnalog||'esquematización'}.<br>`+
-      `<span class="ctx-do">${T_('nonkey_action')}</span> `+
-      `<button type="button" class="ctx-goto" id="goSchemaBtn">${T_('go_schema')} ↓</button>`;
-    analogCard.classList.remove('hidden');
-    const gb=document.getElementById('goSchemaBtn');
-    if(gb) gb.onclick=()=>{ const el=document.getElementById('block-onto'); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); };
-  }
-}
 
 /* Inserta las especies ornamentales (sin clave) y no evaluables en el selector */
 function injectNonKeySpecies(){
-  const orn={g:"Ornamentales sin clave ARCHI (uso por analogía)", items:[]};
-  const noev={g:"No evaluables con ARCHI", items:[]};
-  NONKEY.forEach(o=>{
-    const it={n:o.n, sci:o.sci, t:"feuillu", dup:true, key:null,
-      nk:!o.na, na:!!o.na, nkAnalog:o.analog, nkNote:o.note};
-    (o.na?noev:orn).items.push(it);
-  });
-  SPECIES.push(orn); SPECIES.push(noev);
+  const orn={g:"Ornamentales sin clave ARCHI", items:[]}, noev={g:"No evaluables con ARCHI", items:[]};
+  NONKEY.forEach(o=>{ (o.na?noev:orn).items.push({n:o.n, sci:o.sci, t:/Cipreses/.test(o.n)?"conifere":"feuillu", dup:true, nk:!o.na, na:!!o.na, nkAnalog:o.analog, nkNote:o.note}); });
+  SPECIES.push(orn, noev);
 }
 
 /* Render guía de uso + tabla de no-contempladas en pestaña Método */
@@ -3175,7 +2669,10 @@ function init(){
   onAnswer();
   refreshSpeciesContext();
   document.getElementById('dmaSearch').addEventListener('input', e=>renderDMA(e.target.value));
-  document.getElementById('keyStartBtn').onclick=()=>{ const k=document.getElementById('keyCard').dataset.key; if(k) openKey(k); };
+  document.getElementById('keyStartBtn').onclick=startKey;
+  document.getElementById('schemaToggle').onclick=()=>{ schemaOpen=!schemaOpen; onAnswer(); if(schemaOpen) document.getElementById('block-filtro').scrollIntoView({behavior:'smooth',block:'start'}); };
+  document.getElementById('ebSave').onclick=saveFromUI;
+  document.getElementById('ebCancel').onclick=()=>{ if(dirty&&!confirm(t('confirm_discard'))) return; const id=editingId; resetEvalForm(); go('history'); viewRecord(id); };
   document.getElementById('keyBackBtn').onclick=keyBack;
   document.getElementById('keyCloseBtn').onclick=closeKey;
 
@@ -3206,7 +2703,6 @@ function init(){
   { const bo=document.getElementById('bnOk'); if(bo) bo.onclick=hideBackupNote;
     const bsh=document.getElementById('bnShare'); if(bsh) bsh.onclick=()=>{ hideBackupNote(); shareHistory(); }; }
   document.getElementById('impBtn').onclick=()=>document.getElementById('impFile').click();
-  document.getElementById('impFile').onchange=e=>{ if(e.target.files[0]) importHistory(e.target.files[0]); e.target.value=''; };
 
   // aplicar preferencias guardadas
   renderLegal();
@@ -3237,9 +2733,9 @@ function setDark(on, persist){
 function renderDataStats(){
   try{
     const arr=getStore();
-    const tags={}, set=s=>{ if(s) tags[s]=1; };
+    const tags=Object.create(null), set=s=>{ if(s) tags[s]=1; };
     let photos=0;
-    arr.forEach(r=>{ set((r.etiqueta||'').trim()); photos += (r.fotos&&r.fotos.length)?r.fotos.length:(r.foto?1:0); });
+    arr.forEach(r=>{ set((r.etiqueta||'').trim()); photos += r.fotos.length; });
     const E=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
     E('dsTrees', arr.length); E('dsTags', Object.keys(tags).length); E('dsPhotos', photos);
   }catch(e){}
@@ -3248,36 +2744,30 @@ function renderDataStats(){
 /* ---- Importar copia con vista previa ---- */
 let _impPending=null;
 function previewImport(file){
+  if(file.size>300e6){ toast(t('imp_big')); return; }
   const rd=new FileReader();
+  rd.onerror=()=>toast(t('t_impfail'));
   rd.onload=ev=>{
-    try{
-      const parsed=JSON.parse(ev.target.result);
-      const items=Array.isArray(parsed)?parsed:(parsed.items||[]);
-      if(!Array.isArray(items)) throw new Error('bad');
-      const cur=getStore(); const curIds={}; cur.forEach(r=>{ if(r&&r.id!=null) curIds[r.id]=1; });
-      let nuevos=0, repetidos=0;
-      items.forEach(r=>{ if(r&&r.id!=null){ if(curIds[r.id]) repetidos++; else nuevos++; } });
-      _impPending=items;
-      const box=document.getElementById('importPreview');
-      const txt=document.getElementById('importPreviewTxt');
-      if(txt) txt.innerHTML = t('imp_preview')
-        .replace('{file}', (items.length))
-        .replace('{new}', nuevos)
-        .replace('{dup}', repetidos)
-        .replace('{cur}', cur.length);
-      if(box){ box.classList.remove('hidden'); box.scrollIntoView({behavior:'smooth',block:'center'}); }
-    }catch(e){ toast(t('t_impfail')); }
+    let raw; try{ raw=JSON.parse(ev.target.result); raw=Array.isArray(raw)?raw:raw.items; }catch(e){}
+    if(!Array.isArray(raw)){ toast(t('t_impfail')); return; }
+    // cada registro pasa por la misma validación que los guardados; las fotos deben venir dentro del archivo
+    const items=raw.slice(0,50000).map(cleanRecord).filter(Boolean); items.forEach(r=>{ r.fotos=fotosDe(r); });
+    if(!items.length){ toast(t('t_impfail')); return; }
+    const cur=new Set(getStore().map(r=>r.id)), ids=new Set(items.map(r=>r.id)), dup=[...ids].filter(i=>cur.has(i)).length;
+    _impPending=items;
+    document.getElementById('importPreviewTxt').innerHTML=t('imp_preview').replace('{file}',ids.size).replace('{new}',ids.size-dup).replace('{dup}',dup).replace('{cur}',cur.size)
+      +(raw.length>items.length?'<br>'+t('imp_bad').replace('{n}',raw.length-items.length):'');
+    const box=document.getElementById('importPreview'); box.classList.remove('hidden'); box.scrollIntoView({behavior:'smooth',block:'center'});
   };
   rd.readAsText(file);
 }
 function confirmImport(){
-  if(!_impPending){ return; }
-  const cur=getStore(); const byId={};
-  cur.concat(_impPending).forEach(r=>{ if(r&&r.id!=null) byId[r.id]=r; });
-  const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0));
-  if(setStore(merged)){ toast(t('t_imported')); renderHistory(); renderDataStats(); }
-  else toast(t('t_nosave'));
-  cancelImport();
+  if(!_impPending) return;
+  const byId=new Map(); getStore().forEach(r=>byId.set(r.id,r));
+  _impPending.forEach(r=>{ const c=byId.get(r.id); if(!c||r.mod>=c.mod) byId.set(r.id,r); });   // de un repetido, el más reciente
+  const ok=setStore([...byId.values()].sort((a,b)=>b.id-a.id));
+  toast(t(ok?'t_imported':'t_nosave'));
+  if(ok){ cancelImport(); renderHistory(); renderDataStats(); renderSpace(); renderInicio(); }
 }
 function cancelImport(){
   _impPending=null;
@@ -3286,6 +2776,7 @@ function cancelImport(){
 
 /* ---- Recursos oficiales (enlaces reales verificados) ---- */
 const CNPF_F='https://www.cnpf.fr/sites/socle/files/';
+const IML_F='https://institutduliege.fr/wp-content/uploads/2023/07/';
 /* t / m / g: texto único o {es,en,fr,de}. Enlaces comprobados el 28-12-2026. */
 const RES_GROUPS = [
  { g:{es:'Lo esencial',en:'Essentials',fr:"L'essentiel",de:'Das Wichtigste'}, items:[
@@ -3293,6 +2784,12 @@ const RES_GROUPS = [
   {ic:'PDF',u:CNPF_F+'2025-02/Guide%20archi_bdef.pdf',t:{es:'Guía de bolsillo completa (gratis)',en:'Complete pocket guide (free)',fr:'Guide de poche complet (gratuit)',de:'Vollständiger Taschenleitfaden (kostenlos)'},m:"Drénou C., 2023. Évaluer la vitalité des arbres. CNPF-IDF, 64 p."},
   {ic:'7 €',u:'https://librairie.cnpf.fr/produit/446/9782916525907/evaluer-la-vitalite-des-arbres',t:{es:'La misma guía, impresa',en:'The same guide, printed',fr:'Le même guide, imprimé',de:'Derselbe Leitfaden, gedruckt'},m:'librairie.cnpf.fr · 10,5 × 14,8 cm'},
   {ic:'▶',u:'https://www.youtube.com/playlist?list=PLluS62exqjS4umkIjhDxvrprwKtcZ9szv',t:{es:'20 vídeos cortos sobre los DMA',en:'20 short videos on the DMA',fr:'20 courtes vidéos sur les DMA',de:'20 kurze Videos zu den DMA'},m:'Christophe Drénou / CNPF-IDF · Arnaud Keil / Ver de Terre Production'} ]},
+ { g:{es:'En español',en:'In Spanish',fr:'En espagnol',de:'Auf Spanisch'}, items:[
+  {ic:'2026',u:'https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles',t:'La metodología ARCHI, una clave para comprender los árboles',m:'Drénou C., agosto de 2026. ResearchGate.'},
+  {ic:'2025',u:'https://aearboricultura.org/tienda/ante-los-arboles/',t:'Ante los árboles. Aprender a observarlos para comprenderlos',m:'Drénou C., 2025. Asociación Española de Arboricultura, 182 p. ISBN 978-84-09-73092-6.'},
+  {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque',en:'ARCHI guide: cork oak',fr:'Guide ARCHI : chêne-liège',de:'ARCHI-Leitfaden: Korkeiche'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
+  {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque en la dehesa',en:'ARCHI guide: cork oak in the dehesa',fr:'Guide ARCHI : chêne-liège de dehesa',de:'ARCHI-Leitfaden: Korkeiche in der Dehesa'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
+  {ic:'PDF',u:IML_F+'Guia-ARCHI_Pinus-pinaster_2022_ES.pdf',t:{es:'Guía ARCHI del pino marítimo',en:'ARCHI guide: maritime pine',fr:'Guide ARCHI : pin maritime',de:'ARCHI-Leitfaden: Seekiefer'},m:'CNPF-IDF / Institut Méditerranéen du Liège, 2022.'} ]},
  { g:{es:'Las 8 claves oficiales (PDF)',en:'The 8 official keys (PDF)',fr:'Les 8 clés officielles (PDF)',de:'Die 8 offiziellen Schlüssel (PDF)'}, items:[
   {ic:'1',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PLATANE.pdf',t:{es:'Plátano',en:'Plane',fr:'Platane',de:'Platane'}},
   {ic:'2',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHENES%20HETRE.pdf',t:{es:'Robles, encina, alcornoque y haya',en:'Oaks and beech',fr:'Chênes et hêtre',de:'Eichen und Buche'}},
@@ -3307,7 +2804,7 @@ const RES_GROUPS = [
   {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-P%20Maritime.pdf',t:{es:'Pino marítimo',en:'Maritime pine',fr:'Pin maritime',de:'Seekiefer'}},
   {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Douglas.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}} ]},
  { g:{es:'Artículos y libros',en:'Articles and books',fr:'Articles et livres',de:'Artikel und Bücher'}, items:[
-  {ic:'2025',u:CNPF_F+'2025-03/Article%20Archi%20EN_FI12_2025.pdf',t:'The ARCHI method, a key to understanding trees',m:'Drénou C., 2025. Forêt & Innovation n° 12 (EN).'},
+  {ic:'2025',u:CNPF_F+'2025-03/Article%20Archi%20EN_FI12_2025.pdf',t:'The ARCHI method, a key to understanding trees',m:'Drénou C., 2025. Forêt & Innovation n° 12, p. 10-24 (EN).'},
   {ic:'2023',u:CNPF_F+'2025-03/2023-FI_n%C2%B01_p46-50.pdf',t:'La méthode ARCHI a 12 ans',m:'Drénou C., 2023. Forêt & Innovation n° 1, p. 46-50.'},
   {ic:'2015',u:CNPF_F+'2025-03/2015-333_351_Lebourgeois.pdf',t:{es:'Validación del método ARCHI',en:'Validation of the ARCHI method',fr:'Validation de la méthode ARCHI',de:'Validierung der ARCHI-Methode'},m:'Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015. Revue Forestière Française, p. 333-351.'},
   {ic:'2014',u:CNPF_F+'2022-06/garance_voyageuse_1_1.pdf',t:'Du gourmand au suppléant',m:'Drénou C., 2014. La Garance voyageuse n° 105.'},
@@ -3341,7 +2838,7 @@ function resetEvalForm(){
   for(const k in ANS) delete ANS[k];
   fotoList=[]; lastGeo=null; editingId=null; lastResult=null; lastSaved=null;
   document.querySelectorAll('#view-eval input, #view-eval textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
-  const _sp=document.getElementById('f-especie'); if(_sp) _sp.selectedIndex=0;
+  document.getElementById('f-especie').value=''; schemaOpen=false;
   if(typeof refreshContornoOpts==='function') refreshContornoOpts();
   if(typeof refreshSpeciesContext==='function') refreshSpeciesContext();
   if(typeof applyProfile==='function') applyProfile();   // el nombre del perfil vuelve al campo Evaluador/a
@@ -3373,19 +2870,20 @@ function renderInicio(){
   if(g){ if(name){ g.textContent=t('ini_greeting')+' '+name; if(pf) pf.classList.remove('unset'); }
          else { g.textContent=t('greet_tap'); if(pf) pf.classList.add('unset'); } }
   // estadísticas
-  const arr=getStore(); const tags={}; arr.forEach(r=>{ const k=(r.etiqueta||'').trim(); if(k) tags[k]=1; });
+  const arr=getStore(); const tags=Object.create(null); arr.forEach(r=>{ const k=(r.etiqueta||'').trim(); if(k) tags[k]=1; });
   const E=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
   E('iniStatTrees', arr.length); E('iniStatTags', Object.keys(tags).length);
   // recientes (4)
+  renderWarns();
   const box=document.getElementById('iniRecent'); if(!box) return;
   const rec=arr.slice().sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,4);
   const sgt=(typeof stageTr==='function')?stageTr:(x=>x);
   if(!rec.length){ box.innerHTML='<div class="ini-empty">'+t('ini_none')+'</div>'; return; }
   box.innerHTML = rec.map(r=>`
     <button class="ini-rec" data-id="${r.id}">
-      <span class="ir-code" style="background:${r.hex||'#46543F'}">${esc(r.code||'')}</span>
+      <span class="ir-code" style="background:${r.hex}">${esc(r.code||'')}</span>
       <span class="ir-tx"><b>${esc(r.especie||'')}${r.etiqueta?' · '+esc(r.etiqueta):''}</b>
-        <span>${esc(r.name||'')}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}</span></span>
+        <span>${esc(stTr(r.stateKey).name)}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}</span></span>
       <span class="ir-go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></span>
     </button>`).join('');
   box.querySelectorAll('.ini-rec').forEach(b=>{ b.onclick=()=>viewRecord(Number(b.dataset.id)); });
@@ -3393,7 +2891,7 @@ function renderInicio(){
 
 /* ---- Botón casa: volver al inicio con aviso de guardado ---- */
 function homeReturn(){
-  if(dirty && (Object.keys(ANS).length>0 || (fotoList&&fotoList.length) || lastResult)){
+  if(dirty){
     openExitSheet();
   } else { resetEvalForm(); openInicio(); }
 }
@@ -3420,9 +2918,10 @@ function renderRecordDetail(r){
   const col=r.hex||(st&&st.hex)||'#46543F';
   const def=st&&st.def?st.def:''; const evol=st&&st.evol?st.evol:''; const recs=(st&&st.rec)||[];
   const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
-  const fotos=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
-  const meta=[[t('det_species'), r.especie],[t('det_tag'), r.etiqueta],[t('det_loc'), r.local],[t('det_date'), r.fecha],[t('lbl_evaluador'), r.evaluador]].filter(x=>x[1]);
+  const fotos=fotosDe(r), dma=r.clave?[]:collectObserved(r.ans,spByName(r.especie));
+  const meta=metaRows(r);
   body.innerHTML = `
+    ${isOld(r)?`<p class="note warn">${esc(t('old_note'))}</p>`:''}
     <div class="rcard">
       <div class="rcard-top" style="background:${col}">
         <div class="stage-tag">${r.stage&&r.stage!=='—'?esc(sgt(r.stage)):'ARCHI'}</div>
@@ -3433,19 +2932,480 @@ function renderRecordDetail(r){
         ${def?`<div class="rblock"><h3>${t('r_def')}</h3><p>${lk(esc(def))}</p></div>`:''}
         ${evol?`<div class="rblock"><h3>${t('r_evol')}</h3><p>${lk(esc(evol))}</p></div>`:''}
         ${recs.length?`<div class="rblock"><h3>${t('r_rec')}</h3><ul>${recs.map(x=>`<li>${lk(esc(x))}</li>`).join('')}</ul></div>`:''}
+        ${pathHTML(r.clave,false)}
+        ${dma.length?`<div class="rblock"><h3>${t('r_obs')}</h3><dl class="kv">${dma.map(o=>`<dt>${esc(o[0])}</dt><dd>${esc(o[1])}</dd>`).join('')}</dl></div>`:''}
+        ${isOld(r)?'':`<div class="rblock"><h3>${t('r_via')}</h3><p>${esc(viaText(r.clave,r.especie))}</p></div>`}
       </div>
     </div>
     <dl class="det-meta">
       ${meta.map(m=>`<dt>${esc(m[0])}</dt><dd>${esc(m[1])}</dd>`).join('')}
-      ${r.geo?`<dt>GPS</dt><dd>${r.geo.lat.toFixed(5)}, ${r.geo.lon.toFixed(5)}</dd>`:''}
     </dl>
+    ${r.obs?`<div class="det-obs"><b>${t('r_obsfield')}</b><p>${esc(r.obs).replace(/\n/g,'<br>')}</p></div>`:''}
     ${fotos.length?`<div class="det-photos">${fotos.map(f=>`<img src="${f}" alt="">`).join('')}</div>`:''}
     <p class="note warn">${t('safety_note')}</p>`;
   body.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
 }
 
+/* =======================================================================
+   v20 — textos nuevos (4 idiomas)
+   ======================================================================= */
+Object.assign(T.es,{
+  confirm_photo:"¿Quitar esta foto?",
+  data_stat_trees:"diagnósticos",
+  sp_pick:"Elige la especie…", sp_need:"Elige primero la especie",
+  sp_official:"Tiene clave ARCHI oficial.", sp_prox:"Sin clave propia: se usa la de una especie próxima, como permite la guía (p. 5).", sp_none:"Sin clave ARCHI: se hace por esquematización.",
+  sp_dehesa:"Si es un alcornoque de dehesa podado para bellota, esta clave no es la adecuada: hay una guía ARCHI específica, en español.", sp_dehesa_link:"Abrir la guía de dehesa (PDF)",
+  sp_changed:"Has cambiado de especie: hay que repetir la clave",
+  sec_diag:"Diagnóstico", sec_diag_sub:"Responde a la clave, una pregunta por pantalla.",
+  key_card_official:"Sigue paso a paso la clave oficial de Drénou (2023).", key_pdf:"Ver la clave oficial (PDF)", key_terms:"En la clave original:",
+  key_done_toast:"Diagnóstico por clave:", key_redo:"Revisar respuestas",
+  sch_open:"Hacerlo sin clave (hipótesis, menos precisa)", sch_close:"Volver a la clave",
+  btn_schema:"Calcular por esquematización", sch_missing:"Falta por responder:",
+  via_schema:"Esquematización, sin clave. Según la guía (p. 5), por esta vía se formula una hipótesis de vitalidad.", hyp:"Hipótesis",
+  via_prox:"aplicada por proximidad", has_key_note:"Esta especie tiene clave ARCHI. Úsala para un diagnóstico más fiable.",
+  r_path:"Respuestas de la clave", r_path_hint:"Toca una respuesta para cambiarla.",
+  r_obsfield:"Observaciones de campo", na_txt:"ARCHI no es aplicable a esta especie.",
+  eb_edit:"Editando", eb_save:"Guardar cambios", eb_cancel:"Descartar", eb_hint:"Se han recuperado todos los datos y respuestas.", eb_hint_old:"Ficha antigua: no guardaba las respuestas. Repite la clave.",
+  confirm_save_edit:"¿Guardar los cambios de esta ficha?", confirm_discard:"¿Descartar los cambios de esta ficha?", need_diag:"Falta el diagnóstico: responde la clave",
+  old_flag:"Por revisar", old_note:"Este diagnóstico se hizo con una versión anterior a la 20. Sus claves no coincidían del todo con las oficiales y el resultado puede ser erróneo. Pulsa «Editar» y repite la clave.",
+  w_old:"Diagnósticos hechos con claves anteriores a la v20: {n}. Conviene repetirlos.", w_old_btn:"Ver cuáles",
+  w_bak:"Diagnósticos sin copia de seguridad: {n}.", w_bak_btn:"Hacer copia",
+  w_space:"Queda poco espacio en este dispositivo ({p} % ocupado). Haz una copia y borra fichas antiguas.", w_space_btn:"Centro de datos",
+  w_damaged:"Los datos guardados estaban dañados y no se han podido leer. Se conserva una copia sin tocar. No borres los datos del navegador.",
+  t_photofail:"No se pudo guardar alguna foto: no hay espacio",
+  sp_title:"Espacio en este dispositivo", sp_records:"Fichas", sp_photos:"Fotos", sp_room:"Caben unas {n} fichas más.", sp_free:"{a} usados de {b} disponibles.", sp_nophoto:"Este navegador guarda las fotos junto a las fichas: caben muchas menos.",
+  sp_note:"<b>No hay un número máximo de diagnósticos.</b> El límite es el espacio del dispositivo, y todo se guarda solo aquí: si borras los datos del navegador, se pierde. En iPhone, usa la app instalada en la pantalla de inicio, porque Safari puede borrar los datos de una web que no se abre en 7 días de uso.",
+  sp_last:"Última copia:", sp_never:"nunca", imp_preview:"El archivo tiene <b>{file}</b> diagnósticos válidos: <b>{new}</b> nuevos y <b>{dup}</b> que ya tienes ({cur} guardados ahora). Si uno está repetido, se conserva el más reciente.", imp_bad:"Se descartan {n} registros con datos no válidos.", imp_big:"Archivo demasiado grande",
+  lbl_sci:"Nombre científico", lbl_coords:"Coordenadas", lbl_forma:"Forma", photo_missing:"Foto no disponible",
+  set_scope:"Interfaz, claves, glosario y resultados en 4 idiomas. Las preguntas de las claves están redactadas para esta app; cada una enlaza a la clave oficial en francés.",
+  res_note_html:"<b>Qué hay de nuevo</b> (búsqueda del 28-12-2026): Drénou publicó en agosto de 2026 un artículo <b>en español</b> sobre ARCHI, y la AEA editó en 2025 su libro <i>Ante los árboles</i>. No hemos encontrado claves nuevas: las vigentes son los 8 PDF del CNPF (marzo de 2025; el cedro, julio). Las claves de esta app siguen ese mismo recorrido; si algo no coincide, vale el PDF oficial. Los enlaces necesitan conexión.",
+});
+Object.assign(T.en,{
+  confirm_photo:"Remove this photo?",
+  sp_pick:"Choose the species…", sp_need:"Choose the species first",
+  sp_official:"It has an official ARCHI key.", sp_prox:"No key of its own: the key of a close species is used, as the guide allows (p. 5).", sp_none:"No ARCHI key: done by schematisation.",
+  sp_dehesa:"For a cork oak pruned for acorns in a dehesa, this key is not the right one: there is a specific ARCHI guide, in Spanish.", sp_dehesa_link:"Open the dehesa guide (PDF)",
+  sp_changed:"You changed the species: the key must be repeated",
+  sec_diag:"Diagnosis", sec_diag_sub:"Answer the key, one question per screen.",
+  key_card_official:"Follows the official key of Drénou (2023) step by step.", key_pdf:"See the official key (PDF)", key_terms:"In the original key:",
+  key_done_toast:"Diagnosis by key:", key_redo:"Review answers",
+  sch_open:"Do it without a key (hypothesis, less precise)", sch_close:"Back to the key",
+  btn_schema:"Compute by schematisation", sch_missing:"Still to answer:",
+  via_schema:"Schematisation, without a key. According to the guide (p. 5), this route yields a vitality hypothesis.", hyp:"Hypothesis",
+  via_prox:"applied by proximity", has_key_note:"This species has an ARCHI key. Use it for a more reliable diagnosis.",
+  r_path:"Key answers", r_path_hint:"Tap an answer to change it.", r_obsfield:"Field notes",
+  eb_edit:"Editing", eb_save:"Save changes", eb_cancel:"Discard", eb_hint:"All data and answers have been restored.", eb_hint_old:"Old record: it did not store the answers. Repeat the key.",
+  confirm_save_edit:"Save the changes to this record?", confirm_discard:"Discard the changes to this record?", need_diag:"Diagnosis missing: answer the key",
+  old_flag:"To review", old_note:"This diagnosis was made with a version earlier than 20. Its keys did not fully match the official ones, so the result may be wrong. Tap 'Edit' and repeat the key.",
+  w_old:"Diagnoses made with keys earlier than v20: {n}. They should be repeated.", w_old_btn:"See which",
+  w_bak:"Diagnoses without a backup: {n}.", w_bak_btn:"Back up",
+  w_space:"Little space left on this device ({p} % used). Make a backup and delete old records.", w_space_btn:"Data center",
+  w_damaged:"The saved data was damaged and could not be read. An untouched copy is kept. Do not clear the browser data.",
+  t_photofail:"Some photo could not be saved: no space",
+  sp_title:"Space on this device", sp_records:"Records", sp_photos:"Photos", sp_room:"About {n} more records fit.", sp_free:"{a} used of {b} available.", sp_nophoto:"This browser stores photos next to the records: far fewer fit.",
+  sp_note:"<b>There is no maximum number of diagnoses.</b> The limit is the device's space, and everything is stored only here: if you clear the browser data, it is lost. On iPhone, use the app installed on the home screen, because Safari may delete the data of a website not opened in 7 days of use.",
+  sp_last:"Last backup:", sp_never:"never", imp_preview:"The file has <b>{file}</b> valid diagnoses: <b>{new}</b> new and <b>{dup}</b> you already have ({cur} saved now). If one is repeated, the most recent is kept.", imp_bad:"{n} records with invalid data are discarded.", imp_big:"File too large",
+  lbl_sci:"Scientific name", lbl_coords:"Coordinates", lbl_forma:"Form", photo_missing:"Photo not available",
+  set_scope:"Interface, keys, glossary and results in 4 languages. The key questions are worded for this app; each one links to the official French key.",
+  res_note_html:"<b>What's new</b> (searched 28 Dec 2026): in August 2026 Drénou published an article on ARCHI <b>in Spanish</b>, and in 2025 the Spanish arboriculture association published his book <i>Ante los árboles</i>. We found no new keys: the current ones are the CNPF's 8 PDFs (March 2025; cedar, July). The keys in this app follow the same route; if anything differs, the official PDF prevails. Links need a connection.",
+});
+Object.assign(T.fr,{
+  confirm_photo:"Retirer cette photo ?",
+  sp_pick:"Choisissez l'espèce…", sp_need:"Choisissez d'abord l'espèce",
+  sp_official:"Elle a une clé ARCHI officielle.", sp_prox:"Pas de clé propre : on utilise celle d'une espèce proche, comme le permet le guide (p. 5).", sp_none:"Pas de clé ARCHI : on schématise.",
+  sp_dehesa:"Pour un chêne-liège de dehesa taillé pour le gland, cette clé ne convient pas : il existe un guide ARCHI spécifique, en espagnol.", sp_dehesa_link:"Ouvrir le guide dehesa (PDF)",
+  sp_changed:"Vous avez changé d'espèce : il faut refaire la clé",
+  sec_diag:"Diagnostic", sec_diag_sub:"Répondez à la clé, une question par écran.",
+  key_card_official:"Suit pas à pas la clé officielle de Drénou (2023).", key_pdf:"Voir la clé officielle (PDF)", key_terms:"Dans la clé d'origine :",
+  key_done_toast:"Diagnostic par clé :", key_redo:"Revoir les réponses",
+  sch_open:"Faire sans clé (hypothèse, moins précise)", sch_close:"Revenir à la clé",
+  btn_schema:"Calculer par schématisation", sch_missing:"Reste à répondre :",
+  via_schema:"Schématisation, sans clé. Selon le guide (p. 5), cette voie donne une hypothèse de vitalité.", hyp:"Hypothèse",
+  via_prox:"appliquée par proximité", has_key_note:"Cette espèce a une clé ARCHI. Utilisez-la pour un diagnostic plus fiable.",
+  r_path:"Réponses de la clé", r_path_hint:"Touchez une réponse pour la modifier.", r_obsfield:"Observations de terrain",
+  eb_edit:"Modification de", eb_save:"Enregistrer", eb_cancel:"Abandonner", eb_hint:"Toutes les données et réponses ont été reprises.", eb_hint_old:"Fiche ancienne : les réponses n'étaient pas conservées. Refaites la clé.",
+  confirm_save_edit:"Enregistrer les modifications de cette fiche ?", confirm_discard:"Abandonner les modifications de cette fiche ?", need_diag:"Il manque le diagnostic : répondez à la clé",
+  old_flag:"À revoir", old_note:"Ce diagnostic a été fait avec une version antérieure à la 20. Ses clés ne correspondaient pas tout à fait aux clés officielles et le résultat peut être erroné. Touchez « Modifier » et refaites la clé.",
+  w_old:"Diagnostics faits avec des clés antérieures à la v20 : {n}. Il vaut mieux les refaire.", w_old_btn:"Voir lesquels",
+  w_bak:"Diagnostics sans sauvegarde : {n}.", w_bak_btn:"Sauvegarder",
+  w_space:"Il reste peu d'espace sur cet appareil ({p} % occupé). Faites une sauvegarde et supprimez d'anciennes fiches.", w_space_btn:"Centre de données",
+  w_damaged:"Les données enregistrées étaient endommagées et illisibles. Une copie intacte est conservée. N'effacez pas les données du navigateur.",
+  t_photofail:"Une photo n'a pas pu être enregistrée : pas d'espace",
+  sp_title:"Espace sur cet appareil", sp_records:"Fiches", sp_photos:"Photos", sp_room:"Il reste de la place pour environ {n} fiches.", sp_free:"{a} utilisés sur {b} disponibles.", sp_nophoto:"Ce navigateur garde les photos avec les fiches : il en tient beaucoup moins.",
+  sp_note:"<b>Il n'y a pas de nombre maximal de diagnostics.</b> La limite est l'espace de l'appareil, et tout n'est conservé qu'ici : si vous effacez les données du navigateur, tout est perdu. Sur iPhone, utilisez l'app installée sur l'écran d'accueil, car Safari peut effacer les données d'un site non ouvert pendant 7 jours d'utilisation.",
+  sp_last:"Dernière sauvegarde :", sp_never:"jamais", imp_preview:"Le fichier contient <b>{file}</b> diagnostics valides : <b>{new}</b> nouveaux et <b>{dup}</b> déjà présents ({cur} enregistrés actuellement). En cas de doublon, le plus récent est conservé.", imp_bad:"{n} enregistrements non valides sont écartés.", imp_big:"Fichier trop volumineux",
+  lbl_sci:"Nom scientifique", lbl_coords:"Coordonnées", lbl_forma:"Forme", photo_missing:"Photo indisponible",
+  set_scope:"Interface, clés, glossaire et résultats en 4 langues. Les questions des clés sont rédigées pour cette app ; chacune renvoie à la clé officielle.",
+  res_note_html:"<b>Nouveautés</b> (recherche du 28/12/2026) : en août 2026, Drénou a publié un article sur ARCHI <b>en espagnol</b>, et en 2025 l'association espagnole d'arboriculture a édité son livre <i>Ante los árboles</i>. Nous n'avons pas trouvé de nouvelles clés : les clés en vigueur sont les 8 PDF du CNPF (mars 2025 ; le cèdre, juillet). Les clés de cette app suivent le même parcours ; en cas d'écart, le PDF officiel fait foi. Les liens nécessitent une connexion.",
+});
+Object.assign(T.de,{
+  confirm_photo:"Dieses Foto entfernen?",
+  sp_pick:"Art wählen…", sp_need:"Zuerst die Art wählen",
+  sp_official:"Es gibt einen offiziellen ARCHI-Schlüssel.", sp_prox:"Kein eigener Schlüssel: der einer nahen Art wird verwendet, wie der Leitfaden erlaubt (S. 5).", sp_none:"Kein ARCHI-Schlüssel: per Schematisierung.",
+  sp_dehesa:"Für eine zur Eichelmast geschnittene Korkeiche der Dehesa ist dieser Schlüssel nicht geeignet: es gibt einen eigenen ARCHI-Leitfaden auf Spanisch.", sp_dehesa_link:"Dehesa-Leitfaden öffnen (PDF)",
+  sp_changed:"Art geändert: der Schlüssel muss wiederholt werden",
+  sec_diag:"Diagnose", sec_diag_sub:"Schlüssel beantworten, eine Frage pro Bildschirm.",
+  key_card_official:"Folgt Schritt für Schritt dem offiziellen Schlüssel von Drénou (2023).", key_pdf:"Offiziellen Schlüssel ansehen (PDF)", key_terms:"Im Originalschlüssel:",
+  key_done_toast:"Diagnose per Schlüssel:", key_redo:"Antworten prüfen",
+  sch_open:"Ohne Schlüssel (Hypothese, weniger genau)", sch_close:"Zurück zum Schlüssel",
+  btn_schema:"Per Schematisierung berechnen", sch_missing:"Noch zu beantworten:",
+  via_schema:"Schematisierung ohne Schlüssel. Laut Leitfaden (S. 5) ergibt dieser Weg eine Vitalitätshypothese.", hyp:"Hypothese",
+  via_prox:"aufgrund der Nähe angewandt", has_key_note:"Für diese Art gibt es einen ARCHI-Schlüssel. Er liefert eine zuverlässigere Diagnose.",
+  r_path:"Antworten im Schlüssel", r_path_hint:"Antwort antippen, um sie zu ändern.", r_obsfield:"Feldnotizen",
+  eb_edit:"Bearbeitung", eb_save:"Änderungen speichern", eb_cancel:"Verwerfen", eb_hint:"Alle Daten und Antworten wurden wiederhergestellt.", eb_hint_old:"Alter Eintrag: Antworten waren nicht gespeichert. Schlüssel wiederholen.",
+  confirm_save_edit:"Änderungen an diesem Eintrag speichern?", confirm_discard:"Änderungen an diesem Eintrag verwerfen?", need_diag:"Diagnose fehlt: Schlüssel beantworten",
+  old_flag:"Zu prüfen", old_note:"Diese Diagnose stammt aus einer Version vor 20. Deren Schlüssel stimmten nicht ganz mit den offiziellen überein; das Ergebnis kann falsch sein. „Bearbeiten“ tippen und den Schlüssel wiederholen.",
+  w_old:"Diagnosen mit Schlüsseln vor v20: {n}. Sie sollten wiederholt werden.", w_old_btn:"Anzeigen",
+  w_bak:"Diagnosen ohne Sicherung: {n}.", w_bak_btn:"Sichern",
+  w_space:"Wenig Platz auf diesem Gerät ({p} % belegt). Sicherung anlegen und alte Einträge löschen.", w_space_btn:"Datenzentrum",
+  w_damaged:"Die gespeicherten Daten waren beschädigt und nicht lesbar. Eine unveränderte Kopie bleibt erhalten. Browserdaten nicht löschen.",
+  t_photofail:"Ein Foto konnte nicht gespeichert werden: kein Platz",
+  sp_title:"Speicherplatz auf diesem Gerät", sp_records:"Einträge", sp_photos:"Fotos", sp_room:"Etwa {n} weitere Einträge passen.", sp_free:"{a} von {b} belegt.", sp_nophoto:"Dieser Browser speichert Fotos bei den Einträgen: es passen viel weniger.",
+  sp_note:"<b>Es gibt keine Höchstzahl an Diagnosen.</b> Die Grenze ist der Gerätespeicher, und alles liegt nur hier: Werden die Browserdaten gelöscht, ist alles weg. Auf dem iPhone die auf dem Startbildschirm installierte App nutzen, da Safari Daten einer 7 Nutzungstage nicht geöffneten Website löschen kann.",
+  sp_last:"Letzte Sicherung:", sp_never:"nie", imp_preview:"Die Datei enthält <b>{file}</b> gültige Diagnosen: <b>{new}</b> neue und <b>{dup}</b> bereits vorhandene ({cur} jetzt gespeichert). Bei Dopplung bleibt die neueste.", imp_bad:"{n} Einträge mit ungültigen Daten werden verworfen.", imp_big:"Datei zu groß",
+  lbl_sci:"Wissenschaftlicher Name", lbl_coords:"Koordinaten", lbl_forma:"Form", photo_missing:"Foto nicht verfügbar",
+  set_scope:"Oberfläche, Schlüssel, Glossar und Ergebnisse in 4 Sprachen. Die Schlüsselfragen sind für diese App formuliert; jede verweist auf den offiziellen französischen Schlüssel.",
+  res_note_html:"<b>Neuigkeiten</b> (Suche vom 28.12.2026): Im August 2026 veröffentlichte Drénou einen Artikel über ARCHI <b>auf Spanisch</b>, und 2025 gab der spanische Baumpflegeverband sein Buch <i>Ante los árboles</i> heraus. Neue Schlüssel haben wir nicht gefunden: gültig sind die 8 PDFs des CNPF (März 2025; Zeder: Juli). Die Schlüssel dieser App folgen demselben Weg; bei Abweichungen gilt das offizielle PDF. Links benötigen eine Verbindung.",
+});
+Object.assign(STAGE_TR.en,{'Sin precisar':'Not specified','Muerte natural':'Natural death','Muerte prematura':'Premature death','Forma abandonada':'Neglected form'});
+Object.assign(STAGE_TR.fr,{'Sin precisar':'Non précisé','Muerte natural':'Mort naturelle','Muerte prematura':'Mort prématurée','Forma abandonada':'Forme délaissée'});
+Object.assign(STAGE_TR.de,{'Sin precisar':'Nicht bestimmt','Muerte natural':'Natürlicher Tod','Muerte prematura':'Vorzeitiger Tod','Forma abandonada':'Vernachlässigte Form'});
+
+/* =======================================================================
+   v20 — almacén de datos
+   Fichas: localStorage (inmediato). Fotos: IndexedDB (mucha más capacidad).
+   Una foto nueva se guarda primero con la ficha y solo pasa a IndexedDB
+   cuando allí está confirmada. Todo lo que se lee se valida antes de usarse.
+   ======================================================================= */
+const LSKEY='archi_evals_v1';
+const FOTO_RE=/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+\/]+={0,2}$/;
+const REF_RE=/^idb:[a-z0-9-]{6,40}$/;
+const PH={map:new Map(), rev:new Map(), db:null, ok:false, bytes:0};
+let _raw=null, _list=[], _damaged=false, _mig=null;
+const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+const okFoto=f=>typeof f==='string' && f.length<8e6 && (REF_RE.test(f)||FOTO_RE.test(f));
+const isRef=f=>f.slice(0,4)==='idb:';
+const fotosDe=r=>(r.fotos||[]).filter(f=>!isRef(f));
+const txt=(v,n)=>v==null||typeof v==='object'?'':String(v).slice(0,n);
+const numIn=(v,a,b)=>{ if(v===''||v==null) return ''; const n=Number(v); return Number.isFinite(n)&&n>=a&&n<=b?n:''; };
+const okGeo=g=>{ if(!g||typeof g!=='object') return null; const a=Number(g.lat), o=Number(g.lon); return g.lat!=null&&g.lon!=null&&Number.isFinite(a)&&Number.isFinite(o)&&Math.abs(a)<=90&&Math.abs(o)<=180?{lat:a,lon:o}:null; };
+const geoFromText=s=>{ const m=String(s||'').match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); return m?okGeo({lat:m[1],lon:m[2]}):null; };
+const isOld=r=>!(r.kv>=KEY_VER);
+
+function cleanAns(a){
+  const out={}; if(!a||typeof a!=='object') return out;
+  for(const k of ['forma','vivo','racines','contorno','fourches','branchesVert','arcures','desviacion','ramif','suppl','estructura','compartim']){
+    const opts=k==='contorno'?QOPTS.contorno_feuillu:QOPTS[k];
+    if(own(a,k)&&opts.some(o=>o.v===a[k])) out[k]=a[k];
+  }
+  return out;
+}
+/* única puerta de entrada de datos guardados o importados: tipos, tamaños y formatos comprobados */
+function cleanRecord(r){
+  if(!r||typeof r!=='object'||Array.isArray(r)) return null;
+  const id=Number(r.id); if(!Number.isSafeInteger(id)||id<=0) return null;
+  const code=typeof r.code==='string'&&/^[A-Za-z]{1,4}\d{0,2}$/.test(r.code)?r.code:'';
+  const sk=typeof r.stateKey==='string'&&own(STATES,r.stateKey)?r.stateKey:stateFromCode(code);
+  if(!sk) return null;
+  const f=(Array.isArray(r.fotos)?r.fotos:[]).concat(r.foto||[]).filter(okFoto);
+  const w=r.clave&&typeof r.clave==='object'&&own(KEYS,String(r.clave.k))?walkKey(r.clave.k,r.clave.p):null;
+  const mod=Number(r.mod);
+  return { id, mod:Number.isSafeInteger(mod)&&mod>0?mod:id, kv:Number(r.kv)>=KEY_VER?Number(r.kv):0,
+    code, stateKey:sk, name:STATES[sk].name, hex:STATES[sk].hex, stage:txt(r.stage,40)||'—',
+    especie:txt(r.especie,120), sci:txt(r.sci,120), etiqueta:txt(r.etiqueta,80), local:txt(r.local,300),
+    fecha:/^\d{4}-\d{2}-\d{2}$/.test(r.fecha)?r.fecha:'', evaluador:txt(r.evaluador,120),
+    perim:numIn(r.perim,0,5000), altura:numIn(r.altura,0,150), obs:txt(r.obs,5000),
+    geo:okGeo(r.geo), ans:cleanAns(r.ans), clave:w&&w.code===code?{k:r.clave.k,p:r.clave.p.slice()}:null,
+    fotos:[...new Set(f)].slice(0,FOTO_MAX) };
+}
+function getStore(){
+  let raw=null; try{ raw=localStorage.getItem(LSKEY); }catch(e){}
+  if(raw!==_raw){
+    let a=[]; _raw=raw;
+    if(raw){ try{ a=JSON.parse(raw); if(!Array.isArray(a)) throw 0; }
+      catch(e){ // datos dañados: se aparta una copia y nunca se sobrescribe sin ella
+        a=[]; try{ localStorage.setItem(LSKEY+'_dañado',raw); localStorage.removeItem(LSKEY); _raw=null; }catch(_){ } _damaged=true; } }
+    _list=a.map(cleanRecord).filter(Boolean).map(r=>{ r.fotos=r.fotos.map(f=>PH.map.get(f)||f); return r; });
+  }
+  return _list.map(r=>Object.assign({},r,{fotos:r.fotos.slice()}));
+}
+const refsIn=raw=>new Set((raw||'').match(/idb:[a-z0-9-]{6,40}/g)||[]);
+function setStore(a){
+  if(_damaged && !localStorage.getItem(LSKEY+'_dañado')) return false;
+  const before=refsIn(_raw), pack=m=>JSON.stringify(a.map(r=>Object.assign({},r,{fotos:(r.fotos||[]).map(m)})));
+  let raw=pack(f=>PH.rev.get(f)||f), later=null;
+  try{ localStorage.setItem(LSKEY,raw); }
+  catch(e){                                   // no cabe con las fotos dentro: van directas a IndexedDB
+    if(!PH.ok) return false;
+    later=[]; const tmp=new Map();
+    raw=pack(f=>{ if(isRef(f)) return f; let k=PH.rev.get(f)||tmp.get(f); if(!k){ k=newRef(); tmp.set(f,k); later.push([k,f]); } return k; });
+    try{ localStorage.setItem(LSKEY,raw); }catch(_){ return false; }
+    later.forEach(p=>remember(p[0],p[1]));
+  }
+  const now=refsIn(raw), gone=[...before].filter(k=>!now.has(k)); if(gone.length) dropPhotos(gone);
+  if(later&&later.length) putPhotos(later).catch(()=>{ later.forEach(p=>forget(p[0])); _raw=null; toast(t('t_photofail')); });
+  else migratePhotos();
+  try{ if(navigator.storage&&navigator.storage.persist&&a.length) navigator.storage.persist().catch(()=>{}); }catch(e){}
+  setTimeout(renderWarns,0);
+  return true;
+}
+const newRef=()=>'idb:'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10).padEnd(8,'0');
+function remember(k,f){ if(!PH.map.has(k)){ PH.map.set(k,f); PH.bytes+=f.length; } PH.rev.set(f,k); }
+function forget(k){ const f=PH.map.get(k); if(f){ PH.map.delete(k); PH.rev.delete(f); PH.bytes-=f.length; } }
+function photoTx(mode,fn){ return new Promise((ok,ko)=>{ const x=PH.db.transaction('fotos',mode); x.oncomplete=()=>ok(); x.onerror=x.onabort=()=>ko(x.error); fn(x.objectStore('fotos')); }); }
+const putPhotos=pairs=>photoTx('readwrite',s=>pairs.forEach(p=>s.put(p[1],p[0])));
+function dropPhotos(keys){ keys.forEach(forget); if(PH.ok) photoTx('readwrite',s=>keys.forEach(k=>s.delete(k))).catch(()=>{}); }
+/* pasa a IndexedDB las fotos que aún están dentro de las fichas */
+function migratePhotos(){
+  if(!PH.ok||_mig) return _mig||Promise.resolve();
+  const news=new Set(); getStore().forEach(r=>r.fotos.forEach(f=>{ if(!isRef(f)&&!PH.rev.has(f)) news.add(f); }));
+  if(!news.size) return Promise.resolve();
+  const pairs=[...news].map(f=>[newRef(),f]);
+  _mig=putPhotos(pairs).then(()=>{ pairs.forEach(p=>remember(p[0],p[1])); _mig=null; setStore(getStore()); }).catch(()=>{ _mig=null; });
+  return _mig;
+}
+async function photosInit(){
+  try{
+    PH.db=await new Promise((ok,ko)=>{ const q=indexedDB.open('archi_ses',1); q.onupgradeneeded=()=>q.result.createObjectStore('fotos'); q.onsuccess=()=>ok(q.result); q.onerror=q.onblocked=()=>ko(q.error); });
+    PH.db.onversionchange=()=>{ PH.ok=false; PH.db.close(); };
+    await photoTx('readonly',s=>{ s.openCursor().onsuccess=e=>{ const c=e.target.result; if(!c) return; if(REF_RE.test(c.key)&&okFoto(c.value)) remember(c.key,c.value); c.continue(); }; });
+    PH.ok=true; _raw=null;
+    await migratePhotos();
+    fotoList=fotoList.map(f=>PH.map.get(f)||f); renderFotoGallery();
+    renderHistory(); renderInicio(); renderDataStats();
+  }catch(e){ PH.ok=false; }
+}
+
+/* ---- espacio y copias ---- */
+const LS_CHARS=5*1024*1024;      // capacidad de localStorage en Chrome, Edge, Firefox y Safari
+const mb=b=>b>=1e9?(b/1e9).toFixed(1).replace('.',',')+' GB':(b/1e6).toFixed(b<1e7?1:0).replace('.',',')+' MB';
+async function spaceInfo(){
+  let used=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); used+=k.length+(localStorage.getItem(k)||'').length; } }catch(e){}
+  let est={}; try{ est=await navigator.storage.estimate(); }catch(e){}
+  const n=getStore().length, avg=Math.max(900,n&&_raw?_raw.length/n:0);
+  return {txt:used/LS_CHARS, room:Math.max(0,Math.floor((LS_CHARS-used)/avg/50)*50), usage:est.usage||0, quota:est.quota||0};
+}
+const lastBackup=()=>{ try{ return Number(localStorage.getItem('archi_backup'))||0; }catch(e){ return 0; } };
+function markBackup(){ try{ localStorage.setItem('archi_backup',String(Date.now())); }catch(e){} renderWarns(); renderDataStats(); }
+const pendingBackup=()=>{ const b=lastBackup(); return getStore().filter(r=>r.mod>b).length; };
+async function renderWarns(){
+  const el=document.getElementById('iniWarn'); if(!el) return;
+  const s=await spaceInfo(), old=getStore().filter(isOld).length, pend=pendingBackup(), out=[];
+  const p=Math.round(100*Math.max(s.txt, s.quota?s.usage/s.quota:0));
+  if(_damaged) out.push(['bad',t('w_damaged'),'','']);
+  if(p>=80) out.push(['bad',t('w_space').replace('{p}',p),t('w_space_btn'),'space']);
+  if(old) out.push(['',t('w_old').replace('{n}',old),t('w_old_btn'),'old']);
+  if(pend>=3) out.push(['',t('w_bak').replace('{n}',pend),t('w_bak_btn'),'bak']);
+  el.innerHTML=out.map(w=>`<div class="ini-warn ${w[0]}"><span>${esc(w[1])}</span>${w[2]?`<button type="button" data-w="${w[3]}">${esc(w[2])}</button>`:''}</div>`).join('');
+  el.querySelectorAll('[data-w]').forEach(b=>{ b.onclick=()=>{
+    if(b.dataset.w==='bak'){ shareHistory(); return; }
+    closeInicio();
+    if(b.dataset.w==='old'){ go('history'); const f=document.getElementById('histState'); populateStateFilter(); f.value='__old'; renderHistory(); } else go('data');
+  }; });
+}
+async function renderSpace(){
+  const el=document.getElementById('spaceCard'); if(!el) return;
+  const s=await spaceInfo(), p=Math.min(100,Math.max(1,Math.round(s.txt*100))), b=lastBackup();
+  const nf=getStore().reduce((n,r)=>n+r.fotos.length,0);
+  el.innerHTML=`<div class="dg-h">${t('sp_title')}</div>
+    <div class="space-row"><b>${t('sp_records')}</b><span>${p} % · ${t('sp_room').replace('{n}',s.room.toLocaleString(LANG))}</span></div>
+    <div class="space-bar"><i class="${p>=80?'bad':''}" style="width:${p}%"></i></div>
+    <div class="space-row"><b>${t('sp_photos')} (${nf})</b><span>${PH.ok&&s.quota?t('sp_free').replace('{a}',mb(s.usage)).replace('{b}',mb(s.quota)):t('sp_nophoto')}</span></div>
+    <div class="space-row"><b>${t('sp_last')}</b><span>${b?new Date(b).toLocaleString(LANG,{dateStyle:'medium',timeStyle:'short'}):t('sp_never')}</span></div>
+    <p class="set-note">${t('sp_note')}</p>`;
+}
+
+/* =======================================================================
+   v20 — formulario: visibilidad, especie y barra de edición
+   ======================================================================= */
+let schemaOpen=false;
+const V=(id,on)=>{ const e=document.getElementById(id); if(e) e.classList.toggle('hidden',!on); };
+function layoutEval(){
+  const sp=currentSpecies(), key=keyForSpecies(sp), sch=!sp.na&&!sp.none&&(!key||schemaOpen);
+  const dead=ANS.vivo==='no', col=ANS.racines==='si', live=sch&&!dead&&!col;
+  V('keyCard',!!key); V('naCard',!!sp.na); V('analogCard',!!sp.nk); V('secDiag',!!(key||sp.na||sp.nk));
+  V('block-filtro',sch); V('q-racines',sch&&ANS.vivo==='si'); V('block-onto',live); V('block-fisio',live);
+  V('q-fourches',sp.dup!==false);
+  const alt=needSuppl(); V('q-suppl',alt); V('q-estructura',alt&&ANS.suppl==='orto_plagio'); V('q-compartim',alt&&needCompartim());
+  V('diagBtn',sch);
+  const st=document.getElementById('schemaToggle'); if(st) st.textContent=t(schemaOpen?'sch_close':'sch_open');
+  const ks=document.querySelector('#keyStartBtn span'); if(ks) ks.textContent=t(key&&lastResult&&lastResult.clave?'key_redo':'key_start');
+  const info=document.getElementById('spInfo');
+  if(info){
+    let h=''; if(!sp.none) h=sp.na?t('na_txt'):key?(sp.prox?t('sp_prox'):t('sp_official')):t('sp_none');
+    info.textContent=h; info.className='sp-info '+(sp.none?'hidden':sp.na?'na':key&&!sp.prox?'ok':'mid');
+    if(sp.dehesa){ const d=document.createElement('span'); d.className='sp-more'; d.append(t('sp_dehesa')+' '); const a=document.createElement('a'); a.href=IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf'; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=t('sp_dehesa_link'); d.append(a); info.append(d); }
+  }
+  const miss=sch?schemaMissing():[]; const ms=document.getElementById('schMissing');
+  if(ms){ ms.classList.toggle('hidden',!sch||!miss.length||ANS.vivo==null); ms.textContent=t('sch_missing')+' '+miss.map(qLabel).join(' · '); }
+  const r=editingId?getStore().find(x=>x.id===editingId):null; V('editBar',!!r);
+  if(r){ document.getElementById('ebTtl').textContent=t('eb_edit')+' '+(r.etiqueta||r.especie); document.getElementById('ebHint').textContent=t(r.clave||Object.keys(r.ans).some(k=>k!=='forma')?'eb_hint':'eb_hint_old'); }
+}
+const qLabel=k=>{ const f=document.querySelector('[data-q="'+k+'"]'); const l=f&&f.closest('.field').querySelector('label'); return l?l.textContent.replace(/\s+/g,' ').trim():k; };
+
+/* selecciona la especie de una ficha; admite los nombres de versiones anteriores */
+const SP_ALIAS={'Pino (carrasco, piñonero, silvestre, laricio, negral, negro)':'Pino (otro)','Picea / abeto rojo':'Pícea / abeto rojo'};
+const spByName=n=>{ n=SP_ALIAS[n]||n; for(const g of SPECIES) for(const it of g.items) if(it.n===n) return it; return null; };
+function selectSpecies(n){ const it=spByName(n); document.getElementById('f-especie').value=it?it.sci+'|'+it.n:''; return it; }
+
+function reopenRecord(id){
+  const r=getStore().find(x=>x.id===id); if(!r) return;
+  for(const k in ANS) delete ANS[k];
+  editingId=id; selectSpecies(r.especie);
+  const S=(i,v)=>{ document.getElementById(i).value=v==null?'':v; };
+  S('f-etiqueta',r.etiqueta); S('f-local',r.local); S('f-fecha',r.fecha); S('f-evaluador',r.evaluador);
+  S('f-perim',r.perim); S('f-altura',r.altura); S('f-obs',r.obs); applyProfile();
+  fotoList=r.fotos.slice(); renderFotoGallery(); lastGeo=r.geo;
+  Object.assign(ANS,r.ans);
+  schemaOpen=!r.clave&&Object.keys(r.ans).some(k=>k!=='forma');
+  lastResult={stateKey:r.stateKey,code:r.code,stageName:r.stage,st:STATES[r.stateKey],clave:r.clave,kv:r.kv};
+  renderAllChips(); refreshSpeciesContext(); onAnswer(); renderResult(); go('eval'); lastSaved=null; dirty=false;
+}
+
+/* =======================================================================
+   v20 — vía sin clave (esquematización): misma lógica que la clave de frondosas
+   ======================================================================= */
+const altGrave=()=>ANS.desviacion==='moderada'||ANS.desviacion==='severa';
+const needSuppl=()=>inferStage()!=='senescente'&&(altGrave()||ANS.ramif==='generalizada');
+const needCompartim=()=>altGrave()&&(ANS.suppl==='ninguno'||ANS.suppl==='ageotropos');
+function inferStage(){
+  const f=ANS.fourches, c=ANS.contorno, bv=ANS.branchesVert, ar=ANS.arcures, sp=currentSpecies();
+  if(sp.dup===false&&!sp.ded) return null;                 // abetos, píceas…: el contorno apenas cambia con la edad
+  if(ar==='generalizadas') return 'senescente';
+  if(c==='piram'&&(!f||f==='0')||(f==='0'&&!c)) return 'joven';
+  if(bv==='si') return 'adulto';
+  if(f==='>10'||(c==='disloc'&&(bv==='no'||!f))) return 'senescente';
+  if(ar==='bajas'||bv==='no'||f==='5-10') return 'maduro';
+  if(f==='1-4') return 'adulto';
+  return {redon:'adulto',colif:'maduro',disloc:'senescente'}[c]||null;
+}
+function inferState(stage){
+  if(stage==='senescente') return 'senescente';
+  if(!needSuppl()) return 'sano';
+  const sup=ANS.suppl;
+  if(sup==='orto_plagio') return ANS.estructura==='segundo'?'descenso':ANS.estructura==='reemplazo'?'resiliente':'estresado';
+  if(!altGrave()) return 'estresado';
+  return ANS.compartim==='si'?'repli':'irreversible';
+}
+/* preguntas que faltan para poder formular una hipótesis */
+function schemaMissing(){
+  if(ANS.vivo==null) return ['vivo'];
+  if(ANS.vivo==='no'||ANS.racines==='si') return [];
+  const m=[], sp=currentSpecies(), ask=k=>{ if(ANS[k]==null) m.push(k); };
+  if((sp.dup!==false||sp.ded)&&!inferStage()) m.push('contorno');
+  if(inferStage()==='senescente') return m;
+  ask('desviacion'); ask('ramif');
+  if(needSuppl()){ ask('suppl'); if(ANS.suppl==='orto_plagio') ask('estructura'); if(needCompartim()) ask('compartim'); }
+  return m;
+}
+function computeDiagnosis(){
+  if(ANS.vivo==='no') return mkResult('muerto',null);
+  if(ANS.racines==='si') return mkResult('colonia',null);
+  const stage=inferStage(); return mkResult(inferState(stage),stage);
+}
+function mkResult(stateKey, stageKey){
+  const st=STATES[stateKey]; let code=st.code, stageName='—';
+  if(stateKey==='senescente') stageName='Senescente';
+  else if(stateKey!=='muerto'&&stateKey!=='colonia'){ stageName=stageKey?STAGES[stageKey].name:SP_; code=(stageKey?STAGES[stageKey].pref:'A')+st.code; }
+  return {stateKey, code, stageName, st, clave:null, kv:KEY_VER};
+}
+function runSchema(){
+  const sp=currentSpecies(); if(sp.none){ toast(t('sp_need')); return; }
+  const m=schemaMissing();
+  if(m.length){ toast(t('sch_missing')+' '+qLabel(m[0])); const f=document.querySelector('[data-q="'+m[0]+'"]').closest('.field'); f.scrollIntoView({behavior:'smooth',block:'center'}); f.classList.add('miss'); setTimeout(()=>f.classList.remove('miss'),2500); return; }
+  lastResult=computeDiagnosis(); dirty=true; renderResult(); go('result');
+}
+
+/* =======================================================================
+   v20 — recorrido guiado de la clave
+   ======================================================================= */
+let KEYRUN=null;   // {keyId, ans:[…], old:[…]}
+const keyTitle=id=>kTx(KEYS[id].title);
+const viaText=(clave,especie)=>{ if(!clave) return t('via_schema'); const sp=spByName(especie); return t('via_key')+': '+keyTitle(clave.k)+(sp&&sp.prox?' ('+t('via_prox')+')':'')+' — Drénou, 2023, p. '+KEYS[clave.k].page; };
+function keyForSpecies(sp){ return sp&&sp.key&&own(KEYS,sp.key)?KEYS[sp.key]:null; }
+function openKey(keyId, answers, old){
+  if(!own(KEYS,keyId)) return;
+  KEYRUN={keyId, ans:(answers||[]).slice(), old:(old||[]).slice()};
+  document.getElementById('keyOverlay').classList.remove('hidden'); document.body.style.overflow='hidden';
+  renderKeyNode();
+}
+function closeKey(){ document.getElementById('keyOverlay').classList.add('hidden'); document.body.style.overflow=''; KEYRUN=null; hideGloss(); }
+function keyBack(){ if(!KEYRUN) return; if(!KEYRUN.ans.length){ closeKey(); return; } KEYRUN.ans.pop(); renderKeyNode(); }
+function renderKeyNode(){
+  const key=KEYS[KEYRUN.keyId], w=walkKey(KEYRUN.keyId,KEYRUN.ans);
+  if(!w){ KEYRUN.ans=[]; return renderKeyNode(); }
+  if(w.code){ finishKey(w); return; }
+  const nd=key.nodes[w.node], q=KQ[nd[0]], i=KEYRUN.ans.length;
+  const was=KEYRUN.old.slice(0,i).join()===KEYRUN.ans.join()?KEYRUN.old[i]:null;
+  document.getElementById('keyCrumb').textContent=keyTitle(KEYRUN.keyId)+' · p. '+key.page+(w.stage&&w.stage!==SP_?' · '+stageTr(w.stage):'');
+  document.getElementById('keyStep').textContent=t('key_step')+' '+(i+1);
+  const box=document.getElementById('keyBody');
+  box.innerHTML=`<div class="keyq"><p class="keyq-main">${linkifyGloss(esc(kTx(q)))}</p>${q.h?`<p class="keyq-help">${linkifyGloss(esc(kTx(q.h)))}</p>`:''}</div>
+    <div class="keyopts">${['y','n','u'].filter(a=>nd[kIdx[a]]).map(a=>`<button type="button" class="keyopt${a===was?' was':''}${a==='u'?' unk':''}" data-a="${a}">${esc(kTx(KANS[a]))}</button>`).join('')}</div>
+    <p class="keyq-fr">${q.t&&LANG!=='fr'?`${esc(t('key_terms'))} <i>${esc(q.t)}</i>. `:''}<a href="${key.pdf}" target="_blank" rel="noopener noreferrer">${esc(t('key_pdf'))}</a></p>`;
+  box.scrollTop=0;
+  box.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=e=>{ e.stopPropagation(); showGloss(+b.dataset.g); }; });
+  box.querySelectorAll('.keyopt').forEach(b=>{ b.onclick=()=>{ KEYRUN.ans.push(b.dataset.a); renderKeyNode(); }; });
+}
+function finishKey(w){
+  const sk=stateFromCode(w.code);
+  lastResult={stateKey:sk, code:w.code, stageName:w.stage, st:STATES[sk], clave:{k:KEYRUN.keyId,p:KEYRUN.ans.slice()}, kv:KEY_VER};
+  schemaOpen=false; dirty=true; closeKey(); renderResult(); layoutEval(); go('result'); toast(t('key_done_toast')+' '+w.code);
+}
+/* abre la clave de la especie; si ya había respuestas, por la última */
+function startKey(){
+  const sp=currentSpecies(); if(!keyForSpecies(sp)) return;
+  const c=lastResult&&lastResult.clave; if(c&&c.k===sp.key) openKey(sp.key,c.p.slice(0,-1),c.p); else openKey(sp.key);
+}
+const pathHTML=(clave,tap)=>{ const rows=pathRows(clave); return !rows.length?'':`<div class="rblock"><h3>${t('r_path')}</h3>${tap?`<p class="path-hint">${t('r_path_hint')}</p>`:''}<ol class="path">${rows.map((r,i)=>`<li><${tap?`button type="button" data-step="${i}"`:'div'} class="pstep"><span>${esc(r[0])}</span><b class="pa-${clave.p[i]}">${esc(r[1])}</b></${tap?'button':'div'}></li>`).join('')}</ol></div>`; };
+
+function refreshSpeciesContext(){
+  const sp=currentSpecies(), key=keyForSpecies(sp);
+  if(sp.na) document.querySelector('#naCard .ctx-txt').textContent=sp.nkNote||t('na_txt');
+  if(key){ document.querySelector('#keyCard .ctx-txt').innerHTML=`<b>${esc(keyTitle(sp.key))}</b> · p. ${key.page}<br>${esc(t('key_card_official'))}`; }
+  if(sp.nk) document.querySelector('#analogCard .ctx-txt').innerHTML=`<b>${esc(t('analog_nokey'))}</b><br>${esc(sp.nkNote||'')}<br><span class="ctx-an">${esc(t('analog_route'))}</span> ${esc(sp.nkAnalog||'')}.`;
+  layoutEval();
+}
+
+/* =======================================================================
+   v20 — fichas: datos comunes a pantalla, Word y PDF
+   ======================================================================= */
+function formRecord(){
+  const g=id=>document.getElementById(id).value||'', sp=currentSpecies(), r=lastResult;
+  return cleanRecord({ id:editingId||1, code:r.code, stateKey:r.stateKey, stage:r.stageName, clave:r.clave, kv:r.kv, ans:ANS,
+    especie:sp.n, sci:sp.sci==='—'?'':sp.sci, etiqueta:g('f-etiqueta').trim(), local:g('f-local'), fecha:g('f-fecha'), evaluador:g('f-evaluador'),
+    perim:g('f-perim'), altura:g('f-altura'), obs:g('f-obs'), geo:lastGeo||geoFromText(g('f-local')), fotos:fotoList });
+}
+const formaTxt=r=>{ const o=r.ans.forma&&qoptsFor('forma').find(x=>x.v===r.ans.forma); return o?o.l:''; };
+function metaRows(r){
+  return [[t('det_species'),r.especie],[t('lbl_sci'),r.sci&&r.sci!=='—'?r.sci:''],[t('det_tag'),r.etiqueta],[t('det_loc'),r.local],
+    [t('lbl_coords'),r.geo&&!geoFromText(r.local)?r.geo.lat.toFixed(5)+', '+r.geo.lon.toFixed(5):''],[t('det_date'),r.fecha],[t('lbl_evaluador'),r.evaluador],
+    [t('lbl_perim'),r.perim],[t('lbl_altura'),r.altura],[t('lbl_forma'),formaTxt(r)]].filter(x=>x[1]!==''&&x[1]!=null).map(x=>[x[0],String(x[1])]);
+}
+const reportName=(r,ext)=>'ARCHI_'+r.code+'_'+((r.etiqueta||r.especie||'informe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_').slice(0,60))+'.'+ext;
+const hoy=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+function download(content,type,name){
+  const url=URL.createObjectURL(content instanceof Blob?content:new Blob([content],{type})), a=document.createElement('a');
+  a.href=url; a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+/* Excel ejecuta como fórmula lo que empieza por = + - @: se neutraliza salvo si es un número */
+const csvCell=v=>{ let s=String(v==null?'':v); if(/^[=+\-@\t\r]/.test(s)&&!/^-?\d+([.,]\d+)?$/.test(s)) s="'"+s; return /[",;\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; };
+/* las fuentes del PDF no tienen estos signos */
+function pdfDoc(){
+  const {jsPDF}=window.jspdf, doc=new jsPDF({unit:'mm',format:'a4'}), ok=/[^\x20-\x7e\xa0-\xff\u20ac\u2013\u2014\u2018\u2019\u201c\u201d\u2022\u2026\n]/g;
+  const fix=s=>Array.isArray(s)?s.map(fix):String(s==null?'':s).replace(/≥ ?/g,'>= ').replace(/≤ ?/g,'<= ').replace(/→/g,'>').replace(/≈/g,'~').replace(/[\t\r]/g,' ').replace(ok,'');
+  const tx=doc.text.bind(doc), sp=doc.splitTextToSize.bind(doc);
+  doc.text=(s,...a)=>tx(fix(s),...a); doc.splitTextToSize=(s,...a)=>sp(fix(s),...a);
+  return doc;
+}
+
+
 /* ---- arranque ---- */
 init();
+
+const photosReady=photosInit();
+if(location.protocol.slice(0,4)==='http' && 'serviceWorker' in navigator && document.querySelector('link[rel=manifest]'))
+  addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).catch(()=>{}));
 
 /* ---- Cableado v16 (tras init: el DOM ya existe) ---- */
 (function wireV16(){
@@ -3489,8 +3449,7 @@ init();
   // marcar "sin guardar" ante interacción del usuario en Evaluar
   { const ve=document.getElementById('view-eval');
     if(ve){ ve.addEventListener('input',markDirty); ve.addEventListener('change',markDirty);
-      ve.addEventListener('click',e=>{ if(e.target.closest('button,.chip')) markDirty(); }); }
-    const db=document.getElementById('diagBtn'); if(db) db.addEventListener('click',markDirty);
+      ve.addEventListener('click',e=>{ if(e.target.closest('.chip')) markDirty(); }); }
   }
   // primer arranque: al aceptar la bienvenida, ir a Inicio
   { const wg=document.getElementById('welGo');
@@ -3518,7 +3477,7 @@ function saveProfile(){
   if(typeof renderInicio==='function') renderInicio();
   if(typeof toast==='function') toast(t('prof_saved'));
 }
-const APP_VERSION='v19';
+const APP_VERSION='v20';
 (function wireV18(){
   document.querySelectorAll('.app-ver').forEach(e=>{ e.textContent='ARCHI '+APP_VERSION; });
   const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };

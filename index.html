@@ -2,6 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#16221A">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -669,6 +671,34 @@ body.dark .inv-chip{color:var(--ink) !important}
 .data-stat .ds{min-width:0; padding-left:10px; padding-right:8px}
 .data-stat .ds span{font-size:10px; letter-spacing:.02em}
 @media (max-width:380px){ .topbar{gap:7px; padding-left:10px; padding-right:10px} .topbar .mark{width:24px; height:24px} .topbar .brand b{font-size:12.5px !important} .topbar .iconbtn{width:34px; height:34px} }
+
+/* --- v20 --- */
+.sp-info{font-size:12.5px; line-height:1.45; margin:-8px 0 14px; padding-left:12px; border-left:3px solid var(--line); color:var(--ink-soft)}
+.sp-info.ok{border-color:var(--sap)} .sp-info.mid{border-color:var(--gold)} .sp-info.na{border-color:var(--irreversible)}
+.sp-info .sp-more{display:block; margin-top:5px} .sp-info a, .keyq-fr a{color:var(--sap-d); font-weight:600}
+.linkbtn{background:none; border:0; padding:11px 0 0; font-size:13px; color:var(--sap-d); text-decoration:underline; text-underline-offset:3px; width:100%; text-align:center}
+#secDiag .ctx{margin-bottom:0}
+.sch-miss{font-size:12.5px; color:var(--ink-soft); margin:10px 2px 0; line-height:1.5}
+.field.miss{outline:2px solid var(--gold); outline-offset:7px; border-radius:6px}
+.edit-bar{position:sticky; top:64px; z-index:5; background:var(--card); border:1.5px solid var(--sap); border-radius:14px; padding:11px 13px; margin-bottom:14px; box-shadow:var(--shadow)}
+.edit-bar b{display:block; font-family:var(--display); font-size:15.5px} .edit-bar span{font-size:12px; color:var(--ink-soft)}
+.eb-btns{display:flex; gap:8px; margin-top:9px} .eb-btns .btn{flex:1; padding:10px 12px; font-size:14px}
+.keyopt.was{border-color:var(--sap); background:var(--sap-l)} .keyopt.unk{font-size:14px; font-weight:500; color:var(--ink-soft); background:transparent; box-shadow:none}
+.keyq-fr{margin-top:18px; font-size:12.5px; line-height:1.55; color:var(--ink-faint)}
+.path{list-style:none; margin:0; padding:0; counter-reset:p} .path li{counter-increment:p; border-top:1px solid var(--line-2)} .path li:first-child{border-top:0}
+.path-hint{font-size:12px !important; color:var(--ink-faint) !important; margin:0 0 4px !important}
+.pstep{display:flex; gap:12px; justify-content:space-between; align-items:flex-start; width:100%; text-align:left; background:none; border:0; padding:10px 0; font-size:13.5px; line-height:1.4; color:var(--ink)}
+.pstep span::before{content:counter(p) ". "; color:var(--ink-faint)} .pstep b{flex:0 0 auto; max-width:34%; text-align:right} .pa-y{color:var(--sap-d)} .pa-n{color:var(--irreversible)} .pa-u{color:var(--ink-soft)}
+.ini-warn{display:flex; align-items:center; gap:12px; justify-content:space-between; background:var(--analog-bg); border:1px solid var(--analog-bd); border-radius:13px; padding:11px 13px; margin-bottom:10px; font-size:13px; line-height:1.45; color:var(--ink)}
+.ini-warn.bad{background:var(--warn-bg); border-color:var(--warn-bd); color:var(--warn-ink)}
+.ini-warn button{flex:0 0 auto; background:var(--card); color:var(--sap-d); border:1px solid var(--line); border-radius:10px; padding:9px 12px; font-size:13px; font-weight:600}
+#iniWarn:not(:empty){margin:14px 0 4px}
+.space-card{background:var(--card-2); border:1px solid var(--line-2); border-radius:14px; padding:13px 14px; margin:14px 0} .space-card .dg-h{margin-top:0}
+.space-row{display:flex; justify-content:space-between; gap:12px; font-size:13px; margin:7px 0; line-height:1.4} .space-row span{text-align:right; color:var(--ink-soft)}
+.space-bar{height:7px; border-radius:5px; background:var(--line-2); overflow:hidden} .space-bar i{display:block; height:100%; background:var(--sap)} .space-bar i.bad{background:var(--irreversible)}
+.old-flag{display:inline-block; font-style:normal; font-size:11px; font-weight:600; margin-top:4px; padding:2px 7px; border-radius:7px; background:var(--analog-bg); border:1px solid var(--analog-bd); color:var(--ink-soft)}
+.det-obs{margin:14px 2px; font-size:13.5px; line-height:1.5} .det-obs p{margin:4px 0 0; color:var(--ink-soft); overflow-wrap:anywhere} .det-meta dd{overflow-wrap:anywhere}
+.foto-na{display:grid; place-items:center; width:100%; height:100%; font-size:10.5px; text-align:center; color:var(--ink-faint)}
 </style>
 </head>
 <body>
@@ -701,6 +731,10 @@ body.dark .inv-chip{color:var(--ink) !important}
   <main>
     <!-- ============ EVALUAR ============ -->
     <section class="view active" id="view-eval">
+      <div class="edit-bar hidden" id="editBar">
+        <div><b id="ebTtl"></b><span id="ebHint"></span></div>
+        <div class="eb-btns"><button class="btn" id="ebSave" type="button" data-i18n="eb_save">Guardar cambios</button><button class="btn ghost" id="ebCancel" type="button" data-i18n="eb_cancel">Descartar</button></div>
+      </div>
 
       <div class="section">
         <div class="sec-h"><span class="sec-num">01</span><h2 data-i18n="sec_ident">Identificación</h2></div>
@@ -711,24 +745,7 @@ body.dark .inv-chip{color:var(--ink) !important}
           <select id="f-especie"></select>
         </div>
 
-        <div class="ctx key hidden" id="keyCard">
-          <svg class="ctx-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h7m4 0h7M10 8l-3 4 3 4"/><circle cx="17" cy="12" r="3"/></svg>
-          <div style="flex:1">
-            <div class="ctx-txt"></div>
-            <button class="btn keygo" id="keyStartBtn" type="button">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-              <span data-i18n="key_start">Iniciar clave guiada</span>
-            </button>
-          </div>
-        </div>
-        <div class="ctx analog hidden" id="analogCard">
-          <svg class="ctx-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-          <div class="ctx-txt"></div>
-        </div>
-        <div class="ctx na hidden" id="naCard">
-          <svg class="ctx-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
-          <div class="ctx-txt"></div>
-        </div>
+        <p class="sp-info hidden" id="spInfo"></p>
 
         <div class="field">
           <label data-i18n="form_conduc">Forma de conducción</label>
@@ -743,19 +760,19 @@ body.dark .inv-chip{color:var(--ink) !important}
           </div>
           <div class="field" style="flex:1; margin-bottom:0">
             <label for="f-altura" data-i18n="lbl_altura">Altura aprox. (m)</label>
-            <input type="number" id="f-altura" inputmode="decimal" placeholder="p. ej. 14" data-i18n-ph="ph_altura" min="0">
+            <input type="number" id="f-altura" inputmode="decimal" step="any" placeholder="p. ej. 14" data-i18n-ph="ph_altura" min="0">
           </div>
         </div>
 
         <div class="field" style="margin-top:15px">
           <label for="f-etiqueta" data-i18n="lbl_etiqueta">Nº / etiqueta del árbol</label>
-          <input type="text" id="f-etiqueta" placeholder="p. ej. AL-042" data-i18n-ph="ph_etiqueta">
+          <input type="text" id="f-etiqueta" maxlength="80" placeholder="p. ej. AL-042" data-i18n-ph="ph_etiqueta">
         </div>
 
         <div class="field">
           <label for="f-local" data-i18n="lbl_local">Localización</label>
           <div class="inline-actions">
-            <input type="text" id="f-local" placeholder="Calle, parque, UG…" data-i18n-ph="ph_local" style="flex:1">
+            <input type="text" id="f-local" maxlength="300" placeholder="Calle, parque, UG…" data-i18n-ph="ph_local" style="flex:1">
             <button class="btn ghost" id="gpsBtn" type="button" style="flex:0 0 auto; padding:12px 13px">
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>
               GPS
@@ -766,7 +783,7 @@ body.dark .inv-chip{color:var(--ink) !important}
         <div class="inline-actions" style="gap:10px">
           <div class="field" style="flex:1; margin-bottom:0">
             <label for="f-evaluador" data-i18n="lbl_evaluador">Evaluador/a</label>
-            <input type="text" id="f-evaluador" placeholder="Nombre" data-i18n-ph="ph_evaluador">
+            <input type="text" id="f-evaluador" maxlength="120" placeholder="Nombre" data-i18n-ph="ph_evaluador">
           </div>
           <div class="field" style="flex:1; margin-bottom:0">
             <label for="f-fecha" data-i18n="lbl_fecha">Fecha</label>
@@ -782,13 +799,37 @@ body.dark .inv-chip{color:var(--ink) !important}
 
         <div class="field">
           <label for="f-obs" data-i18n="lbl_obs">Observaciones de campo</label>
-          <textarea id="f-obs" placeholder="Síntomas visibles, contexto, perturbaciones recientes…" data-i18n-ph="ph_obs"></textarea>
+          <textarea id="f-obs" maxlength="5000" placeholder="Síntomas visibles, contexto, perturbaciones recientes…" data-i18n-ph="ph_obs"></textarea>
+        </div>
+      </div>
+
+      <!-- Diagnóstico: clave o vía sin clave -->
+      <div class="section hidden" id="secDiag">
+        <div class="sec-h"><span class="sec-num">02</span><h2 data-i18n="sec_diag">Diagnóstico</h2></div>
+        <div class="ctx key hidden" id="keyCard">
+          <svg class="ctx-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h7m4 0h7M10 8l-3 4 3 4"/><circle cx="17" cy="12" r="3"/></svg>
+          <div style="flex:1">
+            <div class="ctx-txt"></div>
+            <button class="btn keygo" id="keyStartBtn" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              <span data-i18n="key_start">Iniciar clave guiada</span>
+            </button>
+            <button class="linkbtn" id="schemaToggle" type="button"></button>
+          </div>
+        </div>
+        <div class="ctx analog hidden" id="analogCard">
+          <svg class="ctx-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+          <div class="ctx-txt"></div>
+        </div>
+        <div class="ctx na hidden" id="naCard">
+          <svg class="ctx-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+          <div class="ctx-txt"></div>
         </div>
       </div>
 
       <!-- Vitalidad -->
-      <div class="section">
-        <div class="sec-h"><span class="sec-num">02</span><h2 data-i18n="sec_filter">Filtro inicial</h2></div>
+      <div class="section" id="block-filtro">
+        <div class="sec-h"><span class="sec-num">03</span><h2 data-i18n="sec_filter">Filtro inicial</h2></div>
         <p class="sec-sub" data-i18n="sec_filter_sub">Condiciones de aplicabilidad y vitalidad básica.</p>
 
         <div class="field">
@@ -804,7 +845,7 @@ body.dark .inv-chip{color:var(--ink) !important}
 
       <!-- ONTOGÉNICO -->
       <div class="section" id="block-onto">
-        <div class="sec-h"><span class="sec-num">03</span><h2 data-i18n="sec_img1">Imagen nº 1 · Estadio</h2></div>
+        <div class="sec-h"><span class="sec-num">04</span><h2 data-i18n="sec_img1">Imagen nº 1 · Estadio</h2></div>
         <p class="sec-sub" data-i18n="sec_img1_sub">Cómo se ha construido el árbol (diagnóstico ontogénico): tronco, horquillas y ramas de origen.</p>
 
         <div class="field">
@@ -831,8 +872,8 @@ body.dark .inv-chip{color:var(--ink) !important}
 
       <!-- FISIOLÓGICO -->
       <div class="section" id="block-fisio">
-        <div class="sec-h"><span class="sec-num">04</span><h2 data-i18n="sec_img2">Imagen nº 2 · Estado</h2></div>
-        <p class="sec-sub" data-i18n="sec_img2_sub">Cómo reacciona el árbol (diagnóstico fisiológico): desviaciones, ramificación y reiteraciones (suppléants).</p>
+        <div class="sec-h"><span class="sec-num">05</span><h2 data-i18n="sec_img2">Imagen nº 2 · Estado</h2></div>
+        <p class="sec-sub" data-i18n="sec_img2_sub">Cómo reacciona el árbol (diagnóstico fisiológico): desviaciones, ramificación y reiteraciones (suplentes).</p>
 
         <div class="field">
           <label data-i18n="q_desv">Desviación / mortalidad anormal de la arquitectura</label>
@@ -844,26 +885,28 @@ body.dark .inv-chip{color:var(--ink) !important}
           <p class="help">Empobrecida = eje portando directamente ramillas cortas, o ejes largos no ramificados, o pérdida de dominancia apical.</p>
           <div class="chips tri" data-q="ramif"></div>
         </div>
-        <div class="field">
-          <label>Reiteraciones (suppléants) presentes</label>
-          <p class="help"><b>Ortótropos</b>: verticales, vigorosos (restauración). <b>Plagiótropos</b>: horizontales. <b>Agéotropos</b>: grêles, en ramillete, floración precoz (señal de riesgo).</p>
+        <div class="field" id="q-suppl">
+          <label>Reiteraciones (suplentes) presentes</label>
+          <p class="help"><b>Ortótropos</b>: verticales, vigorosos (restauración). <b>Plagiótropos</b>: horizontales. <b>Agéotropos</b>: finos, en ramillete, floración precoz (señal de riesgo).</p>
           <div class="chips full" data-q="suppl"></div>
         </div>
         <div class="field" id="q-estructura">
-          <label>Organización de los suppléants ortótropos/plagiótropos</label>
+          <label>Organización de los suplentes ortótropos/plagiótropos</label>
           <div class="chips full" data-q="estructura"></div>
         </div>
         <div class="field" id="q-compartim">
-          <label>¿Compartimentación (repli)?</label>
-          <p class="help">La parte alta decae mientras la baja sigue desarrollándose con normalidad, <b>sin</b> producir suppléants.</p>
+          <label>¿Compartimentación (repliegue)?</label>
+          <p class="help">La parte alta decae mientras la baja sigue desarrollándose con normalidad, <b>sin</b> producir suplentes.</p>
           <div class="chips" data-q="compartim"></div>
         </div>
       </div>
 
       <button class="btn block dark" id="diagBtn" style="margin-top:4px; padding:15px">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-        Calcular por esquematización
+        <span data-i18n="btn_schema">Calcular por esquematización</span>
       </button>
+
+      <p class="sch-miss hidden" id="schMissing"></p>
 
       <div class="preview hidden" id="preview">
         <div class="pv-code" id="pvCode">—</div>
@@ -893,11 +936,11 @@ body.dark .inv-chip{color:var(--ink) !important}
 
     <!-- ============ ACERCA ============ -->
     <section class="view about" id="view-about">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num">i</span><h2 data-i18n="method_title">El método ARCHI</h2></div>
         <p>ARCHI («archi» por <i>architecture</i>) es un método de diagnóstico visual de la vitalidad de los árboles, desarrollado en 2010 por <b>Christophe Drénou</b> (CNPF-IDF). Permite distinguir precozmente el carácter reversible o irreversible de un decaimiento y no confundir la mortalidad natural por envejecimiento con una mortalidad prematura por estrés.</p>
-        <p class="muted" style="font-size:12.5px; margin-top:10px">Esta herramienta aplica la vía de <b>esquematización por las dos imágenes superpuestas</b> (imagen nº 1 + imagen nº 2), reconocida en la guía como vía de diagnóstico completo. No sustituye a la formación ARCHI ni a las claves específicas por especie del CNPF.</p>
+        <p class="muted" style="font-size:12.5px; margin-top:10px">Esta herramienta guía por las <b>8 claves</b> del método, pregunta a pregunta. Para las especies sin clave usa la <b>esquematización por las dos imágenes superpuestas</b>, que da una hipótesis de vitalidad (guía, p. 5). No sustituye a la formación ARCHI ni a las claves específicas por especie del CNPF.</p>
       </div>
 
       <div class="section">
@@ -915,13 +958,13 @@ body.dark .inv-chip{color:var(--ink) !important}
         <div class="sec-h"><span class="sec-num">§</span><h2 data-i18n="refs_title">Referencias</h2></div>
         <ol class="refs" id="refsList"></ol>
         <p class="note" style="margin-top:10px">Método ARCHI © Christophe Drénou / CNPF-IDF. Página oficial y actualizaciones de las claves: <b>cnpf.fr/archi</b></p>
-        <button class="btn ghost block" style="margin-top:12px" onclick="go('resources')" data-i18n="res_title">Recursos oficiales</button>
+        <button class="btn ghost block" style="margin-top:12px" data-go="resources" data-i18n="res_title">Recursos oficiales</button>
       </div>
     </section>
 
     <!-- ============ ESPECIES SIN CLAVE ============ -->
     <section class="view about" id="view-nonkey">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num">≈</span><h2 data-i18n="nonkey_title">Especies sin clave</h2></div>
         <p class="sec-sub">Para especies sin clave ARCHI propia, la guía (p. 5) indica usar la clave de una especie próxima (género/familia/arquitectura) o, en su defecto, esquematizar. Mapeo orientativo a especie-tipo:</p>
@@ -932,7 +975,7 @@ body.dark .inv-chip{color:var(--ink) !important}
     <!-- ============ HISTORIAL ============ -->
     <section class="view about" id="view-history">
       <div class="section">
-        <div class="sec-h"><span class="sec-num">⌚</span><h2 data-i18n="saved_title">Evaluaciones guardadas</h2></div>
+        <div class="sec-h"><span class="sec-num">⌚</span><h2 data-i18n="saved_title">Diagnósticos guardados</h2></div>
         <p class="sec-sub" data-i18n="hist_sub">Agrupadas por árbol. Con la misma etiqueta en fechas distintas verás su seguimiento en el tiempo.</p>
         <div id="invSummary" class="inv-sum"></div>
         <div class="hist-filters">
@@ -941,7 +984,7 @@ body.dark .inv-chip{color:var(--ink) !important}
           <label class="hf-date"><span data-i18n="date_from">Desde</span><input type="date" id="histFrom"></label>
           <label class="hf-date"><span data-i18n="date_to">Hasta</span><input type="date" id="histTo"></label>
           <button class="btn ghost" id="cmpBtn" data-i18n="compare">Comparar árboles</button>
-          <button class="btn ghost" id="histDataBtn" onclick="go('data')" data-i18n="hist_data">Exportar / informes</button>
+          <button class="btn ghost" id="histDataBtn" data-go="data" data-i18n="hist_data">Exportar / informes</button>
         </div>
         <div id="histList"></div>
       </div>
@@ -953,38 +996,38 @@ body.dark .inv-chip{color:var(--ink) !important}
         <div class="sec-h"><span class="sec-num">☰</span><h2 data-i18n="tab_more">Más</h2></div>
         <div class="hub-sec-h" data-i18n="hub_g_data">Datos</div>
         <div class="hub">
-          <button class="hub-item" onclick="go('data')">
+          <button class="hub-item" data-go="data">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span>
             <span class="hub-tx"><b data-i18n="data_title">Centro de datos</b><span data-i18n="data_sub">Copia, importar, exportar e informes</span></span>
           </button>
-          <button class="hub-item" onclick="go('history')">
+          <button class="hub-item" data-go="history">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/><path d="M12 7v5l4 2"/></svg></span>
             <span class="hub-tx"><b data-i18n="tab_history">Historial</b><span data-i18n="hub_history">Árboles guardados y seguimiento</span></span>
           </button>
         </div>
         <div class="hub-sec-h" data-i18n="hub_g_method">Conocer el método</div>
         <div class="hub">
-          <button class="hub-item" onclick="go('about')">
+          <button class="hub-item" data-go="about">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg></span>
             <span class="hub-tx"><b data-i18n="method_title">El método ARCHI</b><span data-i18n="hub_method">Principios, cómo usar y referencias</span></span>
           </button>
-          <button class="hub-item" onclick="go('guide')">
+          <button class="hub-item" data-go="guide">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
             <span class="hub-tx"><b data-i18n="guide_title">Cómo usar la app</b><span data-i18n="guide_sub">Guía paso a paso</span></span>
           </button>
-          <button class="hub-item" onclick="go('gloss')">
+          <button class="hub-item" data-go="gloss">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2"/><path d="M4 12h8M8 8l-4 4 4 4"/></svg></span>
             <span class="hub-tx"><b data-i18n="gloss_title">Glosario ARCHI</b><span data-i18n="gloss_sub">Términos clave del método</span></span>
           </button>
-          <button class="hub-item" onclick="go('models')">
+          <button class="hub-item" data-go="models">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22V8M12 8 6 4M12 8l6-4M12 15l-6-4M12 15l6-4"/></svg></span>
             <span class="hub-tx"><b data-i18n="models_title">Modelos arquitecturales</b><span data-i18n="hub_models">Modelos de Hallé, Oldeman &amp; Tomlinson</span></span>
           </button>
-          <button class="hub-item" onclick="go('nonkey')">
+          <button class="hub-item" data-go="nonkey">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M5 8c0-3 3-4 7-4s7 1 7 4"/><path d="M5 8c0 3 3 4 7 4s7-1 7-4"/></svg></span>
             <span class="hub-tx"><b data-i18n="nonkey_title">Especies sin clave</b><span data-i18n="hub_nonkey">Mapeo a especie-tipo</span></span>
           </button>
-          <button class="hub-item" onclick="go('resources')">
+          <button class="hub-item" data-go="resources">
             <span class="hub-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span>
             <span class="hub-tx"><b data-i18n="res_title">Recursos oficiales</b><span data-i18n="res_sub">Guía, libro y enlaces del autor</span></span>
           </button>
@@ -1001,7 +1044,7 @@ body.dark .inv-chip{color:var(--ink) !important}
 
     <!-- ============ GUÍA (cómo usar la app) ============ -->
     <section class="view about" id="view-guide">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num">▶</span><h2 data-i18n="guide_title">Cómo usar la app</h2></div>
         <p class="sec-sub" data-i18n="guide_sub">Guía paso a paso para una evaluación de campo completa.</p>
@@ -1011,7 +1054,7 @@ body.dark .inv-chip{color:var(--ink) !important}
 
     <!-- ============ GLOSARIO ============ -->
     <section class="view about" id="view-gloss">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num">¶</span><h2 data-i18n="gloss_title">Glosario ARCHI</h2></div>
         <p class="sec-sub" data-i18n="gloss_sub">Términos clave del método y de la arquitectura de los árboles.</p>
@@ -1022,7 +1065,7 @@ body.dark .inv-chip{color:var(--ink) !important}
 
     <!-- ============ MODELOS ARQUITECTURALES ============ -->
     <section class="view about" id="view-models">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num">✳</span><h2 data-i18n="models_title">Modelos arquitecturales</h2></div>
         <p class="sec-sub" data-i18n="models_sub">Los principales modelos de Hallé, Oldeman &amp; Tomlinson presentes en el arbolado templado y ornamental. Esquemas originales (no reproducen ilustraciones del autor).</p>
@@ -1033,7 +1076,7 @@ body.dark .inv-chip{color:var(--ink) !important}
 
     <!-- ============ CENTRO DE DATOS ============ -->
     <section class="view about" id="view-data">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg></span><h2 data-i18n="data_title">Centro de datos</h2></div>
         <p class="sec-sub" data-i18n="data_intro">Tus datos viven solo en este dispositivo. Haz copias, impórtalas en otro móvil y genera informes y archivos para SIG.</p>
@@ -1043,6 +1086,8 @@ body.dark .inv-chip{color:var(--ink) !important}
           <div class="ds"><b id="dsTags">0</b><span data-i18n="data_stat_tags">etiquetas</span></div>
           <div class="ds"><b id="dsPhotos">0</b><span data-i18n="data_stat_photos">fotos</span></div>
         </div>
+
+        <div id="spaceCard" class="space-card"></div>
 
         <div id="importPreview" class="import-preview hidden">
           <b data-i18n="imp_title">Importar copia</b>
@@ -1116,7 +1161,7 @@ body.dark .inv-chip{color:var(--ink) !important}
 
     <!-- ============ RECURSOS OFICIALES ============ -->
     <section class="view about" id="view-resources">
-      <button class="backhub" onclick="go('more')">‹ <span data-i18n="tab_more">Más</span></button>
+      <button class="backhub" data-go="more">‹ <span data-i18n="tab_more">Más</span></button>
       <div class="section">
         <div class="sec-h"><span class="sec-num"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg></span><h2 data-i18n="res_title">Recursos oficiales</h2></div>
         <p class="sec-sub" data-i18n="res_intro">Documentos y enlaces del autor de la metodología y del CNPF. Esta app es una herramienta no oficial que aplica el método.</p>
@@ -1169,6 +1214,8 @@ body.dark .inv-chip{color:var(--ink) !important}
         <span class="ini-cta-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
         <span class="ini-cta-tx"><b data-i18n="ini_new">Nuevo diagnóstico</b><span data-i18n="ini_new_sub">Evaluar un árbol con el método ARCHI</span></span>
       </button>
+
+      <div id="iniWarn"></div>
 
       <div class="ini-stats">
         <div class="ds"><b id="iniStatTrees">0</b><span data-i18n="data_stat_trees">árboles</span></div>
@@ -1224,7 +1271,7 @@ body.dark .inv-chip{color:var(--ink) !important}
       <p class="set-note" style="margin:0 0 10px" data-i18n="prof_help">Tu nombre o el de tu organización aparecerá en el saludo del inicio y se usará por defecto como evaluador/a en los informes. Se guarda solo en este dispositivo.</p>
       <div class="field" style="margin-bottom:12px">
         <label for="profName" data-i18n="wel_profile">Tu nombre / organización (opcional)</label>
-        <input type="text" id="profName" placeholder="—">
+        <input type="text" id="profName" maxlength="120" placeholder="—">
       </div>
       <div class="exit-btns">
         <button class="btn block" id="profSave" data-i18n="prof_save">Guardar</button>
@@ -1248,7 +1295,7 @@ body.dark .inv-chip{color:var(--ink) !important}
       <p class="wel-safety note warn" id="welSafety"></p>
       <div class="field wel-prof">
         <label for="welName" data-i18n="wel_profile">Tu nombre / organización (opcional)</label>
-        <input type="text" id="welName" placeholder="—">
+        <input type="text" id="welName" maxlength="120" placeholder="—">
       </div>
       <button class="btn dark wel-go" id="welGo" data-i18n="wel_accept">Entrar</button>
     </div>
@@ -1327,9 +1374,8 @@ body.dark .inv-chip{color:var(--ink) !important}
 </div>
 
 
-<script src="jspdf.umd.min.js?v=19"></script>
-<script src="app.js?v=19"></script>
-<script>if(location.protocol.indexOf('http')===0 && 'serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).catch(function(){});});}</script>
+<script src="jspdf.umd.min.js?v=20"></script>
+<script src="app.js?v=20"></script>
 
 </body>
 </html>
