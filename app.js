@@ -2005,6 +2005,16 @@ Object.assign(T.de,{
   exit_save:"Speichern und zum Start", exit_discard:"Ohne Speichern verlassen", exit_cancel:"Abbrechen",
 });
 
+/* ---- v18: textos del perfil editable ---- */
+Object.assign(T.es,{ prof_title:"Tu perfil", prof_edit:"Editar nombre / organización", prof_save:"Guardar", prof_saved:"Perfil guardado", greet_tap:"Toca para añadir tu nombre o empresa",
+  prof_help:"Tu nombre o el de tu organización aparecerá en el saludo del inicio y se usará por defecto como evaluador/a en los informes. Se guarda solo en este dispositivo." });
+Object.assign(T.en,{ prof_title:"Your profile", prof_edit:"Edit name / organisation", prof_save:"Save", prof_saved:"Profile saved", greet_tap:"Tap to add your name or organisation",
+  prof_help:"Your name or your organisation's will appear in the home greeting and be used by default as the assessor in reports. Stored only on this device." });
+Object.assign(T.fr,{ prof_title:"Votre profil", prof_edit:"Modifier le nom / l'organisation", prof_save:"Enregistrer", prof_saved:"Profil enregistré", greet_tap:"Touchez pour ajouter votre nom ou organisation",
+  prof_help:"Votre nom ou celui de votre organisation apparaîtra dans le message d'accueil et sera utilisé par défaut comme évaluateur dans les rapports. Conservé uniquement sur cet appareil." });
+Object.assign(T.de,{ prof_title:"Ihr Profil", prof_edit:"Name / Organisation bearbeiten", prof_save:"Speichern", prof_saved:"Profil gespeichert", greet_tap:"Tippen, um Ihren Namen oder Ihre Organisation hinzuzufügen",
+  prof_help:"Ihr Name oder der Ihrer Organisation erscheint in der Startbegrüßung und wird in Berichten standardmäßig als Bewerter verwendet. Nur auf diesem Gerät gespeichert." });
+
 /* ---- traducción de los chips (QOPTS) ---- */
 const QOPTS_TR = {
   en:{
@@ -3345,7 +3355,9 @@ function renderInicio(){
   try{ const wl=document.querySelector('.wel-logo'); const il=document.getElementById('iniLogo'); if(wl&&il&&wl.src) il.src=wl.src; }catch(e){}
   // saludo
   let name=''; try{ name=(localStorage.getItem('archi_profile')||'').trim(); }catch(e){}
-  const g=document.getElementById('iniGreet'); if(g) g.textContent = name ? (t('ini_greeting')+' '+name) : t('ini_welcome');
+  const g=document.getElementById('iniGreet'); const pf=document.getElementById('iniProfile');
+  if(g){ if(name){ g.textContent=t('ini_greeting')+' '+name; if(pf) pf.classList.remove('unset'); }
+         else { g.textContent=t('greet_tap'); if(pf) pf.classList.add('unset'); } }
   // estadísticas
   const arr=getStore(); const tags={}; arr.forEach(r=>{ const k=(r.etiqueta||'').trim(); if(k) tags[k]=1; });
   const E=(id,v)=>{ const e=document.getElementById(id); if(e) e.textContent=v; };
@@ -3470,4 +3482,36 @@ init();
   { const wg=document.getElementById('welGo');
     if(wg){ wg.onclick=()=>{ if(typeof closeWelcome==='function') closeWelcome(); if(_welcomeFirstRun){ _welcomeFirstRun=false; openInicio(); } }; }
   }
+})();
+
+/* =======================================================================
+   v18 — perfil editable (nombre / organización) desde Inicio y Ajustes
+   ======================================================================= */
+function openProfile(){
+  const inp=document.getElementById('profName');
+  if(inp){ try{ inp.value=localStorage.getItem('archi_profile')||''; }catch(e){ inp.value=''; } }
+  const el=document.getElementById('profileSheet'); if(el){ el.classList.remove('hidden'); document.body.style.overflow='hidden'; }
+  if(inp){ try{ inp.focus(); }catch(e){} }
+}
+function closeProfile(){ const el=document.getElementById('profileSheet'); if(el) el.classList.add('hidden'); document.body.style.overflow=''; }
+function saveProfile(){
+  const inp=document.getElementById('profName'); const val=inp?(inp.value||'').trim():'';
+  try{ localStorage.setItem('archi_profile', val); }catch(e){}
+  // prefijar evaluador/a si está vacío
+  const ev=document.getElementById('f-evaluador'); if(ev && !ev.value && val) ev.value=val;
+  // sincronizar con el campo de la bienvenida
+  const wn=document.getElementById('welName'); if(wn) wn.value=val;
+  closeProfile();
+  if(typeof renderInicio==='function') renderInicio();
+  if(typeof toast==='function') toast(t('prof_saved'));
+}
+(function wireV18(){
+  const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
+  on('iniProfile',openProfile);
+  on('setProfBtn',()=>{ if(typeof closeSettings==='function') closeSettings(); openProfile(); });
+  on('profSave',saveProfile);
+  on('profCancel',closeProfile);
+  on('profX',closeProfile);
+  const ps=document.getElementById('profileSheet'); if(ps) ps.addEventListener('click',e=>{ if(e.target.id==='profileSheet') closeProfile(); });
+  const pn=document.getElementById('profName'); if(pn) pn.addEventListener('keydown',e=>{ if(e.key==='Enter') saveProfile(); });
 })();

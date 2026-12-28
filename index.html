@@ -632,6 +632,13 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
 /* --- CONFIRMACIÓN DE SALIDA --- */
 .exit-btns{display:flex; flex-direction:column; gap:9px}
 .exit-btns .btn{justify-content:center; font-size:15px; padding:14px}
+
+/* --- v18: perfil editable desde el Inicio --- */
+.ini-profile{display:inline-flex; align-items:center; gap:7px; background:none; border:none; padding:3px 0 0; margin:0 0 20px; color:var(--ink-faint); font-size:14px; font-family:inherit; text-align:left; cursor:pointer}
+.ini-profile .ini-greet{color:var(--ink-faint)}
+.ini-profile.unset .ini-greet{color:var(--sap-d); font-weight:600; border-bottom:1.5px dashed var(--sap); padding-bottom:1px}
+.ini-greet-edit{flex:0 0 auto; color:var(--ink-faint); opacity:.8}
+.ini-profile:active .ini-greet-edit{color:var(--sap-d)}
 </style>
 </head>
 <body>
@@ -1123,7 +1130,10 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
         </button>
       </div>
       <h1 class="ini-title">ARCHI</h1>
-      <p class="ini-sub" id="iniGreet"></p>
+      <button class="ini-profile" id="iniProfile">
+        <span class="ini-greet" id="iniGreet"></span>
+        <svg class="ini-greet-edit" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+      </button>
 
       <button class="ini-cta" id="iniNew">
         <span class="ini-cta-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
@@ -1176,6 +1186,22 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
     </div>
   </div>
 
+  <!-- PERFIL (editar nombre / organización) -->
+  <div class="sheet hidden" id="profileSheet">
+    <div class="sheet-card">
+      <div class="sheet-h"><b data-i18n="prof_title">Tu perfil</b><button class="sheet-x" id="profX" aria-label="Cerrar">×</button></div>
+      <p class="set-note" style="margin:0 0 10px" data-i18n="prof_help">Tu nombre o el de tu organización aparecerá en el saludo del inicio y se usará por defecto como evaluador/a en los informes. Se guarda solo en este dispositivo.</p>
+      <div class="field" style="margin-bottom:12px">
+        <label for="profName" data-i18n="wel_profile">Tu nombre / organización (opcional)</label>
+        <input type="text" id="profName" placeholder="—">
+      </div>
+      <div class="exit-btns">
+        <button class="btn block" id="profSave" data-i18n="prof_save">Guardar</button>
+        <button class="btn ghost block" id="profCancel" data-i18n="exit_cancel">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- WELCOME / LEGAL (pantalla inicial) -->
   <div class="welcome hidden" id="welcome">
     <div class="wel-card">
@@ -1209,6 +1235,10 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
           <option value="fr">Français</option>
           <option value="de">Deutsch</option>
         </select>
+      </div>
+      <div class="set-row">
+        <label class="set-lbl" data-i18n="prof_title">Tu perfil</label>
+        <button class="btn ghost block" id="setProfBtn" data-i18n="prof_edit">Editar nombre / organización</button>
       </div>
       <div class="set-row">
         <div class="set-switch"><span data-i18n="set_dark">Modo oscuro</span><input type="checkbox" id="darkToggle"></div>
