@@ -639,6 +639,36 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
 .ini-profile.unset .ini-greet{color:var(--sap-d); font-weight:600; border-bottom:1.5px dashed var(--sap); padding-bottom:1px}
 .ini-greet-edit{flex:0 0 auto; color:var(--ink-faint); opacity:.8}
 .ini-profile:active .ini-greet-edit{color:var(--sap-d)}
+
+/* --- v19: cabecera compacta en móvil y cabecera de la ficha --- */
+.brand{min-width:0}
+@media (max-width:520px){
+  .topbar{gap:9px; padding-left:12px; padding-right:12px}
+  .topbar .mark{width:28px; height:28px}
+  .topbar .spacer{display:none}
+  .topbar .brand{flex:1}
+  .topbar .brand b{font-size:13.5px !important; letter-spacing:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .topbar .brand span{display:block; font-size:10.5px; letter-spacing:.01em; text-transform:none; line-height:1.25; margin-top:2px}
+  .topbar .iconbtn{width:36px; height:36px; flex:0 0 auto}
+}
+.det-head .kov-back{background:var(--head-chip); border:1px solid var(--head-chip-bd); color:var(--head-ink); width:38px; height:38px; border-radius:10px; display:grid; place-items:center; flex:0 0 auto; padding:0}
+.det-head .kov-ttl b{font-family:var(--display); font-size:16px; display:block}
+.det-head .kov-ttl span{font-size:11.5px; color:var(--head-faint)}
+.res-card .rc-ic{font-size:12px; min-width:40px}
+.res-card{align-items:center}
+/* --- v19: correcciones de modo oscuro y pantallas de 360 px --- */
+body.dark{color-scheme:dark}
+body.dark select{background-repeat:no-repeat; background-position:right 13px center}
+body.dark .set-row select, body.dark #histState, body.dark .cmp-picks select{background-image:none}
+body.dark .btn:not(.ghost), body.dark .keygo{background:linear-gradient(180deg,#2F8A4B,#24703B); color:#fff}
+body.dark .ini-cta{background:linear-gradient(135deg,#2F8A4B,#1F5C33)}
+body.dark .sec-num{background:#2F8A4B}
+body.dark .preview{background:linear-gradient(135deg,#1F5C33,#2F8A4B)}
+body.dark .ini-logo, body.dark .wel-logo{background:#F4F7EE; border-radius:9px; padding:4px 8px}
+body.dark .inv-chip{color:var(--ink) !important}
+.data-stat .ds{min-width:0; padding-left:10px; padding-right:8px}
+.data-stat .ds span{font-size:10px; letter-spacing:.02em}
+@media (max-width:380px){ .topbar{gap:7px; padding-left:10px; padding-right:10px} .topbar .mark{width:24px; height:24px} .topbar .brand b{font-size:12.5px !important} .topbar .iconbtn{width:34px; height:34px} }
 </style>
 </head>
 <body>
@@ -1155,6 +1185,7 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
         <button class="ini-tile" id="iniMethod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4M12 8h.01"/></svg><span data-i18n="tab_about">Método</span></button>
       </div>
       <p class="ini-foot" data-i18n="ini_foot">App no oficial · metodología ARCHI © C. Drénou / CNPF-IDF</p>
+      <p class="ini-foot app-ver" style="margin-top:4px"></p>
     </div>
   </div>
 
@@ -1252,6 +1283,7 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
         <p class="set-note" data-i18n="set_note">El historial y la copia se guardan solo en este dispositivo.</p>
       </div>
       <p class="set-note" data-i18n="set_scope"></p>
+      <p class="set-note app-ver"></p>
     </div>
   </div>
 
@@ -1295,9 +1327,9 @@ a:focus-visible,button:focus-visible,.data-card:focus-visible,.hub-item:focus-vi
 </div>
 
 
-<script src="jspdf.umd.min.js"></script>
-<script src="app.js"></script>
-<script>if(location.protocol.indexOf('http')===0 && 'serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js').catch(function(){});});}</script>
+<script src="jspdf.umd.min.js?v=19"></script>
+<script src="app.js?v=19"></script>
+<script>if(location.protocol.indexOf('http')===0 && 'serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).catch(function(){});});}</script>
 
 </body>
 </html>

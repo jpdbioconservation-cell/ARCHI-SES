@@ -258,10 +258,11 @@ function reopenRecord(id){
   document.getElementById('f-etiqueta').value=r.etiqueta||'';
   document.getElementById('f-local').value=r.local||'';
   document.getElementById('f-fecha').value=r.fecha||'';
+  document.getElementById('f-evaluador').value=r.evaluador||''; applyProfile();
   fotoList=(r.fotos&&r.fotos.slice())||(r.foto?[r.foto]:[]); renderFotoGallery();
   lastGeo=r.geo||null;
   for(const k in ANS) delete ANS[k]; lastResult=null;
-  onAnswer(); go('eval');
+  onAnswer(); go('eval'); lastSaved=null; dirty=false;
   toast(t('reopened'));
 }
 function renderFotoGallery(){
@@ -643,13 +644,7 @@ document.getElementById('pvGo').onclick=()=>{
 
 document.getElementById('newBtn').onclick=()=>{
   if(!confirm(t('confirm_new'))) return;
-  for(const k in ANS) delete ANS[k];
-  fotoList=[]; lastGeo=null; editingId=null; lastResult=null;
-  document.querySelectorAll('input,textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
-  renderFotoGallery();
-  setToday();
-  renderAllChips(); onAnswer(); renderResult();
-  if(typeof dirty!=='undefined') dirty=false;
+  resetEvalForm();
   go('eval'); toast(t('new_eval'));
 };
 
@@ -705,29 +700,37 @@ function getStore(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||'[]'); 
 function setStore(a){ try{ localStorage.setItem(LSKEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
 
 function saveAssessment(){
-  if(!lastResult){ return; }
+  if(!lastResult){ return false; }
   const sp=currentSpecies();
   const localTxt=document.getElementById('f-local').value||'';
   let geo=lastGeo;
   if(!geo){ const m=localTxt.match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); if(m) geo={lat:parseFloat(m[1]),lon:parseFloat(m[2])}; }
+  const _tag=(document.getElementById('f-etiqueta').value||'').trim(), _fec=document.getElementById('f-fecha').value||'';
+  // volver a guardar lo mismo (o corregir el mismo árbol del mismo día) actualiza la ficha en vez de duplicarla
+  const same = lastSaved && (!dirty || (_tag && lastSaved.tag===_tag && lastSaved.sp===sp.n && lastSaved.fecha===_fec));
   const rec={
-    id: editingId || Date.now(),
+    id: editingId || (same ? lastSaved.id : Date.now()),
     code:lastResult.code, hex:lastResult.st.hex, name:lastResult.st.name, stage:lastResult.stageName,
     stateKey:lastResult.stateKey,
     especie:sp.n, etiqueta:document.getElementById('f-etiqueta').value||'',
     local:localTxt,
     fecha:document.getElementById('f-fecha').value||'',
+    evaluador:document.getElementById('f-evaluador').value||'',
     geo: geo||null,
     fotos: fotoList.slice(), foto: fotoList[0]||'',
   };
   const write=(fotos)=>{
     let arr=getStore().filter(x=>x.id!==rec.id);   // si es edición, sustituye
     arr.unshift(fotos?rec:Object.assign({},rec,{fotos:[],foto:''}));
-    return setStore(arr.slice(0,50));
+    return setStore(arr);
   };
-  if(write(true)){ editingId=null; toast(t('t_saved')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder(); return; }
-  if(write(false)){ editingId=null; toast(t('t_nospace')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder(); }
-  else toast(t('t_nosave'));
+  const full=write(true);
+  if(full || write(false)){
+    lastSaved={id:rec.id, tag:_tag, sp:sp.n, fecha:_fec}; editingId=null; dirty=false;
+    toast(t(full?'t_saved':'t_nospace')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder();
+    return true;
+  }
+  toast(t('t_nosave')); return false;
 }
 
 function generateBatchPDF(){
@@ -756,7 +759,7 @@ function generateBatchPDF(){
     para(t('r_def'), s.def); para(t('r_evol'), s.evol);
     if(s.rec&&s.rec.length){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(t('r_rec').toUpperCase(),M,y); y+=4.5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40); s.rec.forEach(x=>{ doc.splitTextToSize('•  '+x, W-2*M).forEach(l=>{doc.text(l,M,y);y+=4.8;}); }); y+=3; }
     doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
-    [['Localización',r.local],['Fecha',r.fecha]].filter(x=>x[1]).forEach(f=>{ doc.setFontSize(9.5); doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', M, y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.text(String(f[1]), M+35, y); y+=6; });
+    [['Localización',r.local],['Fecha',r.fecha],['Evaluador/a',r.evaluador]].filter(x=>x[1]).forEach(f=>{ doc.setFontSize(9.5); doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', M, y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.text(String(f[1]), M+35, y); y+=6; });
     const fl=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
     if(fl.length){ y+=2; const cw=(W-2*M-4)/2; let c2=0, rowH=0; fl.slice(0,4).forEach(f=>{ try{ const pr=doc.getImageProperties(f); const ih=Math.min(46,cw*pr.height/pr.width); const iw=ih*pr.width/pr.height; if(y+ih>272)return; const x=M+c2*(cw+4); doc.addImage(f,'JPEG',x,y,Math.min(cw,iw),ih); rowH=Math.max(rowH,ih); c2++; if(c2===2){c2=0;y+=rowH+4;rowH=0;} }catch(e){} }); if(c2===1)y+=rowH+4; }
     doc.setFontSize(6.6); doc.setTextColor(150,158,140);
@@ -1594,10 +1597,10 @@ function exportInventoryCSV(){
 function exportHistoryCSV(){
   const rows=getStore();
   const cols=['id','fecha','etiqueta','especie','code','name','stage','local'];
-  const head=['fecha','etiqueta','especie','codigo','estado','estadio','localizacion'];
+  const head=['fecha','etiqueta','especie','codigo','estado','estadio','localizacion','evaluador'];
   const q=s=>{ s=String(s==null?'':s).replace(/"/g,'""'); return /[",;\n]/.test(s)?'"'+s+'"':s; };
   const lines=[head.join(';')];
-  rows.forEach(r=>{ lines.push([r.fecha,r.etiqueta,r.especie,r.code,r.name,r.stage,r.local].map(q).join(';')); });
+  rows.forEach(r=>{ lines.push([r.fecha,r.etiqueta,r.especie,r.code,r.name,r.stage,r.local,r.evaluador].map(q).join(';')); });
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   const url=URL.createObjectURL(blob); const a=document.createElement('a');
   a.href=url; a.download='ARCHI_historial_'+new Date().toISOString().slice(0,10)+'.csv';
@@ -1614,7 +1617,7 @@ function importHistory(file){
       // fusionar por id, mantener los más recientes primero
       const cur=getStore(); const byId={};
       cur.concat(items).forEach(r=>{ if(r&&r.id!=null) byId[r.id]=r; });
-      const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,50);
+      const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0));
       if(setStore(merged)){ toast(t('t_imported')); renderHistory(); }
       else toast(t('t_nosave'));
     }catch(e){ toast(t('t_impfail')); }
@@ -2014,6 +2017,16 @@ Object.assign(T.fr,{ prof_title:"Votre profil", prof_edit:"Modifier le nom / l'o
   prof_help:"Votre nom ou celui de votre organisation apparaîtra dans le message d'accueil et sera utilisé par défaut comme évaluateur dans les rapports. Conservé uniquement sur cet appareil." });
 Object.assign(T.de,{ prof_title:"Ihr Profil", prof_edit:"Name / Organisation bearbeiten", prof_save:"Speichern", prof_saved:"Profil gespeichert", greet_tap:"Tippen, um Ihren Namen oder Ihre Organisation hinzuzufügen",
   prof_help:"Ihr Name oder der Ihrer Organisation erscheint in der Startbegrüßung und wird in Berichten standardmäßig als Bewerter verwendet. Nur auf diesem Gerät gespeichert." });
+
+/* ---- v19 ---- */
+Object.assign(T.es,{ inv_total:"diagnósticos", hist_sub:"Agrupados por árbol. Con la misma etiqueta en fechas distintas verás su seguimiento en el tiempo.", set_scope:"Interfaz, claves, glosario y resultados en 4 idiomas. En las claves se muestra además el texto en francés de la guía." });
+Object.assign(T.en,{ inv_total:"diagnoses", set_scope:"Interface, keys, glossary and results in 4 languages. The keys also show the French text of the guide." });
+Object.assign(T.fr,{ inv_total:"diagnostics", hist_sub:"Regroupés par arbre. Avec la même étiquette à des dates différentes, vous verrez son suivi dans le temps.", set_scope:"Interface, clés, glossaire et résultats en 4 langues. Les clés affichent aussi le texte français du guide." });
+Object.assign(T.de,{ inv_total:"Diagnosen", set_scope:"Oberfläche, Schlüssel, Glossar und Ergebnisse in 4 Sprachen. Die Schlüssel zeigen zusätzlich den französischen Text des Leitfadens." });
+Object.assign(T.es,{ data_stat_trees:"diagnósticos", res_note_html:"<b>Qué hay de nuevo</b> (web del CNPF, consultada el 28-12-2026): la guía de Drénou (2023) sigue siendo la referencia y ahora se descarga gratis. Las 8 claves están también en PDF sueltos (archivos de marzo de 2025; el cedro, de julio), y el n.º 12 de <i>Forêt &amp; Innovation</i> (2025) dedica su dosier a ARCHI. Las claves de esta app son una reconstrucción a partir de la guía: si algo no coincide, vale el PDF oficial. Los enlaces necesitan conexión." });
+Object.assign(T.en,{ data_stat_trees:"diagnoses", res_note_html:"<b>What's new</b> (CNPF website, checked 28 Dec 2026): Drénou's guide (2023) is still the reference and is now a free download. The 8 keys are also available as separate PDFs (files dated March 2025; cedar, July), and issue 12 of <i>Forêt &amp; Innovation</i> (2025) devotes its feature to ARCHI. The keys in this app are a reconstruction from the guide: if anything differs, the official PDF prevails. Links need a connection." });
+Object.assign(T.fr,{ data_stat_trees:"diagnostics", res_note_html:"<b>Nouveautés</b> (site du CNPF, consulté le 28/12/2026) : le guide de Drénou (2023) reste la référence et se télécharge désormais gratuitement. Les 8 clés existent aussi en PDF séparés (fichiers de mars 2025 ; le cèdre, de juillet), et le n° 12 de <i>Forêt &amp; Innovation</i> (2025) consacre son dossier à ARCHI. Les clés de cette app sont une reconstruction à partir du guide : en cas d'écart, le PDF officiel fait foi. Les liens nécessitent une connexion." });
+Object.assign(T.de,{ data_stat_trees:"Diagnosen", res_note_html:"<b>Neuigkeiten</b> (CNPF-Website, abgerufen am 28.12.2026): Drénous Leitfaden (2023) bleibt die Referenz und ist jetzt kostenlos herunterladbar. Die 8 Schlüssel gibt es auch als einzelne PDFs (Dateien von März 2025; Zeder: Juli), und Heft 12 von <i>Forêt &amp; Innovation</i> (2025) widmet ARCHI sein Dossier. Die Schlüssel dieser App sind eine Rekonstruktion nach dem Leitfaden: Bei Abweichungen gilt das offizielle PDF. Die Links benötigen eine Verbindung." });
 
 /* ---- traducción de los chips (QOPTS) ---- */
 const QOPTS_TR = {
@@ -3261,7 +3274,7 @@ function confirmImport(){
   if(!_impPending){ return; }
   const cur=getStore(); const byId={};
   cur.concat(_impPending).forEach(r=>{ if(r&&r.id!=null) byId[r.id]=r; });
-  const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,50);
+  const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0));
   if(setStore(merged)){ toast(t('t_imported')); renderHistory(); renderDataStats(); }
   else toast(t('t_nosave'));
   cancelImport();
@@ -3272,49 +3285,45 @@ function cancelImport(){
 }
 
 /* ---- Recursos oficiales (enlaces reales verificados) ---- */
-const RES_LINKS = [
-  { ic:'CNPF', url:'https://www.cnpf.fr/archi',
-    t:{es:'CNPF — Página oficial de la método ARCHI',en:'CNPF — Official ARCHI method page',fr:'CNPF — Page officielle de la méthode ARCHI',de:'CNPF — Offizielle ARCHI-Methodenseite'},
-    m:{es:'Centre National de la Propriété Forestière. Punto de entrada oficial del método y sus claves.',en:'Centre National de la Propriété Forestière. Official entry point for the method and its keys.',fr:'Centre National de la Propriété Forestière. Point d\u0027entrée officiel de la méthode et de ses clés.',de:'Centre National de la Propriété Forestière. Offizieller Einstieg zur Methode und ihren Schlüsseln.'},
-    tag:{es:'Sitio oficial',en:'Official site',fr:'Site officiel',de:'Offizielle Seite'} },
-  { ic:'2023', url:'https://www.cnpf.fr/archi',
-    t:{es:'Guía oficial — Évaluer la vitalité des arbres (2023)',en:'Official guide — Évaluer la vitalité des arbres (2023)',fr:'Guide officiel — Évaluer la vitalité des arbres (2023)',de:'Offizieller Leitfaden — Évaluer la vitalité des arbres (2023)'},
-    m:{es:'Drénou, C. (2023). Guía de uso de la método ARCHI. CNPF-IDF, 64 p. Referencia principal de esta herramienta.',en:'Drénou, C. (2023). ARCHI method user guide. CNPF-IDF, 64 p. Main reference for this tool.',fr:'Drénou, C. (2023). Guide d\u0027utilisation de la méthode ARCHI. CNPF-IDF, 64 p. Référence principale de cet outil.',de:'Drénou, C. (2023). Anwenderleitfaden der ARCHI-Methode. CNPF-IDF, 64 S. Hauptreferenz dieses Werkzeugs.'},
-    tag:{es:'Guía · referencia',en:'Guide · reference',fr:'Guide · référence',de:'Leitfaden · Referenz'} },
-  { ic:'2024', url:'https://oppla.eu/resource/archi-method-tool-diagnosing-vitality-trees',
-    t:{es:'Ficha de difusión FOREST4EU (2024)',en:'FOREST4EU dissemination factsheet (2024)',fr:'Fiche de diffusion FOREST4EU (2024)',de:'FOREST4EU-Informationsblatt (2024)'},
-    m:{es:'B. Chapelet y B. Snoussi (CNPF). «The ARCHI method: a tool for diagnosing the vitality of trees», Oppla/NetworkNature, oct. 2024.',en:'B. Chapelet & B. Snoussi (CNPF). "The ARCHI method: a tool for diagnosing the vitality of trees", Oppla/NetworkNature, Oct. 2024.',fr:'B. Chapelet et B. Snoussi (CNPF). « The ARCHI method: a tool for diagnosing the vitality of trees », Oppla/NetworkNature, oct. 2024.',de:'B. Chapelet & B. Snoussi (CNPF). „The ARCHI method: a tool for diagnosing the vitality of trees", Oppla/NetworkNature, Okt. 2024.'},
-    tag:{es:'Novedad · difusión',en:'New · outreach',fr:'Nouveauté · diffusion',de:'Neu · Verbreitung'} },
-  { ic:'PDF', url:'https://oppla.eu/sites/default/files/uploads/factsheetithub33.pdf',
-    t:{es:'Ficha FOREST4EU (PDF descargable)',en:'FOREST4EU factsheet (downloadable PDF)',fr:'Fiche FOREST4EU (PDF téléchargeable)',de:'FOREST4EU-Infoblatt (PDF zum Download)'},
-    m:{es:'Documento PDF de la ficha anterior, alojado en Oppla.',en:'PDF of the factsheet above, hosted on Oppla.',fr:'PDF de la fiche ci-dessus, hébergé sur Oppla.',de:'PDF des obigen Infoblatts, auf Oppla gehostet.'},
-    tag:{es:'Descargable',en:'Download',fr:'Téléchargeable',de:'Download'} },
-  { ic:'INRAE', url:'https://in-sylva-france.hub.inrae.fr/media/files/flyer-archi',
-    t:{es:'Folleto de presentación ARCHI (IN-SYLVA / INRAE)',en:'ARCHI presentation flyer (IN-SYLVA / INRAE)',fr:'Dépliant de présentation ARCHI (IN-SYLVA / INRAE)',de:'ARCHI-Präsentationsflyer (IN-SYLVA / INRAE)'},
-    m:{es:'Síntesis divulgativa del método en la plataforma IN-SYLVA France (INRAE).',en:'Outreach summary of the method on the IN-SYLVA France platform (INRAE).',fr:'Synthèse de vulgarisation de la méthode sur la plateforme IN-SYLVA France (INRAE).',de:'Populärwissenschaftliche Zusammenfassung auf der Plattform IN-SYLVA France (INRAE).'},
-    tag:{es:'Folleto',en:'Flyer',fr:'Dépliant',de:'Flyer'} },
-  { ic:'Libro', url:'https://www.editions-ulmer.fr/',
-    t:{es:'Libro — Face aux arbres (Drénou, Ulmer)',en:'Book — Face aux arbres (Drénou, Ulmer)',fr:'Livre — Face aux arbres (Drénou, Ulmer)',de:'Buch — Face aux arbres (Drénou, Ulmer)'},
-    m:{es:'Drénou, C. (2019). Face aux arbres. Apprendre à les observer pour les comprendre. Éd. Ulmer. Fundamento de la lectura arquitectónica.',en:'Drénou, C. (2019). Face aux arbres. Éd. Ulmer. Foundation of the architectural reading of trees.',fr:'Drénou, C. (2019). Face aux arbres. Apprendre à les observer pour les comprendre. Éd. Ulmer. Fondement de la lecture architecturale.',de:'Drénou, C. (2019). Face aux arbres. Éd. Ulmer. Grundlage der architektonischen Lesart der Bäume.'},
-    tag:{es:'Libro',en:'Book',fr:'Livre',de:'Buch'} },
-  { ic:'Art.', url:'https://doi.org/10.1093/aob/mcl260',
-    t:{es:'Base científica — Barthélémy & Caraglio (2007)',en:'Scientific basis — Barthélémy & Caraglio (2007)',fr:'Base scientifique — Barthélémy & Caraglio (2007)',de:'Wissenschaftliche Basis — Barthélémy & Caraglio (2007)'},
-    m:{es:'«Plant architecture: a dynamic, multilevel and comprehensive approach…». Annals of Botany 99(3):375-407.',en:'"Plant architecture: a dynamic, multilevel and comprehensive approach…". Annals of Botany 99(3):375-407.',fr:'« Plant architecture: a dynamic, multilevel and comprehensive approach… ». Annals of Botany 99(3):375-407.',de:'„Plant architecture: a dynamic, multilevel and comprehensive approach…". Annals of Botany 99(3):375-407.'},
-    tag:{es:'Artículo · DOI',en:'Article · DOI',fr:'Article · DOI',de:'Artikel · DOI'} },
+const CNPF_F='https://www.cnpf.fr/sites/socle/files/';
+/* t / m / g: texto único o {es,en,fr,de}. Enlaces comprobados el 28-12-2026. */
+const RES_GROUPS = [
+ { g:{es:'Lo esencial',en:'Essentials',fr:"L'essentiel",de:'Das Wichtigste'}, items:[
+  {ic:'CNPF',u:'https://www.cnpf.fr/archi',t:{es:'Página oficial del método ARCHI',en:'Official ARCHI method page',fr:'Page officielle de la méthode ARCHI',de:'Offizielle Seite der ARCHI-Methode'},m:{es:'CNPF. Guías, claves, vídeos y formación.',en:'CNPF. Guides, keys, videos and training.',fr:'CNPF. Guides, clés, vidéos et formations.',de:'CNPF. Leitfäden, Schlüssel, Videos und Kurse.'}},
+  {ic:'PDF',u:CNPF_F+'2025-02/Guide%20archi_bdef.pdf',t:{es:'Guía de bolsillo completa (gratis)',en:'Complete pocket guide (free)',fr:'Guide de poche complet (gratuit)',de:'Vollständiger Taschenleitfaden (kostenlos)'},m:"Drénou C., 2023. Évaluer la vitalité des arbres. CNPF-IDF, 64 p."},
+  {ic:'7 €',u:'https://librairie.cnpf.fr/produit/446/9782916525907/evaluer-la-vitalite-des-arbres',t:{es:'La misma guía, impresa',en:'The same guide, printed',fr:'Le même guide, imprimé',de:'Derselbe Leitfaden, gedruckt'},m:'librairie.cnpf.fr · 10,5 × 14,8 cm'},
+  {ic:'▶',u:'https://www.youtube.com/playlist?list=PLluS62exqjS4umkIjhDxvrprwKtcZ9szv',t:{es:'20 vídeos cortos sobre los DMA',en:'20 short videos on the DMA',fr:'20 courtes vidéos sur les DMA',de:'20 kurze Videos zu den DMA'},m:'Christophe Drénou / CNPF-IDF · Arnaud Keil / Ver de Terre Production'} ]},
+ { g:{es:'Las 8 claves oficiales (PDF)',en:'The 8 official keys (PDF)',fr:'Les 8 clés officielles (PDF)',de:'Die 8 offiziellen Schlüssel (PDF)'}, items:[
+  {ic:'1',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PLATANE.pdf',t:{es:'Plátano',en:'Plane',fr:'Platane',de:'Platane'}},
+  {ic:'2',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHENES%20HETRE.pdf',t:{es:'Robles, encina, alcornoque y haya',en:'Oaks and beech',fr:'Chênes et hêtre',de:'Eichen und Buche'}},
+  {ic:'3',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHATAIGNIER.pdf',t:{es:'Castaño',en:'Sweet chestnut',fr:'Châtaignier',de:'Edelkastanie'}},
+  {ic:'4',u:CNPF_F+'2025-07/Clef%20ARCHI%20C%C3%A8dre-version%20guide%20de%20poche.pdf',t:{es:'Cedro del Atlas',en:'Atlas cedar',fr:"Cèdre de l'Atlas",de:'Atlaszeder'}},
+  {ic:'5',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PINS.pdf',t:{es:'Pinos',en:'Pines',fr:'Pins',de:'Kiefern'}},
+  {ic:'6',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20SAPIN%20PECTINE.pdf',t:{es:'Abeto blanco',en:'Silver fir',fr:'Sapin pectiné',de:'Weißtanne'}},
+  {ic:'7',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20DOUGLAS.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}},
+  {ic:'8',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20EPICEA.pdf',t:{es:'Pícea común',en:'Norway spruce',fr:'Épicéa commun',de:'Gemeine Fichte'}} ]},
+ { g:{es:'Guías de uso por especie (PDF)',en:'Species user guides (PDF)',fr:"Guides d'utilisation par essence (PDF)",de:'Leitfäden nach Baumart (PDF)'}, items:[
+  {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Chene%20Liege%20France.pdf',t:{es:'Alcornoque',en:'Cork oak',fr:'Chêne-liège',de:'Korkeiche'}},
+  {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-P%20Maritime.pdf',t:{es:'Pino marítimo',en:'Maritime pine',fr:'Pin maritime',de:'Seekiefer'}},
+  {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Douglas.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}} ]},
+ { g:{es:'Artículos y libros',en:'Articles and books',fr:'Articles et livres',de:'Artikel und Bücher'}, items:[
+  {ic:'2025',u:CNPF_F+'2025-03/Article%20Archi%20EN_FI12_2025.pdf',t:'The ARCHI method, a key to understanding trees',m:'Drénou C., 2025. Forêt & Innovation n° 12 (EN).'},
+  {ic:'2023',u:CNPF_F+'2025-03/2023-FI_n%C2%B01_p46-50.pdf',t:'La méthode ARCHI a 12 ans',m:'Drénou C., 2023. Forêt & Innovation n° 1, p. 46-50.'},
+  {ic:'2015',u:CNPF_F+'2025-03/2015-333_351_Lebourgeois.pdf',t:{es:'Validación del método ARCHI',en:'Validation of the ARCHI method',fr:'Validation de la méthode ARCHI',de:'Validierung der ARCHI-Methode'},m:'Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015. Revue Forestière Française, p. 333-351.'},
+  {ic:'2014',u:CNPF_F+'2022-06/garance_voyageuse_1_1.pdf',t:'Du gourmand au suppléant',m:'Drénou C., 2014. La Garance voyageuse n° 105.'},
+  {ic:'2024',u:'https://oppla.eu/sites/default/files/old_files/uploads/factsheetithub33.pdf',t:'The ARCHI method: a tool for diagnosing the vitality of trees',m:'Chapelet B., Snoussi B. (CNPF), 2024. FOREST4EU / Oppla.'},
+  {ic:'2019',u:'https://www.editions-ulmer.fr/',t:'Face aux arbres',m:'Drénou C., 2019. Ulmer, 184 p.'},
+  {ic:'2007',u:'https://doi.org/10.1093/aob/mcl260',t:'Plant architecture: a dynamic, multilevel and comprehensive approach…',m:'Barthélémy D., Caraglio Y., 2007. Annals of Botany 99(3):375-407.'} ]},
 ];
 function renderResources(){
   const el=document.getElementById('resList'); if(!el) return;
-  const L=LANG;
-  el.innerHTML = RES_LINKS.map(r=>`
-    <a class="res-card" href="${r.url}" target="_blank" rel="noopener noreferrer">
+  const L=x=>!x?'':(typeof x==='string'?x:(x[LANG]||x.es));
+  el.innerHTML = RES_GROUPS.map(g=>`<div class="hub-sec-h">${L(g.g)}</div>`+g.items.map(r=>`
+    <a class="res-card" href="${r.u}" target="_blank" rel="noopener noreferrer">
       <span class="rc-ic">${r.ic}</span>
-      <span class="rc-tx">
-        <b>${(r.t[L]||r.t.es)}</b>
-        <span class="rc-meta">${(r.m[L]||r.m.es)}</span>
-        <span class="rc-tag">${(r.tag[L]||r.tag.es)}</span>
-      </span>
+      <span class="rc-tx"><b>${L(r.t)}</b>${r.m?`<span class="rc-meta">${L(r.m)}</span>`:''}</span>
       <span class="rc-ext"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></span>
-    </a>`).join('');
+    </a>`).join('')).join('');
   const note=document.getElementById('resNote');
   if(note) note.innerHTML = t('res_note_html');
 }
@@ -3322,6 +3331,7 @@ function renderResources(){
 /* =======================================================================
    v17 — ventana de Inicio, botón casa, detalle de diagnóstico, confirmaciones
    ======================================================================= */
+let lastSaved=null;         // última ficha guardada desde este formulario
 let dirty=false;            // ¿hay un diagnóstico en curso sin guardar?
 let _welcomeFirstRun=false; // la bienvenida se abrió en el primer arranque
 let detailId=null;          // id del diagnóstico mostrado en el detalle
@@ -3329,8 +3339,12 @@ function markDirty(){ dirty=true; }
 
 function resetEvalForm(){
   for(const k in ANS) delete ANS[k];
-  fotoList=[]; lastGeo=null; editingId=null; lastResult=null;
-  document.querySelectorAll('#view-eval input, #view-eval textarea, #view-eval select').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
+  fotoList=[]; lastGeo=null; editingId=null; lastResult=null; lastSaved=null;
+  document.querySelectorAll('#view-eval input, #view-eval textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
+  const _sp=document.getElementById('f-especie'); if(_sp) _sp.selectedIndex=0;
+  if(typeof refreshContornoOpts==='function') refreshContornoOpts();
+  if(typeof refreshSpeciesContext==='function') refreshSpeciesContext();
+  if(typeof applyProfile==='function') applyProfile();   // el nombre del perfil vuelve al campo Evaluador/a
   if(typeof renderFotoGallery==='function') renderFotoGallery();
   if(typeof setToday==='function') setToday();
   if(typeof renderAllChips==='function') renderAllChips();
@@ -3407,7 +3421,7 @@ function renderRecordDetail(r){
   const def=st&&st.def?st.def:''; const evol=st&&st.evol?st.evol:''; const recs=(st&&st.rec)||[];
   const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
   const fotos=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
-  const meta=[[t('det_species'), r.especie],[t('det_tag'), r.etiqueta],[t('det_loc'), r.local],[t('det_date'), r.fecha]].filter(x=>x[1]);
+  const meta=[[t('det_species'), r.especie],[t('det_tag'), r.etiqueta],[t('det_loc'), r.local],[t('det_date'), r.fecha],[t('lbl_evaluador'), r.evaluador]].filter(x=>x[1]);
   body.innerHTML = `
     <div class="rcard">
       <div class="rcard-top" style="background:${col}">
@@ -3461,7 +3475,7 @@ init();
   on('iniSeeAll','onclick',()=>{ closeInicio(); go('history'); });
   on('iniSet','onclick',()=>{ if(typeof openSettings==='function') openSettings(); });
   // hoja de salida
-  on('exitSave','onclick',()=>{ closeExitSheet(); if(lastResult && typeof saveAssessment==='function') saveAssessment(); resetEvalForm(); openInicio(); });
+  on('exitSave','onclick',()=>{ closeExitSheet(); if(lastResult && !saveAssessment()) return; resetEvalForm(); openInicio(); });
   on('exitDiscard','onclick',()=>{ closeExitSheet(); resetEvalForm(); openInicio(); });
   on('exitCancel','onclick',closeExitSheet);
   on('exitX','onclick',closeExitSheet);
@@ -3475,7 +3489,7 @@ init();
   // marcar "sin guardar" ante interacción del usuario en Evaluar
   { const ve=document.getElementById('view-eval');
     if(ve){ ve.addEventListener('input',markDirty); ve.addEventListener('change',markDirty);
-      ve.addEventListener('click',e=>{ if(e.target.closest('.chip,.keyopt,.keygo')) markDirty(); }); }
+      ve.addEventListener('click',e=>{ if(e.target.closest('button,.chip')) markDirty(); }); }
     const db=document.getElementById('diagBtn'); if(db) db.addEventListener('click',markDirty);
   }
   // primer arranque: al aceptar la bienvenida, ir a Inicio
@@ -3496,16 +3510,17 @@ function openProfile(){
 function closeProfile(){ const el=document.getElementById('profileSheet'); if(el) el.classList.add('hidden'); document.body.style.overflow=''; }
 function saveProfile(){
   const inp=document.getElementById('profName'); const val=inp?(inp.value||'').trim():'';
-  try{ localStorage.setItem('archi_profile', val); }catch(e){}
-  // prefijar evaluador/a si está vacío
-  const ev=document.getElementById('f-evaluador'); if(ev && !ev.value && val) ev.value=val;
+  let prev=''; try{ prev=localStorage.getItem('archi_profile')||''; localStorage.setItem('archi_profile', val); }catch(e){}
+  const ev=document.getElementById('f-evaluador'); if(ev && (!ev.value || ev.value===prev)) ev.value=val;
   // sincronizar con el campo de la bienvenida
   const wn=document.getElementById('welName'); if(wn) wn.value=val;
   closeProfile();
   if(typeof renderInicio==='function') renderInicio();
   if(typeof toast==='function') toast(t('prof_saved'));
 }
+const APP_VERSION='v19';
 (function wireV18(){
+  document.querySelectorAll('.app-ver').forEach(e=>{ e.textContent='ARCHI '+APP_VERSION; });
   const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
   on('iniProfile',openProfile);
   on('setProfBtn',()=>{ if(typeof closeSettings==='function') closeSettings(); openProfile(); });
