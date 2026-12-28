@@ -9,8 +9,9 @@
 const SPECIES = [
   {g:"Frondosas con clave ARCHI", items:[
     {n:"Plátano de sombra", sci:"Platanus × hispanica", t:"feuillu", dup:true, key:"platane"},
-    {n:"Encina", sci:"Quercus ilex", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Alcornoque", sci:"Quercus suber", t:"feuillu", dup:true, key:"chenes", dehesa:true},
+    {n:"Encina", sci:"Quercus ilex", t:"feuillu", dup:true, key:"chenes", dehesa:"Encina de dehesa (podada)"},
+    {n:"Alcornoque", sci:"Quercus suber", t:"feuillu", dup:true, key:"chenes", dehesa:"Alcornoque de dehesa (podado)", tip:"suber"},
+    {n:"Alcornoque de dehesa (podado)", sci:"Quercus suber", t:"feuillu", dup:true, key:"dehesa", tip:"suber"},
     {n:"Roble común / carballo", sci:"Quercus robur", t:"feuillu", dup:true, key:"chenes"},
     {n:"Roble albar", sci:"Quercus petraea", t:"feuillu", dup:true, key:"chenes"},
     {n:"Roble pubescente", sci:"Quercus pubescens", t:"feuillu", dup:true, key:"chenes"},
@@ -18,7 +19,7 @@ const SPECIES = [
     {n:"Castaño", sci:"Castanea sativa", t:"feuillu", dup:true, key:"chataignier"},
   ]},
   {g:"Coníferas con clave ARCHI", items:[
-    {n:"Pino marítimo / resinero", sci:"Pinus pinaster", t:"conifere", dup:false, ded:true, key:"pins"},
+    {n:"Pino marítimo / resinero", sci:"Pinus pinaster", t:"conifere", dup:false, ded:true, key:"pins", tip:"pinaster"},
     {n:"Pino silvestre", sci:"Pinus sylvestris", t:"conifere", dup:false, ded:true, key:"pins"},
     {n:"Pino laricio / salgareño", sci:"Pinus nigra", t:"conifere", dup:false, ded:true, key:"pins"},
     {n:"Pino negro", sci:"Pinus uncinata", t:"conifere", dup:false, ded:true, key:"pins"},
@@ -28,6 +29,7 @@ const SPECIES = [
     {n:"Pícea / abeto rojo", sci:"Picea abies", t:"conifere", dup:false, key:"epicea"},
   ]},
   {g:"Con la clave de una especie próxima", items:[
+    {n:"Encina de dehesa (podada)", sci:"Quercus ilex", t:"feuillu", dup:true, key:"dehesa", prox:true},
     {n:"Melojo / rebollo", sci:"Quercus pyrenaica", t:"feuillu", dup:true, key:"chenes", prox:true},
     {n:"Quejigo", sci:"Quercus faginea", t:"feuillu", dup:true, key:"chenes", prox:true},
     {n:"Roble americano", sci:"Quercus rubra", t:"feuillu", dup:true, key:"chenes", prox:true},
@@ -52,7 +54,7 @@ const QOPTS = {
     {v:"natural", l:"Natural / libre"},
     {v:"semilibre", l:"Semilibre"},
     {v:"arquitecturada", l:"Arquitecturada", s:"cabeza de gato, topiaria"},
-    {v:"desmochada", l:"Desmochada", s:"étêtée"},
+    {v:"desmochada", l:"Desmochada", s:"cima cortada"},
   ],
   vivo:[{v:"si",l:"Sí"},{v:"no",l:"No"}],
   racines:[{v:"si",l:"Sí → Colonia"},{v:"no",l:"No"}],
@@ -89,7 +91,7 @@ const QOPTS = {
   suppl:[
     {v:"ninguno",l:"Ninguno o casi"},
     {v:"orto_plagio",l:"Ortótropos y/o plagiótropos con ramificación normal"},
-    {v:"ageotropos",l:"Mayoría agéotropos (finos, en ramillete)"},
+    {v:"ageotropos",l:"Mayoría ageótropos (finos, en ramillete)"},
   ],
   estructura:[
     {v:"no",l:"Presentes pero no jerarquizados"},
@@ -106,8 +108,8 @@ const STATES = {
     rec:["Sin intervención justificada por motivos de vitalidad.","Gestión de rutina y seguimiento."]},
   estresado:{code:"S", name:"Estresado", color:"var(--estresado)", hex:"#CE8A1E",
     def:"La arquitectura se aparta de la norma sin que pueda pronunciarse sobre su futuro (restauración o degradación).",
-    evol:"Situación de espera: puede evolucionar hacia la resiliencia o hacia el decaimiento. Requiere re-evaluación en 2–3 años.",
-    rec:["Re-evaluar ARCHI en 2–3 años para conocer la trayectoria.","Investigar causas con diagnósticos complementarios.","Evitar intervenciones que aumenten el estrés."]},
+    evol:"Situación de espera: puede evolucionar hacia la resiliencia o hacia el decaimiento. Conviene darle unos años y repetir la valoración.",
+    rec:["Repetir ARCHI para conocer la trayectoria (las guías CNPF-IML proponen un seguimiento de 3 a 5 años).","Investigar causas con diagnósticos complementarios.","Evitar intervenciones que aumenten el estrés."]},
   resiliente:{code:"R", name:"Resiliente", color:"var(--resiliente)", hex:"#1C8A99",
     def:"La arquitectura muestra una dinámica de retorno a la normalidad tras haber sufrido contingencias, mediante suplentes jerarquizados.",
     evol:"Trayectoria favorable de restauración. Un único suplente ortótropo puede bastar para restaurar la integridad del árbol.",
@@ -121,7 +123,7 @@ const STATES = {
     evol:"Evolución lenta y compartimentada. La parte baja viable puede persistir largo tiempo.",
     rec:["Seguimiento de la parte alta decadente (riesgo de caída de ramas).","Valorar gestión de tocones y madera muerta.","Diagnóstico complementario de las zonas activas."]},
   irreversible:{code:"I", name:"Decaimiento irreversible", color:"var(--irreversible)", hex:"#B23A2E",
-    def:"Arquitectura degradada que ha alcanzado un punto de no retorno: ramificación empobrecida generalizada y suplentes ausentes o mayoritariamente agéotropos.",
+    def:"Arquitectura degradada que ha alcanzado un punto de no retorno: ramificación empobrecida generalizada y suplentes ausentes o mayoritariamente ageótropos.",
     evol:"Sin retorno a la normalidad. La duración de vida depende de la evolución de las condiciones ambientales.",
     rec:["Priorizar el análisis de riesgos y la seguridad del entorno.","Valorar conservación como hábitat (dendromicrohábitats) si el contexto lo permite.","Planificar sustitución si hay personas o bienes expuestos."]},
   senescente:{code:"Sn", name:"Senescente", color:"var(--senescente)", hex:"#5C6B7A",
@@ -144,7 +146,7 @@ const STAGES = {
 };
 
 const DMA = [
-  {zone:"Copa (houppier)", items:[
+  {zone:"Copa", items:[
     {n:"Contorno de la copa", fr:"Contour du houppier", c:"#2E7D46",
      d:"El contorno evoluciona con la ontogénesis: piramidal (joven) → redondeado (adulto) → coliflor (maduro) → disgregado (senescente) en frondosas; piramidal → domo → meseta en cepillo → meseta aplanada en pinos y cedros.",
      b:"En especies que no duplican su arquitectura (piceas, abetos, secuoyas) el contorno varía poco a lo largo de la vida.",
@@ -154,26 +156,26 @@ const DMA = [
      b:"Cuente a lo largo de varias ramas maestras y compare con árboles vecinos para descartar horquillas accidentales.",
      stages:["joven","adulto","maduro","senescente"]},
     {n:"Fructificación", fr:"Fructification", c:"#2E7D46",
-     d:"Anecdótica en jóvenes, en retiro de la zona vegetativa en adultos, invade la copa en maduros y se rarifica en senescentes. Precoz en suplentes agéotropos.",
-     b:"Los decaimientos irreversibles, con fuerte población de agéotropos, suelen ir asociados a fructificación abundante.",
+     d:"Anecdótica en jóvenes, por detrás de la zona vegetativa en adultos, invade la copa en maduros y se vuelve escasa en senescentes. Precoz en suplentes ageótropos.",
+     b:"Los decaimientos irreversibles, con fuerte población de ageótropos, suelen ir asociados a fructificación abundante.",
      stages:["adulto","maduro"]},
     {n:"Mortalidad anormal", fr:"Mortalité anormale", c:"#CE8A1E",
-     d:"Mortalidad cuya causa no es ni la competencia por la luz ni el envejecimiento natural, observada en la copa fuera de competencia.",
-     b:"Una fuerte mortalidad anormal no implica siempre decaimiento irreversible; este se reconoce sobre todo por la ramificación empobrecida generalizada y los suplentes agéotropos.",
+     d:"Mortalidad cuya causa no es ni la competencia por la luz ni el envejecimiento natural, observada en la copa sin competencia.",
+     b:"Una fuerte mortalidad anormal no implica siempre decaimiento irreversible; este se reconoce sobre todo por la ramificación empobrecida generalizada y los suplentes ageótropos.",
      stages:["estresado","resiliente"], physio:true},
     {n:"Desviación horizontal del tronco", fr:"Déviation horizontale du tronc", c:"#CE8A1E",
      d:"Inducida por condiciones desfavorables (falta de luz, trasplante difícil, compactación, viento unidireccional). Situación de espera, reversible si un suplente ortótropo o un eje desdiferenciado releva el tronco.",
      b:"No confundir con una reorientación fototrópica pasajera ni con las copas en meseta de pinos y cedros.",
      stages:["estresado"], physio:true},
   ]},
-  {zone:"Ramas (branches)", items:[
+  {zone:"Ramas", items:[
     {n:"Ramas verticales y rectilíneas", fr:"Branches verticales et rectilignes", c:"#2E7D46",
-     d:"Ramas somitales verticales y rectas → dinámica de crecimiento en altura (adulto). En caso contrario → maduro o senescente.",
+     d:"Ramas de la cima verticales y rectas → dinámica de crecimiento en altura (adulto). En caso contrario → maduro o senescente.",
      b:"Cruzar con el nº de horquillas maestras confirma el diagnóstico ontogénico. Inoperante en formas desmochadas o arquitecturadas.",
      stages:["adulto"]},
-    {n:"Arcures", fr:"Arcures", c:"#2E7D46",
+    {n:"Arcadas (ejes arqueados)", fr:"Arcures", c:"#2E7D46",
      d:"Sistemas de ejes naturalmente curvados hacia abajo y superpuestos. Aparecen primero en ramas bajas (maduro) y se generalizan hasta la cima (senescente).",
-     b:"Las arcures viven mucho tiempo; protegen el tronco del sol y, en algunas especies, pueden acodar al alcanzar el suelo.",
+     b:"Las arcadas viven mucho tiempo; protegen el tronco del sol y, en algunas especies, pueden acodar al alcanzar el suelo.",
      stages:["maduro","senescente"]},
     {n:"Ramificación normal / empobrecida", fr:"Ramification normale et appauvrie", c:"#CE8A1E",
      d:"Empobrecida: eje principal portando directamente ramillas cortas sin ramillas intermedias, o ejes largos no ramificados, o pérdida de dominancia apical.",
@@ -183,34 +185,34 @@ const DMA = [
      d:"Como el tronco pero en plano horizontal/oblicuo, las ramas duplican su arquitectura formando horquillas horizontales para densificar el follaje.",
      b:"En jóvenes frondosas, cuanto más cerca del tronco están las duplicaciones, más inminente es la formación de una horquilla maestra vertical. Útil para podas de formación.",
      stages:["adulto","maduro"]},
-    {n:"Draperies (cortinas de ramillas)", fr:"Draperies", c:"#2E7D46",
+    {n:"Cortinas de ramillas", fr:"Draperies", c:"#2E7D46",
      d:"Conjuntos de generaciones sucesivas de ramillas que se renuevan a lo largo de una rama. Ausentes en la flecha (demasiado joven) y en ramas bajas viejas.",
      b:"En un individuo sano la densidad es tal que el follaje impide ver casi todo el tronco. Presentes en Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga.",
      stages:["adulto","maduro"]},
   ]},
-  {zone:"Árbol entero (réitération)", items:[
+  {zone:"Árbol entero", items:[
     {n:"Suplentes ortótropos", fr:"Suppléants orthotropes", c:"#1C8A99",
      d:"Reiteraciones de crecimiento vertical y simetría radial, gran diámetro y fuerte crecimiento inicial. Corteza joven, base a menudo engrosada.",
      b:"Restauración fisiológica, refuerzo mecánico, reiteración arquitectónica: aun escasos, son determinantes para la resiliencia y la esperanza de vida.",
      stages:["resiliente","descenso"], physio:true},
     {n:"Suplentes plagiótropos", fr:"Suppléants plagiotropes", c:"#1C8A99",
      d:"Simetría bilateral y dirección de crecimiento horizontal a oblicua. Su función principal es reiterar la arquitectura de ramas o ramillas.",
-     b:"Pueden aparecer en cualquier lugar del árbol. En coníferas con draperies nacen en la cara superior de las ramas.",
+     b:"Pueden aparecer en cualquier lugar del árbol. En coníferas con cortinas de ramillas nacen en la cara superior de las ramas.",
      stages:["resiliente","descenso"], physio:true},
-    {n:"Suplentes agéotropos", fr:"Suppléants agéotropes", c:"#B23A2E",
+    {n:"Suplentes ageótropos", fr:"Suppléants agéotropes", c:"#B23A2E",
      d:"Sin simetría ni dirección de crecimiento privilegiada. Ejes finos, poco ramificados, floración precoz, dispuestos en ramillete.",
-     b:"Importa más la calidad que la cantidad: cubierto de agéotropos, un árbol corre el riesgo de bascular hacia el decaimiento irreversible.",
+     b:"Importa más la calidad que la cantidad: cubierto de ageótropos, un árbol corre el riesgo de bascular hacia el decaimiento irreversible.",
      stages:["irreversible"], physio:true},
     {n:"Segunda copa", fr:"Deuxième houppier", c:"#6E59A6",
      d:"Construcción de una copa nueva bajo la copa de origen o encajada en ella, que acaba muriendo. Frecuente al pasar de ambiente forestal a medio abierto.",
-     b:"Para que se desarrolle, los suplentes deben jerarquizarse. Suele conducir a una descenso de cima. Es una forma de resiliencia.",
+     b:"Para que se desarrolle, los suplentes deben jerarquizarse. Suele conducir a un descenso de cima. Es una forma de resiliencia.",
      stages:["descenso","resiliente"], physio:true},
     {n:"Raíces internas", fr:"Racines internes", c:"#3E6E9E",
      d:"Raíces nacidas por encima del suelo en microsuelos de la copa (mantillo entre horquillas, fisuras) y cavidades. Aparecen a menudo en la base de suplentes.",
      b:"Pueden anastomosarse dentro de un tronco hueco y dar un nuevo «tronco»: el árbol evoluciona hacia una colonia potencialmente inmortal.",
      stages:["sano","resiliente","descenso"], physio:true},
   ]},
-  {zone:"Ejes (axes)", items:[
+  {zone:"Ejes", items:[
     {n:"Dominancia apical", fr:"Dominance apicale", c:"#2E7D46",
      d:"Fenómeno por el que un eje principal inhibe sus yemas laterales o crece más que sus ramillas; por extensión, entre ejes próximos.",
      b:"Las dominancias apicales fuertes corresponden a organizaciones jerárquicas. Fuerte sobre los suplentes en árboles resilientes.",
@@ -227,9 +229,9 @@ const DMA = [
      d:"Ejes que cambian de morfología y función (p. ej. una rama plagiótropa que se convierte en estructura ortótropa, o un braquiblasto en macroblasto).",
      b:"En especies incapaces de producir suplentes (muchos pinos), la desdiferenciación de ejes permite relevar las partes rotas, podadas o decadentes.",
      stages:["resiliente","descenso"], physio:true},
-    {n:"Ejes en cordel (ficelles)", fr:"Axes en ficelles", c:"#5C6B7A",
+    {n:"Ejes en hilo (o en cordón)", fr:"Axes en ficelles", c:"#5C6B7A",
      d:"Ejes flexuosos y blandos, de diámetro pequeño y constante, sin ramificación ni fructificación, con brotes anuales muy cortos. Pueden ser muy viejos.",
-     b:"Típicos de las copas en meseta aplanada de los pinos senescentes. En frondosas maduras (plátano, castaño de Indias) las arcures tienden a evolucionar hacia ejes en cordel.",
+     b:"Típicos de las copas en meseta aplanada de los pinos senescentes. En frondosas maduras (plátano, castaño de Indias) las arcadas tienden a evolucionar hacia ejes en hilo.",
      stages:["maduro","senescente"]},
   ]},
 ];
@@ -247,7 +249,8 @@ const REFS = [
   "Drénou C., 2021 — La taille des arbres d'ornement. Architecture, anatomie, techniques. 2ª ed. CNPF-IDF, Paris, 320 p.",
   "Drénou C., 2019 — Face aux arbres, apprendre à les observer pour les comprendre. Ulmer, Paris, 184 p.",
   "Drénou C., Restrepo D., Slater D., 2020 — Demystifying Tree Forks: Vices and Virtues of Forks in Arboriculture. Journal of Botanical Research 3(1), 100–113.",
-  "Drénou C., 2025 — The ARCHI method, a key to understanding trees. Forêt & Innovation 12, 10–24.",
+  "Drénou C., 2025 — La metodología ARCHI, una clave para comprender los árboles (trad. E. Conde Pérez). La Cultura del Árbol 103, 14–25.",
+  "Drénou C., Piazzetta R., 2022 — Guía de utilización del método ARCHI aplicado al alcornoque en la dehesa. CNPF-IDF e Institut Méditerranéen du Liège, 34 p.",
   "Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015 — Caractérisation de la croissance des chênaies pédonculées atlantiques dépérissantes : effets des sécheresses et relation avec l'architecture des houppiers. Revue Forestière Française LXVII(4), 333–351.",
   "Larrieu L., Courbaud B., Drénou C. et al., 2022 — Key factors determining the presence of Tree-related Microhabitats. Forest Ecology and Management 515, 120235.",
   "Bütler R., Lachat T., Krumm F., Kraus D., Larrieu L., 2020 — Guide de poche des dendromicrohabitats. WSL, Birmensdorf, 59 p.",
@@ -408,7 +411,8 @@ function renderResult(){
         <div class="stage-tag">${r.clave?'':t('hyp')+' · '}${r.stageName!=='—'? t('r_stage')+' · '+esc(stg) : t('r_diag')}</div>
         <div class="rcode">${esc(r.code)}</div>
         <div class="rname">${esc(st.name)}</div>
-        <div class="rsub">${esc(sp.n)}${sp.sci&&sp.sci!=='—'?' · <i>'+esc(sp.sci)+'</i>':''}</div>
+        <div class="rsub">${esc(spName(sp.n))}${sp.sci&&sp.sci!=='—'?' · <i>'+esc(sp.sci)+'</i>':''}</div>
+        ${!isOld(r)&&vitTxt(r.stateKey,r.stageName)?`<div class="rvit">${kTx(FORM_T.r_vit)}: <b>${vitTxt(r.stateKey,r.stageName)}</b></div>`:''}
       </div>
       <div class="rcard-body">
         ${(r.stateKey!=='muerto'&&r.stateKey!=='colonia')?`<div class="cycle-wrap">${cycleSVG(r.stateKey==='senescente'?'sano':r.stateKey)}</div>`:''}
@@ -423,7 +427,7 @@ function renderResult(){
     ${isOld(r)?`<p class="note warn">${esc(t('old_note'))}</p>`:''}
     ${!r.clave&&!isOld(r)&&keyForSpecies(sp)?`<p class="note">${esc(t('has_key_note'))}</p>`:''}
 
-    ${sp.nk?`<p class="note"><b>${t('nonkey_warn')}</b> ${esc(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
+    ${sp.nk?`<p class="note"><b>${t('analog_nokey')}</b> ${t('nonkey_caution')}</p>`:''}
     <div class="actions-row">
       <button class="btn dark" id="pdfBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
@@ -477,15 +481,15 @@ function renderDMA(filter=''){
   const stS=(typeof stTr==='function')?stTr:(k=>STATES[k]);
   DMA.forEach(group=>{
     const trItems=group.items.map(it=>({raw:it, tr:trIt(it)}));
-    const items=trItems.filter(o=> !f || ((o.tr.n+o.raw.fr+o.tr.d+o.raw.n).toLowerCase().includes(f)));
+    const items=trItems.filter(o=> !f || ((o.tr.n+o.raw.fr+o.tr.d+o.raw.n+o.tr.b).toLowerCase().includes(f)));
     if(!items.length) return;
     const h=document.createElement('div'); h.className='dma-group-h'; h.textContent=trZone(group.zone); cont.appendChild(h);
     items.forEach(o=>{
       const it=o.raw, tit=o.tr;
       const tags = it.stages.map(s=>{
         const isP = it.physio;
-        const col = isP ? (STATES[s]?STATES[s].hex:'#2E7D46') : '#2E7D46';
-        const name = isP ? (stS(s)?stS(s).name:s) : (STAGES[s]?stg(STAGES[s].name):s);
+        const col = !isP&&STAGES[s] ? '#2E7D46' : STATES[s].hex;
+        const name = STAGES[s]&&!isP ? stg(STAGES[s].name) : stS(s).name;
         return `<span class="tag" style="background:${col}1f; color:${shade(col,-30)}">${name}</span>`;
       }).join('');
       const d=document.createElement('details'); d.className='dma';
@@ -493,7 +497,7 @@ function renderDMA(filter=''){
       d.innerHTML=`
         <summary>
           <span class="dot" style="background:${it.c}"></span>
-          <span class="dma-t"><b>${tit.n}</b><span>${it.fr}</span></span>
+          <span class="dma-t"><b>${tit.n}</b><span><i class="lg">${LANG==='fr'?'ES':'FR'}</i> ${LANG==='fr'?it.n:it.fr}</span></span>
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <div class="dma-body">
@@ -522,10 +526,10 @@ function renderSpecies(){
   const sel=document.getElementById('f-especie'), was=sel.value; sel.innerHTML='';
   { const o=document.createElement('option'); o.value=''; o.textContent=t('sp_pick'); sel.appendChild(o); }
   SPECIES.forEach(grp=>{
-    const og=document.createElement('optgroup'); og.label=grp.g;
+    const og=document.createElement('optgroup'); og.label=spName(grp.g);
     grp.items.forEach(it=>{
       const o=document.createElement('option'); o.value=it.sci+'|'+it.n;
-      o.textContent= it.sci&&it.sci!=='—' ? `${it.n} · ${it.sci}` : it.n;
+      o.textContent= it.sci&&it.sci!=='—'&&it.sci!=='varias' ? `${spName(it.n)} · ${it.sci}` : spName(it.n);
       og.appendChild(o);
     });
     sel.appendChild(og);
@@ -544,11 +548,12 @@ function renderSpecies(){
 function go(view){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   const el=document.getElementById('view-'+view); if(el) el.classList.add('active');
-  const HUBVIEWS=['about','guide','gloss','models','nonkey','data','resources'];
+  const HUBVIEWS=['forms','about','guide','gloss','models','nonkey','data','resources'];
   const activeTab = HUBVIEWS.indexOf(view)>=0 ? 'more' : view;
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===activeTab));
   if(typeof hideGloss==='function') hideGloss();
   if(view==='data'){ renderDataStats(); renderSpace(); }
+  if(view==='forms') renderForms();
   if(view==='resources' && typeof renderResources==='function') renderResources();
   window.scrollTo({top:0,behavior:'instant'});
 }
@@ -568,8 +573,8 @@ document.getElementById('newBtn').onclick=()=>{
    GPS, foto, fecha
    ============================================================ */
 document.getElementById('gpsBtn').onclick=()=>{
-  if(!navigator.geolocation){ toast('Geolocalización no disponible'); return; }
-  toast('Obteniendo posición…');
+  if(!navigator.geolocation){ toast(t('m_nogeo')); return; }
+  toast(t('m_geo'));
   navigator.geolocation.getCurrentPosition(pos=>{
     const {latitude,longitude}=pos.coords;
     lastGeo={lat:latitude, lon:longitude};
@@ -577,8 +582,8 @@ document.getElementById('gpsBtn').onclick=()=>{
     const coords=`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
     const base=f.value.replace(/\s*\(?-?\d{1,3}\.\d{5}, -?\d{1,3}\.\d{5}\)?/g,'').trim();   // una segunda lectura sustituye a la primera
     f.value = base ? base+' ('+coords+')' : coords; dirty=true;
-    toast('Coordenadas añadidas');
-  }, ()=> toast('No se pudo obtener la ubicación'), {enableHighAccuracy:true, timeout:8000});
+    toast(t('m_geook'));
+  }, ()=> toast(t('m_geoko')), {enableHighAccuracy:true, timeout:8000});
 };
 
 document.getElementById('f-foto').onchange=e=>{
@@ -589,7 +594,7 @@ document.getElementById('f-foto').onchange=e=>{
     reader.onload=ev=>{
       const img=new Image();
       img.onload=()=>{
-        if(fotoList.length>=FOTO_MAX){ toast('Máximo '+FOTO_MAX+' fotos'); return; }
+        if(fotoList.length>=FOTO_MAX){ toast(t('m_max')); return; }
         const max=900, sc=Math.min(1,max/Math.max(img.width,img.height));
         const cv=document.createElement('canvas');
         cv.width=img.width*sc; cv.height=img.height*sc;
@@ -634,7 +639,7 @@ function saveFromUI(){
 }
 
 function generateBatchPDF(){
-  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
+  if(!window.jspdf){ toast(t('m_nopdf')); return; }
   const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
   if(!recs.length){ toast(t('batch_none')); return; }
   const doc=pdfDoc();
@@ -647,7 +652,7 @@ function generateBatchPDF(){
     doc.setFillColor(22,34,26); doc.rect(0,0,W,26,'F');
     doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(15); doc.text('ARCHI · '+(r.code||''), M, 13);
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(157,185,159);
-    doc.text((r.especie||'')+(r.etiqueta?' · '+r.etiqueta:''), M, 20);
+    doc.text(spName(r.especie)+(r.etiqueta?' · '+r.etiqueta:''), M, 20);
     doc.setFontSize(7.5); doc.setTextColor(150,158,140); doc.text((idx+1)+' / '+recs.length, W-M, 20, {align:'right'});
     y=34;
     doc.setFillColor(cr,cg,cb); doc.roundedRect(M,y,W-2*M,16,2,2,'F');
@@ -664,13 +669,13 @@ function generateBatchPDF(){
     const fl=fotosDe(r); if(fl.length&&y>225){ doc.addPage(); y=20; }
     if(fl.length){ y+=2; const cw=(W-2*M-4)/2; let c2=0, rowH=0; fl.slice(0,4).forEach(f=>{ try{ const pr=doc.getImageProperties(f); const ih=Math.min(46,cw*pr.height/pr.width); const iw=ih*pr.width/pr.height; if(y+ih>272)return; const x=M+c2*(cw+4); doc.addImage(f,'JPEG',x,y,Math.min(cw,iw),ih); rowH=Math.max(rowH,ih); c2++; if(c2===2){c2=0;y+=rowH+4;rowH=0;} }catch(e){} }); if(c2===1)y+=rowH+4; }
     doc.setFontSize(6.6); doc.setTextColor(150,158,140);
-    doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 292);
+    doc.text(t('p_unoff'), M, 292);
   });
   doc.save('ARCHI_informes_'+hoy()+'.pdf');
   toast(t('t_word').replace('Word','PDF'));
 }
 function generateInventoryPDF(){
-  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
+  if(!window.jspdf){ toast(t('m_nopdf')); return; }
   const doc=pdfDoc();
   const W=210, M=16; let y=16;
   const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
@@ -684,7 +689,7 @@ function generateInventoryPDF(){
   doc.text('Sylvestris Environmental Solutions · '+new Date().toLocaleDateString(), M, 21);
   doc.setFontSize(8); doc.text(t('inv_total_line').replace('{n}', st.total), M, 26.5);
   y=42;
-  if(fa){ doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text('Filtros: '+fa, M, y); y+=7; }
+  if(fa){ doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(t('p_filt')+': '+fa, M, y); y+=7; }
   const drawPie=(cx,cy,r,slices)=>{
     const total=slices.reduce((s,x)=>s+x.value,0)||1;
     let a0=-Math.PI/2;
@@ -729,7 +734,7 @@ function generateInventoryPDF(){
   doc.setFont('helvetica','normal'); doc.setFontSize(8.6); doc.setTextColor(120,90,20);
   let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.3; }); y+=bh+8;
   doc.setFontSize(7); doc.setTextColor(150,158,140);
-  doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 290);
+  doc.text(t('p_unoff'), M, 290);
   doc.save('ARCHI_inventario_'+hoy()+'.pdf');
   toast(t('t_word').replace('Word','PDF'));
 }
@@ -779,7 +784,7 @@ function cmpCard(etq){
   const cyc=recs.filter(r=>['sano','estresado','resiliente','descenso','irreversible','repli'].indexOf(recState(r))>=0);
   const traj=(cyc.length>=2 && typeof trajectorySVG==='function')?`<div class="hg-traj">${trajectorySVG(recs)}</div>`:'';
   return `<div class="cmp-col">
-    <div class="cmp-head" style="background:${col}"><b>${esc(etq)}</b><span>${esc(recs[0].especie)}</span></div>
+    <div class="cmp-head" style="background:${col}"><b>${esc(etq)}</b><span>${esc(spName(recs[0].especie))}</span></div>
     <div class="cmp-last"><span class="hist-code" style="background:${col}">${esc(last.code)}</span> <span>${esc((s&&s.name)||last.name)}${last.stage&&last.stage!=='—'?' · '+esc(stageTr(last.stage)):''}</span></div>
     <div class="cmp-n">${recs.length} · ${esc(last.fecha||'')}</div>
     <div class="hg-time">${time}</div>
@@ -828,7 +833,7 @@ function renderHistory(){
       ${thumb}
       <span class="hist-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span>
       <div class="hist-meta">
-        <b>${esc(r.especie)}</b>
+        <b>${esc(spName(r.especie))}</b>
         <span>${esc(stTr(r.stateKey).name)}${r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}${r.local?' · '+esc(r.local):''}</span>
         ${isOld(r)?`<em class="old-flag">${esc(t('old_flag'))}</em>`:''}
       </div>
@@ -845,7 +850,7 @@ function renderHistory(){
     const recs=groups[k].slice().sort((a,b)=>(b.id||0)-(a.id||0));
     const tagged=k!=='\u0000';
     const title = tagged ? esc(k) : T_('untagged');
-    html+=`<div class="hist-group"><div class="hg-h"><b>${title}</b><span>${esc(recs[0].especie)} · ${recs.length}</span></div>`;
+    html+=`<div class="hist-group"><div class="hg-h"><b>${title}</b><span>${esc(spName(recs[0].especie))} · ${recs.length}</span></div>`;
     if(tagged && recs.length>=2){
       const chron=recs.slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.id||0)-(b.id||0));
       html+=`<div class="hg-time"><span class="ht-lbl">${T_('timeline')}</span>`+chron.map(r=>
@@ -870,7 +875,7 @@ function renderHistory(){
    PDF
    ============================================================ */
 function generatePDF(){
-  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
+  if(!window.jspdf){ toast(t('m_nopdf')); return; }
   const doc=pdfDoc();
   const W=210, M=16; let y=0;
   const r=lastResult, sp=currentSpecies(), R=formRecord();
@@ -891,8 +896,8 @@ function generatePDF(){
   doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(18);
   doc.text(PT.title, M, 14);
   doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(157,185,159);
-  doc.text('Método ARCHI (Drénou, CNPF-IDF) · '+(r.clave?PT.route_k:PT.route_s), M, 21);
-  doc.setFontSize(8); doc.text('Sylvestris Environmental Solutions · módulo de campo', M, 26.5);
+  doc.text(t('p_meth')+' · '+(r.clave?PT.route_k:PT.route_s), M, 21);
+  doc.setFontSize(8); doc.text('Sylvestris Environmental Solutions', M, 26.5);
   y=38;
 
   // bloque resultado
@@ -901,7 +906,7 @@ function generatePDF(){
   doc.setFont('courier','bold'); doc.setFontSize(30); doc.text(r.code, M+8, y+20);
   doc.setFont('times','bold'); doc.setFontSize(17); doc.text(_st.name, M+42, y+15);
   doc.setFont('helvetica','normal'); doc.setFontSize(10);
-  doc.text((r.stageName!=='—'?(t('r_stage')+': '+_stg+'  ·  '):'')+sp.n, M+42, y+22);
+  doc.text((r.stageName!=='—'?(t('r_stage')+': '+_stg+'  ·  '):'')+spName(sp.n), M+42, y+22);
   if(sp.sci&&sp.sci!=='—'){ doc.setFont('times','italic'); doc.setFontSize(9.5); doc.text(sp.sci, M+42, y+27.5); }
   y+=38;
 
@@ -911,7 +916,7 @@ function generatePDF(){
   if(isOld(r)){ doc.setTextColor(150,50,40); doc.splitTextToSize(t('old_note'),W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4.4; }); y+=3; }
   if(sp.nk){
     doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
-    const wtxt='AVISO — Especie no contemplada por una clave ARCHI específica. Diagnóstico realizado por esquematización general. Vía/especie-tipo orientativa: '+(sp.nkAnalog||'esquematización')+'. Interprétese con cautela.';
+    const wtxt=t('p_nokey');
     const wl=doc.splitTextToSize(wtxt, W-2*M-8);
     const bh=wl.length*4.2+8;
     doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
@@ -1010,7 +1015,7 @@ function generatePDF(){
   }
 
   doc.setFont('times','bold'); doc.setFontSize(14); doc.setTextColor(22,34,26);
-  doc.text('Referencias bibliográficas', M, y); y+=8;
+  doc.text(t('p_refs'), M, y); y+=8;
   doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(50,60,48);
   REFS.forEach(ref=>{
     const lines=doc.splitTextToSize(ref, W-2*M-3);
@@ -1020,7 +1025,7 @@ function generatePDF(){
   y+=4;
   doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
   doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(110,120,100);
-  const disc='Aviso: ARCHI es un método de diagnóstico visual de la vitalidad y de la reversibilidad del decaimiento; no determina las causas ni evalúa la estabilidad mecánica. Aplicable a sujetos dominantes o codominantes con buena visibilidad de la copa. Resultado dependiente de la lectura del observador; se recomienda formación ARCHI (CNPF-IDF). Método ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.';
+  const disc=t('p_disc');
   doc.splitTextToSize(disc, W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4; });
 
   // pie de página en todas
@@ -1028,15 +1033,15 @@ function generatePDF(){
   for(let i=1;i<=pages;i++){
     doc.setPage(i);
     doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(150,158,140);
-    doc.text('Informe ARCHI · Sylvestris Environmental Solutions', M, 290);
+    doc.text(t('p_rep')+' · Sylvestris Environmental Solutions', M, 290);
     doc.text(`${i} / ${pages}`, W-M, 290, {align:'right'});
     doc.setFontSize(6.3); doc.setTextColor(170,176,160);
-    doc.text('App no oficial · trabaja con la metodología ARCHI (© C. Drénou / CNPF-IDF); todos los derechos reservados al autor.', M, 293.5);
+    doc.text(t('p_unoff'), M, 293.5);
   }
 
   const fname=reportName(R,'pdf');
   doc.save(fname);
-  toast('Informe PDF generado');
+  toast(t('m_pdf'));
 }
 
 /* ============================================================
@@ -1091,7 +1096,7 @@ const T = {
   en:{
     brand_sub:"Tree vitality and resilience",
     tab_history:"History", tab_more:"More", about_legal:"About & notices", hub_method:"Principles, how-to and references", hub_models:"Hallé, Oldeman & Tomlinson models", hub_nonkey:"Mapping to model species", hub_legal:"Authorship, legal notice and safety", hist_sub:"Grouped by tree. Using the same tag on different dates shows its follow-up over time.", wel_profile:"Your name / organisation (optional)", wel_accept:"Enter",
-    tab_eval:"Assess", tab_result:"Result", tab_dma:"Glossary", tab_about:"Method",
+    tab_eval:"Assess", tab_result:"Result", tab_dma:"DMA", tab_about:"Method",
     new_eval:"New assessment", settings:"Settings",
     set_lang:"Language", set_contrast:"High contrast (direct sun)",
     set_backup:"Backup", set_export:"Export history", set_export_csv:"Export CSV", set_import:"Import history",
@@ -1118,7 +1123,7 @@ const T = {
   fr:{
     brand_sub:"Vitalité et résilience des arbres",
     tab_history:"Historique", tab_more:"Plus", about_legal:"À propos et mentions", hub_method:"Principes, prise en main et références", hub_models:"Modèles de Hallé, Oldeman & Tomlinson", hub_nonkey:"Correspondance espèce-type", hub_legal:"Auteur, mentions légales et sécurité", hist_sub:"Regroupées par arbre. Avec la même étiquette à des dates différentes, vous verrez son suivi dans le temps.", wel_profile:"Votre nom / organisation (facultatif)", wel_accept:"Entrer",
-    tab_eval:"Évaluer", tab_result:"Résultat", tab_dma:"Glossaire", tab_about:"Méthode",
+    tab_eval:"Évaluer", tab_result:"Résultat", tab_dma:"DMA", tab_about:"Méthode",
     new_eval:"Nouvelle évaluation", settings:"Réglages",
     set_lang:"Langue", set_contrast:"Contraste élevé (plein soleil)",
     set_backup:"Sauvegarde", set_export:"Exporter l'historique", set_export_csv:"Exporter CSV", set_import:"Importer l'historique",
@@ -1145,7 +1150,7 @@ const T = {
   de:{
     brand_sub:"Vitalität und Resilienz der Bäume",
     tab_history:"Verlauf", tab_more:"Mehr", about_legal:"Über & Hinweise", hub_method:"Prinzipien, Anwendung und Literatur", hub_models:"Modelle von Hallé, Oldeman & Tomlinson", hub_nonkey:"Zuordnung zur Typart", hub_legal:"Autor, rechtlicher Hinweis und Sicherheit", hist_sub:"Nach Baum gruppiert. Gleiches Etikett an verschiedenen Daten zeigt den Verlauf über die Zeit.", wel_profile:"Ihr Name / Organisation (optional)", wel_accept:"Eintreten",
-    tab_eval:"Bewerten", tab_result:"Ergebnis", tab_dma:"Glossar", tab_about:"Methode",
+    tab_eval:"Bewerten", tab_result:"Ergebnis", tab_dma:"DMA", tab_about:"Methode",
     new_eval:"Neue Bewertung", settings:"Einstellungen",
     set_lang:"Sprache", set_contrast:"Hoher Kontrast (direkte Sonne)",
     set_backup:"Sicherung", set_export:"Verlauf exportieren", set_export_csv:"CSV exportieren", set_import:"Verlauf importieren",
@@ -1179,18 +1184,18 @@ const STATE_TR = {
       evol:"Natural progression through the developmental stages. Keep periodic observation.",
       rec:["No intervention justified on vitality grounds.","Routine management and monitoring."]},
     estresado:{name:"Stressed", def:"The architecture departs from the norm without allowing a verdict on its future (restoration or decline).",
-      evol:"A wait-and-see state: it may move toward resilience or toward decline. Re-assess in 2–3 years.",
-      rec:["Re-assess with ARCHI in 2–3 years to establish the trajectory.","Investigate causes with complementary diagnostics.","Avoid interventions that increase stress."]},
-    resiliente:{name:"Resilient", def:"The architecture shows a dynamic of return to normality after contingencies, through hierarchical reiterations (suppléants).",
-      evol:"Favourable restoration trajectory. A single orthotropic suppléant can suffice to restore the tree's integrity.",
-      rec:["Favour and protect orthotropic (restoring) suppléants.","Avoid pruning that removes useful reiterations.","Support natural restoration."]},
-    descenso:{name:"Crown retreat", def:"Building of a second crown from suppléants below the original crown.",
+      evol:"A wait-and-see state: it may move toward resilience or toward decline. Give it a few years and assess again.",
+      rec:["Repeat ARCHI to establish the trajectory (the CNPF-IML guides propose a 3 to 5-year follow-up).","Investigate causes with complementary diagnostics.","Avoid interventions that increase stress."]},
+    resiliente:{name:"Resilient", def:"The architecture shows a dynamic of return to normality after contingencies, through hierarchical reiterations (substitute shoots).",
+      evol:"Favourable restoration trajectory. A single orthotropic substitute shoot can suffice to restore the tree's integrity.",
+      rec:["Favour and protect orthotropic (restoring) substitute shoots.","Avoid pruning that removes useful reiterations.","Support natural restoration."]},
+    descenso:{name:"Crown retrenchment", def:"Building of a second crown from substitute shoots below the original crown.",
       evol:"A form of resilience: the tree resumes normal development at a lower height. Often accompanies the shift from forest to open conditions.",
       rec:["Support the crown descent, preserving the second crown.","Consider adapting the surroundings and mechanical loads.","Gradual reduction where safety targets exist."]},
-    repli:{name:"Retrenchment", def:"Compartmented architecture: the upper part declines while the lower part keeps developing normally, without producing suppléants.",
+    repli:{name:"Fallback", def:"Compartmented architecture: the upper part declines while the lower part keeps developing normally, without producing substitute shoots.",
       evol:"Slow, compartmented evolution. The viable lower part may persist for a long time.",
       rec:["Monitor the declining upper part (risk of limb failure).","Assess management of snags and deadwood.","Complementary diagnosis of the active zones."]},
-    irreversible:{name:"Irreversible decline", def:"Degraded architecture past a point of no return: generalised impoverished branching and suppléants absent or mostly ageotropic.",
+    irreversible:{name:"Irreversible decline", def:"Degraded architecture past a point of no return: generalised impoverished branching and substitute shoots absent or mostly ageotropic.",
       evol:"No return to normality. Life span depends on how environmental conditions evolve.",
       rec:["Prioritise risk assessment and site safety.","Consider conservation as habitat (tree microhabitats) where the context allows.","Plan replacement where there are targets at stake."]},
     senescente:{name:"Senescent", def:"Tree in its final natural developmental phase; the mortality observed reflects ageing, not stress.",
@@ -1207,8 +1212,8 @@ const STATE_TR = {
       evol:"Évolution naturelle à travers les stades de développement. Maintenir l'observation périodique.",
       rec:["Aucune intervention justifiée pour des motifs de vitalité.","Gestion de routine et suivi."]},
     estresado:{name:"Stressé", def:"L'architecture s'écarte de la norme sans que l'on puisse se prononcer sur son avenir (restauration ou dégradation).",
-      evol:"Situation d'attente : peut évoluer vers la résilience ou le dépérissement. Réévaluer dans 2–3 ans.",
-      rec:["Réévaluer avec ARCHI dans 2–3 ans pour connaître la trajectoire.","Rechercher les causes par des diagnostics complémentaires.","Éviter les interventions qui augmentent le stress."]},
+      evol:"Situation d'attente : peut évoluer vers la résilience ou le dépérissement. Laisser passer quelques années puis réévaluer.",
+      rec:["Refaire ARCHI pour connaître la trajectoire (les guides CNPF-IML proposent un suivi de 3 à 5 ans).","Rechercher les causes par des diagnostics complémentaires.","Éviter les interventions qui augmentent le stress."]},
     resiliente:{name:"Résilient", def:"L'architecture montre une dynamique de retour à la normale après contingences, via des suppléants hiérarchisés.",
       evol:"Trajectoire favorable de restauration. Un seul suppléant orthotrope peut suffire à restaurer l'intégrité de l'arbre.",
       rec:["Favoriser et protéger les suppléants orthotropes (restaurateurs).","Éviter les tailles supprimant les réitérations utiles.","Accompagner la restauration naturelle."]},
@@ -1235,18 +1240,18 @@ const STATE_TR = {
       evol:"Natürliche Entwicklung durch die Entwicklungsstadien. Regelmäßige Beobachtung beibehalten.",
       rec:["Keine aus Vitalitätsgründen gerechtfertigte Maßnahme.","Routinepflege und Monitoring."]},
     estresado:{name:"Gestresst", def:"Die Architektur weicht von der Norm ab, ohne dass sich die Zukunft (Erholung oder Verfall) beurteilen lässt.",
-      evol:"Abwartende Situation: kann sich zur Resilienz oder zum Verfall entwickeln. In 2–3 Jahren neu bewerten.",
-      rec:["In 2–3 Jahren mit ARCHI neu bewerten, um den Verlauf zu klären.","Ursachen mit ergänzenden Diagnosen untersuchen.","Maßnahmen vermeiden, die den Stress erhöhen."]},
-    resiliente:{name:"Resilient", def:"Die Architektur zeigt eine Rückkehr zur Normalität nach Störungen, über hierarchisierte Reiterationen (Suppléants).",
-      evol:"Günstiger Erholungsverlauf. Ein einziger orthotroper Suppléant kann genügen, die Integrität des Baumes wiederherzustellen.",
-      rec:["Orthotrope (erneuernde) Suppléants fördern und schützen.","Schnitt vermeiden, der nützliche Reiterationen entfernt.","Die natürliche Erholung begleiten."]},
-    descenso:{name:"Kronenrückzug (Absenkung)", def:"Aufbau einer zweiten Krone aus Suppléants unterhalb der ursprünglichen Krone.",
+      evol:"Abwartende Situation: kann sich zur Resilienz oder zum Verfall entwickeln. Einige Jahre abwarten und neu bewerten.",
+      rec:["ARCHI wiederholen, um den Verlauf zu klären (die CNPF-IML-Leitfäden schlagen eine Beobachtung über 3 bis 5 Jahre vor).","Ursachen mit ergänzenden Diagnosen untersuchen.","Maßnahmen vermeiden, die den Stress erhöhen."]},
+    resiliente:{name:"Resilient", def:"Die Architektur zeigt eine Rückkehr zur Normalität nach Störungen, über hierarchisierte Reiterationen (Ersatztriebe).",
+      evol:"Günstiger Erholungsverlauf. Ein einziger orthotroper Ersatztrieb kann genügen, die Integrität des Baumes wiederherzustellen.",
+      rec:["Orthotrope (erneuernde) Ersatztriebe fördern und schützen.","Schnitt vermeiden, der nützliche Reiterationen entfernt.","Die natürliche Erholung begleiten."]},
+    descenso:{name:"Kronenabsenkung", def:"Aufbau einer zweiten Krone aus Ersatztrieben unterhalb der ursprünglichen Krone.",
       evol:"Eine Form der Resilienz: Der Baum entwickelt sich in geringerer Höhe normal weiter. Begleitet oft den Übergang vom Wald ins Offene.",
       rec:["Die Kronenabsenkung begleiten und die zweite Krone erhalten.","Anpassung des Umfelds und der mechanischen Lasten prüfen.","Schrittweise Reduktion bei Sicherheitszielen."]},
-    repli:{name:"Rückzug (Kompartimentierung)", def:"Kompartimentierte Architektur: Der obere Teil verfällt, der untere entwickelt sich normal weiter, ohne Suppléants zu bilden.",
+    repli:{name:"Rückzug", def:"Kompartimentierte Architektur: Der obere Teil verfällt, der untere entwickelt sich normal weiter, ohne Ersatztriebe zu bilden.",
       evol:"Langsame, kompartimentierte Entwicklung. Der vitale untere Teil kann lange bestehen.",
       rec:["Den verfallenden oberen Teil überwachen (Astbruchrisiko).","Umgang mit Stummeln und Totholz bewerten.","Ergänzende Diagnose der aktiven Zonen."]},
-    irreversible:{name:"Irreversibler Verfall", def:"Degradierte Architektur jenseits des Punktes ohne Wiederkehr: allgemein verarmte Verzweigung, Suppléants fehlend oder überwiegend ageotrop.",
+    irreversible:{name:"Irreversibler Verfall", def:"Degradierte Architektur jenseits des Punktes ohne Wiederkehr: allgemein verarmte Verzweigung, Ersatztriebe fehlend oder überwiegend ageotrop.",
       evol:"Keine Rückkehr zur Normalität. Die Lebensdauer hängt von der Entwicklung der Umweltbedingungen ab.",
       rec:["Risikoanalyse und Standortsicherheit priorisieren.","Erhalt als Habitat (Baummikrohabitate) prüfen, wo möglich.","Ersatz planen, wo Schutzziele bestehen."]},
     senescente:{name:"Seneszent", def:"Baum in seiner letzten natürlichen Entwicklungsphase; die beobachtete Mortalität entspricht der Alterung, nicht Stress.",
@@ -1265,9 +1270,9 @@ function stTr(key){
   return Object.assign({}, base, STATE_TR[LANG][key]);
 }
 const STAGE_TR = {
-  en:{Joven:"Young",Adulto:"Adult",Maduro:"Mature",Senescente:"Senescent","Adulto/Maduro":"Adult/Mature","Forma arquitecturada":"Architected form","Forma desmochada":"Pollarded form","Forma delaissée":"Neglected form"},
-  fr:{Joven:"Jeune",Adulto:"Adulte",Maduro:"Mûr",Senescente:"Sénescent","Adulto/Maduro":"Adulte/Mûr","Forma arquitecturada":"Forme architecturée","Forma desmochada":"Forme étêtée","Forma delaissée":"Forme délaissée"},
-  de:{Joven:"Jung",Adulto:"Adult",Maduro:"Reif",Senescente:"Seneszent","Adulto/Maduro":"Adult/Reif","Forma arquitecturada":"Architekturierte Form","Forma desmochada":"Gekappte Form","Forma delaissée":"Vernachlässigte Form"},
+  en:{Joven:"Young",Adulto:"Adult",Maduro:"Mature",Senescente:"Senescent","Adulto/Maduro":"Adult/Mature","Forma arquitecturada":"Architectural form","Forma desmochada":"Topped form","Forma delaissée":"Neglected form"},
+  fr:{Joven:"Jeune",Adulto:"Adulte",Maduro:"Mature",Senescente:"Sénescent","Adulto/Maduro":"Adulte/Mature","Forma arquitecturada":"Forme architecturée","Forma desmochada":"Forme étêtée","Forma delaissée":"Forme délaissée"},
+  de:{Joven:"Jung",Adulto:"Adult",Maduro:"Reif",Senescente:"Seneszent","Adulto/Maduro":"Adult/Reif","Forma arquitecturada":"Architekturform","Forma desmochada":"Gekappte Form","Forma delaissée":"Vernachlässigte Form"},
 };
 function stageTr(name){ if(!name||name==='—'||LANG==='es') return name; return (STAGE_TR[LANG]&&STAGE_TR[LANG][name])||name; }
 
@@ -1276,7 +1281,7 @@ const HOWTO_TR = {
   en:[["Dominant or co-dominant only","The key applies only to dominant or co-dominant trees with a well-visible crown. Unusable in rain, fog, snow on the branches or heavy mistletoe."],
       ["Distance ≈ tree height","Stand at roughly the tree's height and walk around it to pick the best angle. In dense stands, add partial views; on slopes, stand upslope."],
       ["Season","Any season; on deciduous trees, winter avoids foliage obstruction. After a recent disturbance (thinning, fire, liana removal…), wait 2–3 years before the first reading."],
-      ["Two images","Image no. 1 (trunk, main branches, arcures, branching, abnormal mortality) = how it is built. Image no. 2 (suppléants, burrs, internal roots) = how it reacts. ARCHI crosses both: stage + state."],
+      ["Two images","Image no. 1 (trunk, main branches, arches, branching, abnormal mortality) = how it is built. Image no. 2 (substitute shoots, burrs, internal roots) = how it reacts. ARCHI crosses both: stage + state."],
       ["What ARCHI does and doesn't do","It informs on vitality and the reversibility of decline. It does not determine causes nor assess mechanical stability: for safety issues, combine with risk analysis, biomechanics and cause diagnosis."],
       ["Useful gear","10×42 binoculars, a camera (repeat the same framing for monitoring) and working in pairs (safety and shared judgement)."]],
   fr:[["Uniquement dominants ou co-dominants","La clé ne s'applique qu'aux arbres dominants ou co-dominants dont le houppier est bien visible. Inutilisable sous la pluie, le brouillard, la neige sur les branches ou un fort gui."],
@@ -1288,7 +1293,7 @@ const HOWTO_TR = {
   de:[["Nur herrschende oder mitherrschende Bäume","Der Schlüssel gilt nur für herrschende oder mitherrschende Bäume mit gut sichtbarer Krone. Unbrauchbar bei Regen, Nebel, Schnee auf den Ästen oder starker Mistel."],
       ["Abstand ≈ Baumhöhe","Stellen Sie sich etwa in Baumhöhe auf und umrunden Sie den Baum, um den besten Blickwinkel zu wählen. In dichten Beständen Teilansichten addieren; am Hang oberhalb stehen."],
       ["Jahreszeit","Zu jeder Jahreszeit; bei Laubbäumen vermeidet der Winter die Sichtbehinderung durch Laub. Nach einer jüngsten Störung (Durchforstung, Feuer, Lianenentfernung…) 2–3 Jahre bis zur ersten Ansprache warten."],
-      ["Zwei Bilder","Bild Nr. 1 (Stamm, Starkäste, Arcures, Verzweigung, abnorme Mortalität) = wie er sich aufbaut. Bild Nr. 2 (Suppléants, Wülste, innere Wurzeln) = wie er reagiert. ARCHI kreuzt beide: Stadium + Zustand."],
+      ["Zwei Bilder","Bild Nr. 1 (Stamm, Starkäste, Bogenäste, Verzweigung, abnorme Mortalität) = wie er sich aufbaut. Bild Nr. 2 (Ersatztriebe, Wülste, innere Wurzeln) = wie er reagiert. ARCHI kreuzt beide: Stadium + Zustand."],
       ["Was ARCHI leistet und nicht leistet","Es informiert über Vitalität und Umkehrbarkeit des Verfalls. Es bestimmt keine Ursachen und bewertet keine mechanische Standsicherheit: bei Sicherheitsfragen mit Risikoanalyse, Biomechanik und Ursachendiagnose kombinieren."],
       ["Nützliche Ausrüstung","Fernglas 10×42, Kamera (gleicher Bildausschnitt fürs Monitoring) und Arbeit zu zweit (Sicherheit und Austausch der Einschätzungen)."]],
 };
@@ -1296,7 +1301,7 @@ function howtoItems(){ return LANG==='es'?HOWTO:(HOWTO_TR[LANG]||HOWTO); }
 
 const PRINCIPLES_TR = {
   en:[["1","A tree's states follow a cyclic dynamic","ARCHI studies the reversibility of declines: the strategies of return to normality. The irreversible appears when the tree leaves the cycle of resiliences."],
-      ["2","Architecture splits into two superimposed images","Image no. 1 (trunk, branches, twigs) explains how it builds and resists; image no. 2 (suppléants, burrs, internal roots) how it reacts and shows resilience. Hence the double diagnosis: ontogenic + physiological."],
+      ["2","Architecture splits into two superimposed images","Image no. 1 (trunk, branches, twigs) explains how it builds and resists; image no. 2 (substitute shoots, burrs, internal roots) how it reacts and shows resilience. Hence the double diagnosis: ontogenic + physiological."],
       ["3","The reasoning follows plant logic","First look for deviations from the normal architecture and, if present, investigate the reaction and restoration processes. It is not about scoring and averaging singularities."],
       ["4","It accounts for botanical specificities","Two grids (one for broadleaves, one for conifers) are not enough. Each species or close group has morphological and resilience specificities that ARCHI treats separately."],
       ["5","Determination keys are provided","Species-specific keys guide observers and harmonise diagnostic results."]],
@@ -1306,7 +1311,7 @@ const PRINCIPLES_TR = {
       ["4","Il tient compte des spécificités botaniques","Deux grilles (une feuillus, une conifères) ne suffisent pas. Chaque espèce ou groupe proche présente des spécificités morphologiques et de résilience qu'ARCHI traite séparément."],
       ["5","Des clés de détermination sont proposées","Les clés spécifiques guident les observateurs et homogénéisent les résultats des diagnostics."]],
   de:[["1","Die Zustände eines Baumes folgen einer zyklischen Dynamik","ARCHI untersucht die Umkehrbarkeit von Verfällen: die Strategien der Rückkehr zur Normalität. Das Irreversible tritt auf, wenn der Baum den Zyklus der Resilienzen verlässt."],
-      ["2","Die Architektur zerfällt in zwei überlagerte Bilder","Bild Nr. 1 (Stamm, Äste, Zweige) erklärt, wie er sich aufbaut und widersteht; Bild Nr. 2 (Suppléants, Wülste, innere Wurzeln), wie er reagiert und Resilienz zeigt. Daher die doppelte Diagnose: ontogenetisch + physiologisch."],
+      ["2","Die Architektur zerfällt in zwei überlagerte Bilder","Bild Nr. 1 (Stamm, Äste, Zweige) erklärt, wie er sich aufbaut und widersteht; Bild Nr. 2 (Ersatztriebe, Wülste, innere Wurzeln), wie er reagiert und Resilienz zeigt. Daher die doppelte Diagnose: ontogenetisch + physiologisch."],
       ["3","Die Argumentation folgt der pflanzlichen Logik","Zuerst werden Abweichungen von der normalen Architektur gesucht und, falls vorhanden, die Reaktions- und Erneuerungsprozesse untersucht. Es geht nicht um das Bewerten und Mitteln von Einzelheiten."],
       ["4","Sie berücksichtigt botanische Besonderheiten","Zwei Raster (eins für Laub-, eins für Nadelbäume) genügen nicht. Jede Art oder nahe Gruppe hat morphologische und Resilienz-Besonderheiten, die ARCHI getrennt behandelt."],
       ["5","Es werden Bestimmungsschlüssel angeboten","Artspezifische Schlüssel leiten die Beobachter und vereinheitlichen die Diagnoseergebnisse."]],
@@ -1314,13 +1319,13 @@ const PRINCIPLES_TR = {
 function principleItems(){ return LANG==='es'?PRINCIPLES:(PRINCIPLES_TR[LANG]||PRINCIPLES); }
 
 const LEGAL_TR = {
-  es:["Aplicación <b>no oficial</b>. No está desarrollada, avalada ni respaldada por Christophe Drénou ni por el CNPF-IDF. Es una herramienta de apoyo que <b>trabaja con la metodología ARCHI</b> para uso profesional de campo. Todos los derechos del método ARCHI, de sus claves y de sus ilustraciones originales quedan <b>reservados a su autor</b> (© Christophe Drénou / CNPF-IDF). Los emblemas y textos de esta app son originales y no reproducen material del autor.",
+  es:["Aplicación <b>no oficial</b>. No está desarrollada, avalada ni respaldada por Christophe Drénou ni por el CNPF-IDF. Es una herramienta de apoyo que <b>trabaja con la metodología ARCHI</b> para uso profesional de campo. Todos los derechos del método ARCHI, de sus claves y de sus ilustraciones originales quedan <b>reservados a su autor</b> (© Christophe Drénou / CNPF-IDF). Los emblemas y textos de esta app son originales y no reproducen material del autor. Los esquemas de los modelos arquitecturales son dibujos propios, basados en los modelos de Francis Hallé y Roelof Oldeman y en los trabajos de Christophe Drénou.",
     "Referencia: Drénou C., 2023 — <i>Évaluer la vitalité des arbres. Guide d'utilisation de la méthode ARCHI</i>. CNPF-IDF, 64 p. (cnpf.fr/archi)."],
-  en:["<b>Unofficial</b> app. Not developed, endorsed or supported by Christophe Drénou or the CNPF-IDF. It is a support tool that <b>works with the ARCHI methodology</b> for professional field use. All rights to the ARCHI method, its keys and its original illustrations remain <b>reserved to their author</b> (© Christophe Drénou / CNPF-IDF). This app's emblems and texts are original and do not reproduce the author's material.",
+  en:["<b>Unofficial</b> app. Not developed, endorsed or supported by Christophe Drénou or the CNPF-IDF. It is a support tool that <b>works with the ARCHI methodology</b> for professional field use. All rights to the ARCHI method, its keys and its original illustrations remain <b>reserved to their author</b> (© Christophe Drénou / CNPF-IDF). This app's emblems and texts are original and do not reproduce the author's material. The diagrams of the architectural models are our own drawings, based on the models of Francis Hallé and Roelof Oldeman and on the work of Christophe Drénou.",
     "Reference: Drénou C., 2023 — <i>Évaluer la vitalité des arbres. Guide d'utilisation de la méthode ARCHI</i>. CNPF-IDF, 64 p. (cnpf.fr/archi)."],
-  fr:["Application <b>non officielle</b>. Non développée, ni avalisée, ni soutenue par Christophe Drénou ou le CNPF-IDF. C'est un outil d'appui qui <b>travaille avec la méthode ARCHI</b> pour un usage professionnel de terrain. Tous les droits de la méthode ARCHI, de ses clés et de ses illustrations originales restent <b>réservés à leur auteur</b> (© Christophe Drénou / CNPF-IDF). Les emblèmes et textes de cette app sont originaux et ne reproduisent pas le matériel de l'auteur.",
+  fr:["Application <b>non officielle</b>. Non développée, ni avalisée, ni soutenue par Christophe Drénou ou le CNPF-IDF. C'est un outil d'appui qui <b>travaille avec la méthode ARCHI</b> pour un usage professionnel de terrain. Tous les droits de la méthode ARCHI, de ses clés et de ses illustrations originales restent <b>réservés à leur auteur</b> (© Christophe Drénou / CNPF-IDF). Les emblèmes et textes de cette app sont originaux et ne reproduisent pas le matériel de l'auteur. Les schémas des modèles architecturaux sont des dessins propres, fondés sur les modèles de Francis Hallé et Roelof Oldeman et sur les travaux de Christophe Drénou.",
     "Référence : Drénou C., 2023 — <i>Évaluer la vitalité des arbres. Guide d'utilisation de la méthode ARCHI</i>. CNPF-IDF, 64 p. (cnpf.fr/archi)."],
-  de:["<b>Inoffizielle</b> App. Weder von Christophe Drénou noch vom CNPF-IDF entwickelt, unterstützt oder befürwortet. Ein Hilfswerkzeug, das <b>mit der ARCHI-Methode arbeitet</b>, für den professionellen Feldeinsatz. Alle Rechte an der ARCHI-Methode, ihren Schlüsseln und ihren Originalillustrationen bleiben <b>ihrem Autor vorbehalten</b> (© Christophe Drénou / CNPF-IDF). Embleme und Texte dieser App sind original und geben kein Material des Autors wieder.",
+  de:["<b>Inoffizielle</b> App. Weder von Christophe Drénou noch vom CNPF-IDF entwickelt, unterstützt oder befürwortet. Ein Hilfswerkzeug, das <b>mit der ARCHI-Methode arbeitet</b>, für den professionellen Feldeinsatz. Alle Rechte an der ARCHI-Methode, ihren Schlüsseln und ihren Originalillustrationen bleiben <b>ihrem Autor vorbehalten</b> (© Christophe Drénou / CNPF-IDF). Embleme und Texte dieser App sind original und geben kein Material des Autors wieder. Die Schemata der Architekturmodelle sind eigene Zeichnungen nach den Modellen von Francis Hallé und Roelof Oldeman und den Arbeiten von Christophe Drénou.",
     "Quelle: Drénou C., 2023 — <i>Évaluer la vitalité des arbres. Guide d'utilisation de la méthode ARCHI</i>. CNPF-IDF, 64 S. (cnpf.fr/archi)."],
 };
 function legalLines(){ return LEGAL_TR[LANG]||LEGAL_TR.es; }
@@ -1374,18 +1379,12 @@ async function exportHistory(){
 /* deriva la clave de estado a partir del código ARCHI (para históricos y filtros) */
 function stateFromCode(code){
   if(!code) return null;
-  let c=String(code).replace(/\d+$/,'');
+  let c=String(code).replace(/\d*(-\d)?$/,'');            // AS1 → AS · Ri2-1 → Ri · S-1 → S
   if(c==='M'||c==='Mn'||c==='Mp') return 'muerto';
   if(c==='C') return 'colonia';
-  if(c==='Sn'||/Sn$/.test(c)) return 'senescente';
-  c=c.replace(/^(Fa|Fe|Fd|A|J)/,'');
-  if(c==='Sa') return 'sano';
-  if(c==='Rp') return 'repli';
-  if(c==='S') return 'estresado';
-  if(c==='R') return 'resiliente';
-  if(c==='D') return 'descenso';
-  if(c==='I') return 'irreversible';
-  return null;
+  if(/Sn$/.test(c)) return 'senescente';
+  c=c.replace(/^(Fa|Fe|Fd|A|J|M)(?=.)/,'');
+  return {Sa:'sano',Rp:'repli',S:'estresado',R:'resiliente',Ri:'resiliente',D:'descenso',I:'irreversible'}[c]||null;
 }
 function recState(r){ return r.stateKey || stateFromCode(r.code); }
 
@@ -1444,15 +1443,15 @@ function exportInventoryCSV(){
   const st=inventoryStats();
   const nm=k=>{ const s=stTr(k); return s&&s.name?s.name:k; };
   const lines=[];
-  lines.push('Resumen de inventario;'+hoy());
+  lines.push(t('c_inv')+';'+hoy());
   const fa=(typeof histFilterActive==='function')?histFilterActive():'';
-  if(fa) lines.push('Filtros;'+csvCell(fa));
+  if(fa) lines.push(t('p_filt')+';'+csvCell(fa));
   lines.push('Total;'+st.total);
   lines.push('');
-  lines.push('Estado;N');
+  lines.push(t('c_state')+';N');
   Object.keys(st.byState).forEach(k=>lines.push(csvCell(nm(k))+';'+st.byState[k]));
   lines.push('');
-  lines.push('Estadio;N');
+  lines.push(t('c_stage')+';N');
   Object.keys(st.byStage).forEach(k=>lines.push(csvCell(stageTr(k))+';'+st.byStage[k]));
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   download(blob,'','ARCHI_inventario_'+hoy()+'.csv');
@@ -1464,7 +1463,7 @@ function exportHistoryCSV(){
   const lines=[head.join(';')];
   rows.forEach(r=>{ const g=r.geo||geoFromText(r.local)||{}, sp=spByName(r.especie);
     const resp=(r.clave?pathRows(r.clave):collectObserved(r.ans,sp)).map(x=>x[0]+' '+x[1]).join(' | ');
-    lines.push([r.fecha,r.etiqueta,r.especie,r.sci,r.code,stTr(r.stateKey).name,stageTr(r.stage),r.local,g.lat,g.lon,r.perim,r.altura,r.evaluador,isOld(r)&&!r.clave?'':viaText(r.clave,r.especie),r.obs,resp,r.fotos.length,isOld(r)?'sí':'no'].map(csvCell).join(';')); });
+    lines.push([r.fecha,r.etiqueta,spName(r.especie),r.sci,r.code,stTr(r.stateKey).name,stageTr(r.stage),r.local,g.lat,g.lon,r.perim,r.altura,r.evaluador,isOld(r)&&!r.clave?'':viaText(r.clave,r.especie),r.obs,resp,r.fotos.length,isOld(r)?'sí':'no'].map(csvCell).join(';')); });
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   download(blob,'','ARCHI_historial_'+hoy()+'.csv');
   toast(t('t_exported'));
@@ -1494,7 +1493,7 @@ ${foto}
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_evol')}</h3><p>${esc2(st.evol)}</p>
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_rec')}</h3><ul>${(st.rec||[]).map(x=>`<li>${esc2(x)}</li>`).join('')}</ul>
 ${obs.length?`<h3 style="color:#2b3a2b;margin:10px 0 3px">${t(r.clave?'r_path':'r_obs')}</h3><ol>${obs.map(x=>`<li>${esc2(x[0])} <b>${esc2(x[1])}</b></li>`).join('')}</ol>`:''}
-${sp.nk?`<p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${t('nonkey_warn')} ${esc2(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
+${sp.nk?`<p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${t('analog_nokey')} ${t('nonkey_caution')}</p>`:''}
 <p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${esc2(t('safety_note'))}</p>
 <hr><p style="font-size:9pt;color:#8a917f">Sylvestris Environmental Solutions · ${t('legal_title')}: app no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.</p>
 </body></html>`;
@@ -1558,15 +1557,15 @@ Object.assign(T.es,{
   sec_img1:"Imagen nº 1 · Estadio", sec_img1_sub:"Cómo se ha construido el árbol (diagnóstico ontogénico): tronco, horquillas y ramas de origen.",
   q_contour:"Contorno de la copa", q_fourches:"Nº de horquillas maestras sucesivas",
   fourches_help:"Cuente las horquillas <b>endógenas</b> sucesivas a lo largo de varias ramas maestras (no las accidentales).",
-  q_vert:"Ramas somitales (de la cima): ¿verticales y rectilíneas?",
+  q_vert:"Ramas de la cima: ¿verticales y rectilíneas?",
   vert_help:"Verticales y rectas → dinámica de crecimiento en altura (adulto). Arqueadas → maduro o senescente.",
-  q_arcures:"Arcures (sistemas de ejes arqueados hacia abajo)",
+  q_arcures:"Arcadas (sistemas de ejes arqueados hacia abajo)",
   stage_prompt:"Complete los campos para inferir el estadio.",
   stage_inferred:"Estadio inferido:", stage_adjust:"Puede ajustar las observaciones si no coincide con su lectura de campo.",
   filtro_inicial:"Filtro inicial",
   sec_img2:"Imagen nº 2 · Estado", sec_img2_sub:"Cómo reacciona el árbol (diagnóstico fisiológico): desviaciones, ramificación y reiteraciones (suplentes).",
   q_desv:"Desviación / mortalidad anormal de la arquitectura",
-  desv_help:"En la <b>mitad superior de la copa de origen, fuera de competencia</b>. Excluya la mortalidad por sombreado o por vejez natural.",
+  desv_help:"En la <b>mitad superior de la copa de origen, sin competencia</b>. Excluya la mortalidad por sombreado o por vejez natural.",
   q_ramif:"Ramificación de las ramas de la cima",
   method_title:"El método ARCHI", dma_title:"Dendromarcadores (DMA)",
   dma_sub:"Las firmas arquitectónicas de la guía ARCHI. Toque cada una para ver descripción y valor diagnóstico.",
@@ -1597,11 +1596,11 @@ Object.assign(T.en,{
   fourches_help:"Count the successive <b>endogenous</b> forks along several main branches (not accidental ones).",
   q_vert:"Summit branches: vertical and straight?",
   vert_help:"Vertical and straight → height-growth dynamic (adult). Arched → mature or senescent.",
-  q_arcures:"Arcures (systems of downward-arching axes)",
+  q_arcures:"Arches (systems of downward-arching axes)",
   stage_prompt:"Complete the fields to infer the stage.",
   stage_inferred:"Inferred stage:", stage_adjust:"You can adjust the observations if it doesn't match your field reading.",
   filtro_inicial:"Initial filter",
-  sec_img2:"Image no. 2 · State", sec_img2_sub:"How the tree reacts (physiological diagnosis): deviations, branching and reiterations (suppléants).",
+  sec_img2:"Image no. 2 · State", sec_img2_sub:"How the tree reacts (physiological diagnosis): deviations, branching and reiterations (substitute shoots).",
   q_desv:"Deviation / abnormal mortality of the architecture",
   desv_help:"In the <b>upper half of the original crown, out of competition</b>. Exclude mortality from shading or natural ageing.",
   q_ramif:"Branching of the summit branches",
@@ -1633,7 +1632,7 @@ Object.assign(T.fr,{
   q_contour:"Contour du houppier", q_fourches:"Nombre de fourches maîtresses successives",
   fourches_help:"Comptez les fourches <b>endogènes</b> successives le long de plusieurs branches maîtresses (pas les accidentelles).",
   q_vert:"Branches sommitales : verticales et rectilignes ?",
-  vert_help:"Verticales et droites → dynamique de croissance en hauteur (adulte). Arquées → mûr ou sénescent.",
+  vert_help:"Verticales et droites → dynamique de croissance en hauteur (adulte). Arquées → mature ou sénescent.",
   q_arcures:"Arcures (systèmes d'axes arqués vers le bas)",
   stage_prompt:"Complétez les champs pour déduire le stade.",
   stage_inferred:"Stade déduit :", stage_adjust:"Vous pouvez ajuster les observations si cela ne correspond pas à votre lecture de terrain.",
@@ -1671,11 +1670,11 @@ Object.assign(T.de,{
   fourches_help:"Zählen Sie die aufeinanderfolgenden <b>endogenen</b> Gabelungen entlang mehrerer Starkäste (nicht die zufälligen).",
   q_vert:"Gipfeläste: senkrecht und gerade?",
   vert_help:"Senkrecht und gerade → Höhenwachstum (adult). Gebogen → reif oder seneszent.",
-  q_arcures:"Arcures (nach unten gebogene Achsensysteme)",
+  q_arcures:"Bogenäste (nach unten gebogene Achsensysteme)",
   stage_prompt:"Felder ausfüllen, um das Stadium abzuleiten.",
   stage_inferred:"Abgeleitetes Stadium:", stage_adjust:"Sie können die Beobachtungen anpassen, wenn es nicht Ihrer Feldansprache entspricht.",
   filtro_inicial:"Erstfilter",
-  sec_img2:"Bild Nr. 2 · Zustand", sec_img2_sub:"Wie der Baum reagiert (physiologische Diagnose): Abweichungen, Verzweigung und Reiterationen (Suppléants).",
+  sec_img2:"Bild Nr. 2 · Zustand", sec_img2_sub:"Wie der Baum reagiert (physiologische Diagnose): Abweichungen, Verzweigung und Reiterationen (Ersatztriebe).",
   q_desv:"Abweichung / abnorme Mortalität der Architektur",
   desv_help:"In der <b>oberen Hälfte der Ursprungskrone, außer Konkurrenz</b>. Mortalität durch Beschattung oder natürliche Alterung ausschließen.",
   q_ramif:"Verzweigung der Gipfeläste",
@@ -1868,7 +1867,7 @@ Object.assign(T.de,{ data_stat_trees:"Diagnosen", res_note_html:"<b>Neuigkeiten<
 /* ---- traducción de los chips (QOPTS) ---- */
 const QOPTS_TR = {
   en:{
-    forma:["Natural / free","Semi-free",["Architected","cat's-head, topiary"],["Pollarded","étêtée"]],
+    forma:["Natural / free","Semi-free",["Architectural","pollard heads, topiary"],["Topped","top cut off"]],
     vivo:["Yes","No"], racines:["Yes → Colony","No"],
     contorno_feuillu:[["Pyramidal","young"],["Rounded","adult"],["Cauliflower","mature"],["Disrupted","senescent"]],
     contorno_conifere:[["Pyramidal","young"],["Dome","adult"],["Brush plateau","mature"],["Flat plateau","senescent"]],
@@ -1882,10 +1881,10 @@ const QOPTS_TR = {
     compartim:["No","Yes (upper part declines, lower normal)"],
   },
   fr:{
-    forma:["Naturelle / libre","Semi-libre",["Architecturée","tête de chat, topiaire"],["Étêtée","étêtée"]],
+    forma:["Naturelle / libre","Semi-libre",["Architecturée","tête de chat, topiaire"],["Étêtée","cime coupée"]],
     vivo:["Oui","Non"], racines:["Oui → Colonie","Non"],
-    contorno_feuillu:[["Pyramidal","jeune"],["Arrondi","adulte"],["Chou-fleur","mûr"],["Disloqué","sénescent"]],
-    contorno_conifere:[["Pyramidal","jeune"],["Dôme","adulte"],["Plateau en brosse","mûr"],["Plateau aplati","sénescent"]],
+    contorno_feuillu:[["Pyramidal","jeune"],["Arrondi","adulte"],["Chou-fleur","mature"],["Disloqué","sénescent"]],
+    contorno_conifere:[["Pyramidal","jeune"],["Dôme","adulte"],["Plateau en brosse","mature"],["Plateau aplani","sénescent"]],
     fourches:["0","1 – 4","5 – 10","> 10"],
     branchesVert:["Oui, verticales et droites","Non, arquées"],
     arcures:["Absentes","Sur branches basses","Jusqu'à la cime"],
@@ -1896,7 +1895,7 @@ const QOPTS_TR = {
     compartim:["Non","Oui (partie haute dépérit, basse normale)"],
   },
   de:{
-    forma:["Natürlich / frei","Halbfrei",["Architekturiert","Katzenkopf, Formschnitt"],["Gekappt","étêtée"]],
+    forma:["Natürlich / frei","Halbfrei",["Architekturform","Schnittkopf, Formschnitt"],["Gekappt","Spitze abgeschnitten"]],
     vivo:["Ja","Nein"], racines:["Ja → Kolonie","Nein"],
     contorno_feuillu:[["Pyramidal","jung"],["Rundlich","adult"],["Blumenkohl","reif"],["Aufgelöst","seneszent"]],
     contorno_conifere:[["Pyramidal","jung"],["Kuppel","adult"],["Bürstenplateau","reif"],["Flaches Plateau","seneszent"]],
@@ -1931,81 +1930,175 @@ function qoptsFor(qkey){
    no se reproducen ilustraciones del autor ni se inventan esquemas).
    Ref.: Hallé, Oldeman & Tomlinson 1978; Barthélémy & Caraglio 2007; Drénou 2019.
    ============================================================ */
+/* ============================================================
+   ESQUEMAS DE LOS MODELOS ARQUITECTURALES — dibujos propios
+   Generados por código a partir de los criterios que definen cada modelo
+   (ritmo de crecimiento, ramificación, orientación de los ejes y posición
+   de la flor). No calcan ni reproducen ilustraciones de otros autores.
+   Defs.: Hallé y Oldeman 1970; Hallé, Oldeman y Tomlinson 1978;
+   Barthélémy, Edelin y Hallé 1989; Barthélémy y Caraglio 2007.
+   ============================================================ */
+const MSVG=(()=>{
+  const f=n=>Math.round(n*10)/10;
+  /* o: eje ortótropo · p: eje plagiótropo */
+  const L=(k,w,...p)=>`<path class="m-${k}" stroke-width="${w}" d="M${f(p[0])} ${f(p[1])}L${f(p[2])} ${f(p[3])}"/>`;
+  const Q=(k,w,...p)=>`<path class="m-${k}" stroke-width="${w}" d="M${f(p[0])} ${f(p[1])}Q${f(p[2])} ${f(p[3])} ${f(p[4])} ${f(p[5])}"/>`;
+  const C=(k,w,...p)=>`<path class="m-${k}" stroke-width="${w}" d="M${f(p[0])} ${f(p[1])}C${f(p[2])} ${f(p[3])} ${f(p[4])} ${f(p[5])} ${f(p[6])} ${f(p[7])}"/>`;
+  const F=(x,y,r=3.4)=>`<circle class="m-f" cx="${f(x)}" cy="${f(y)}" r="${r}"/>`;               // flor
+  const A=(x,y,a,k='o')=>{ const r=a*Math.PI/180, t=(d,g)=>f(x+d*Math.cos(r+g))+' '+f(y+d*Math.sin(r+g)); return `<path class="m-a m-a${k}" d="M${t(6,0)}L${t(4,2.35)}L${t(4,-2.35)}z"/>`; }; // punta que sigue creciendo
+  const N=(x,y)=>`<circle class="m-n" cx="${f(x)}" cy="${f(y)}" r="2.6"/>`;                      // relevo
+  const ground='<path class="m-g" d="M52 206H188"/>';
+  const wrap=(b,al)=>`<svg class="msvg" viewBox="0 0 240 214" role="img" aria-label="${al}">${ground}${b}</svg>`;
+  const both=fn=>fn(1)+fn(-1);
+  const M={
+    corner(){ // un solo eje, flores laterales
+      let s=L('o',6,120,206,120,62)+A(120,58,-90);
+      for(let i=0;i<9;i++) s+=`<path class="m-s" d="M116 ${196-i*13}h8"/>`;
+      for(const [dx,dy,c] of [[52,16,-20],[46,-14,-30],[26,-34,-26]]) s+=both(d=>Q('h',2.2,120,62,120+d*dx*.55,62+c,120+d*dx,62+dy));
+      return s+both(d=>L('o',1.4,120,84,120+d*13,79)+F(120+d*16,78)+L('o',1.4,120,98,120+d*13,93)+F(120+d*16,92));
+    },
+    leeuwenberg(){ // módulos iguales que terminan en flor; relevos equivalentes
+      let s=''; const go=(x,y,a,l,n)=>{ const r=a*Math.PI/180, X=x+l*Math.cos(r), Y=y+l*Math.sin(r); s+=L('o',1.6+n*1.25,x,y,X,Y);
+        if(n===0){ s+=F(X,Y-2); return; } const sp=[0,17,25,36][n]; go(X,Y,a-sp,l*.76,n-1); go(X,Y,a+sp,l*.76,n-1); if(n>1) go(X,Y,a,l*.62,n-1); s+=F(X,Y,2.4); };
+      go(120,206,-90,62,3); return s;
+    },
+    koriba(){ // relevos: uno se impone y rehace el tronco
+      let s='', x=120, y=206, d=1; const h=[52,42,35,29];
+      h.forEach((l,i)=>{ const X=x+(i?d*7:0), Y=y-l, w=6-i*1.1; s+=(i?C('o',w,x,y,x+d*13,y-4,X,y-12,X,Y):L('o',w,x,y,X,Y));
+        const n=[46,37,28,18][i]; s+=both(e=>{ const ex=X+e*n*(e===d?1:.86), ey=Y-15+i*2; return (i<3||true)?C('o',w*.5,X,Y,X+e*n*.35,Y+4,ex,Y+4,ex,ey)+F(ex,ey-3):''; });
+        s+=N(X,Y); x=X; y=Y; d=-d; });
+      return s+L('o',2,x,y,x,y-13)+F(x,y-17);
+    },
+    scarrone(){ // tronco continuo por pisos; ramas ortótropas que se ahorquillan en cada flor
+      let s=L('o',6,120,206,120,40)+A(120,36,-90);
+      [[150,66,34],[108,50,29],[70,32,22]].forEach(([y,w,h],i)=>{ s+=both(d=>{
+        const x1=120+d*w*.62, y1=y-h*.5; let b=C('o',3.4-i*.4,120,y,120+d*w*.3,y+1,x1,y,x1,y1)+N(x1,y1);
+        for(const [u,v] of [[-.24,.62],[.4,.5]]) b+=Q('o',2.2,x1,y1,x1+d*w*u,y1-h*.12,x1+d*w*u,y1-h*v)+F(x1+d*w*u,y1-h*v-3,3);
+        return b; }); });
+      return s;
+    },
+    rauh(){ // todo rítmico: ramas en pisos, iguales al tronco; flor lateral
+      let s=L('o',6,120,206,120,34)+A(120,30,-90);
+      [[162,74,62],[124,57,52],[88,40,38],[60,22,22]].forEach(([y,w,h],i)=>{ s+=both(d=>{
+        const X=120+d*w,Y=y-h; let b=C('o',3.6-i*.6,120,y,120+d*w*.62,y+3,X,y-h*.34,X,Y)+A(X,Y-3,-90);
+        if(i<3) b+=both(e=>{ const by=y-h*.56, bx=X-d*.8; return Q('o',1.7,bx,by,bx+e*8,by,bx+e*8.5,by-12+i*2)+A(bx+e*8.5,by-14+i*2,-90).replace('m-a m-ao','m-a m-ao sm'); })+F(X+4.5,Y+7,2.3)+F(X-4.5,Y+11,2.3);
+        return b; }); });
+      return s;
+    },
+    attims(){ // como Rauh, sin pisos
+      let s=L('o',6,120,206,120,34)+A(120,30,-90);
+      for(let i=0;i<9;i++){ const y=170-i*14.5, d=i%2?1:-1, w=66-i*5.6, h=50-i*3.4, X=120+d*w, Y=y-h; s+=C('o',3.4-i*.2,120,y,120+d*w*.6,y+2,X,y-h*.36,X,Y)+A(X,Y-3,-90); if(i<7) s+=F(X-d*5,Y+13,2.6); }
+      return s;
+    },
+    massart(){ // tronco rítmico; pisos de ramas planas
+      let s=L('o',6,120,206,120,32)+A(120,28,-90);
+      [[172,76],[144,64],[116,51],[90,37],[66,22]].forEach(([y,w],i)=>{ s+=both(d=>{ const X=120+d*w; let b=Q('p',3.4-i*.35,120,y,120+d*w*.5,y+3,X,y-3)+A(X+d*2,y-3.4,d>0?0:180,'p');
+        for(let j=1;j<4-(i>2);j++){ const u=j/(4-(i>2)), x=120+d*w*u, yy=y+1; b+=L('p',1.4,x,yy,x+d*9,yy-5)+L('p',1.4,x,yy,x+d*9,yy+5); } return b; }); });
+      return s;
+    },
+    roux(){ // como Massart, sin pisos
+      let s=L('o',6,120,206,120,32)+A(120,28,-90);
+      for(let i=0;i<13;i++){ const y=178-i*10.4, d=i%2?1:-1, w=74-i*4.6, X=120+d*w; s+=Q('p',3-i*.12,120,y,120+d*w*.5,y+3,X,y-3)+A(X+d*2,y-3.4,d>0?0:180,'p'); if(i<10) s+=F(120+d*w*.4,y-2.6,2.3)+F(120+d*w*.68,y-3.6,2.3); }
+      return s;
+    },
+    fagerlind(){ // pisos de ramas por módulos: cada módulo se endereza y termina en flor
+      let s=L('o',6,120,206,120,34)+A(120,30,-90);
+      [[160,30,3],[116,26,3],[74,22,2]].forEach(([y,m,n],i)=>{ s+=both(d=>{ let b='',x=120; for(let j=0;j<n;j++){ const X=x+d*m, w=3.6-j*.7-i*.3, e=15-j*2; b+=C('p',w,x,y,x+d*m*.7,y+2,X,y,X,y-e)+F(X,y-e-3,3.1); if(j<n-1) b+=N(X-d*3,y-3); x=X-d*3; } return b; }); });
+      return s;
+    },
+    champagnat(){ // cada eje sube, se dobla por su peso y lo releva otro desde lo alto de la curva
+      const s=[]; let x=112, y=206; const ax=[[1,74,64,46],[-1,60,58,42],[1,46,50,36],[-1,33,42,28]];
+      ax.forEach(([d,h,w,fall],i)=>{ const X=x+d*w, top=y-h; s.push(C('o',6-i*1.2,x,y,x-d*2,top-6,x+d*w*.62,top-12,X,top+fall));
+        [.55,.75].forEach(u=>{ const v=1-u, px=v**3*x+3*v*v*u*(x-d*2)+3*v*u*u*(x+d*w*.62)+u**3*X, py=v**3*y+3*v*v*u*(top-6)+3*v*u*u*(top-12)+u**3*(top+fall); s.push(L('o',1.4,px,py,px+d*5,py+10)); });
+        s.push(F(X,top+fall+3,3)); const u=.36,v=1-u; const nx=v**3*x+3*v*v*u*(x-d*2)+3*v*u*u*(x+d*w*.62)+u**3*X, ny=v**3*y+3*v*v*u*(top-6)+3*v*u*u*(top-12)+u**3*(top+fall); if(i<3) s.push(N(nx,ny)); x=nx; y=ny; });
+      return s.join('');
+    },
+    troll(){ // todos los ejes planos; la base se endereza después y el tronco es un apilamiento
+      const s=[]; let x=118, y=206; [[1,56,80],[-1,48,74],[1,40,62],[-1,32,48],[1,24,34]].forEach(([d,h,w],i)=>{ const X=x+d*w, Y=y-h; s.push(C('o',6-i,x,y,x,y-h*.5,x+d*1,y-h*.72,x+d*6,y-h*.84)); const bx=x+d*6, by=y-h*.84;
+        s.push(Q('p',3.6-i*.45,bx,by,x+d*w*.36,Y-4,X,Y+5)+A(X+d*2,Y+6,d>0?12:168,'p'));
+        for(let j=1;j<4;j++){ const u=.22+j*.2, v=1-u, px=v*v*bx+2*v*u*(x+d*w*.36)+u*u*X, py=v*v*by+2*v*u*(Y-4)+u*u*(Y+5); s.push(L('p',1.3,px,py,px+d*8,py-5)+L('p',1.3,px,py,px+d*8,py+6)); }
+        s.push(N(bx,by)); x=bx; y=by; });
+      return s.join('');
+    },
+  };
+  return (id,al)=>M[id]?wrap(M[id](),al):'';
+})();
+const MODEL_LEG={
+  o:{es:"Eje vertical (ortótropo)",en:"Upright axis (orthotropic)",fr:"Axe vertical (orthotrope)",de:"Aufrechte Achse (orthotrop)"},
+  p:{es:"Eje horizontal (plagiótropo)",en:"Horizontal axis (plagiotropic)",fr:"Axe horizontal (plagiotrope)",de:"Waagerechte Achse (plagiotrop)"},
+  f:{es:"Flor",en:"Flower",fr:"Fleur",de:"Blüte"},
+  a:{es:"Sigue creciendo",en:"Keeps growing",fr:"Continue de croître",de:"Wächst weiter"},
+  n:{es:"Relevo de un eje por otro",en:"One axis relays another",fr:"Un axe relaie l'autre",de:"Eine Achse löst die andere ab"},
+};
+const MODEL_AUTH={
+  es:"<b>Autoría de los esquemas.</b> Son dibujos propios de esta aplicación, basados en los modelos arquitecturales de <b>Francis Hallé y Roelof Oldeman</b> y en los trabajos de <b>Christophe Drénou</b>. Se han dibujado a partir de las definiciones; no reproducen sus ilustraciones.",
+  en:"<b>Authorship of the diagrams.</b> They are this app's own drawings, based on the architectural models of <b>Francis Hallé and Roelof Oldeman</b> and on the work of <b>Christophe Drénou</b>. They were drawn from the definitions and do not reproduce their illustrations.",
+  fr:"<b>Auteur des schémas.</b> Ce sont des dessins propres à cette application, fondés sur les modèles architecturaux de <b>Francis Hallé et Roelof Oldeman</b> et sur les travaux de <b>Christophe Drénou</b>. Ils sont tracés à partir des définitions et ne reproduisent pas leurs illustrations.",
+  de:"<b>Urheberschaft der Schemata.</b> Es sind eigene Zeichnungen dieser App, basierend auf den Architekturmodellen von <b>Francis Hallé und Roelof Oldeman</b> und den Arbeiten von <b>Christophe Drénou</b>. Sie wurden nach den Definitionen gezeichnet und geben deren Abbildungen nicht wieder.",
+};
 const MODELS = [
-  {id:"rauh", ini:"R",
-   name:{es:"Rauh",en:"Rauh",fr:"Rauh",de:"Rauh"},
-   tag:{es:"Tronco monopódico rítmico; ramas ortótropas como el tronco",en:"Rhythmic monopodial trunk; orthotropic branches like the trunk",fr:"Tronc monopodial rythmique ; branches orthotropes comme le tronc",de:"Rhythmischer monopodialer Stamm; orthotrope Äste wie der Stamm"},
-   char:{es:"Crecimiento monopódico · ramificación rítmica (pisos) · ejes todos ortótropos · ramas equivalentes al tronco (pueden reiterarlo) · floración lateral.",en:"Monopodial growth · rhythmic branching (tiers) · all axes orthotropic · branches equivalent to the trunk (can reiterate it) · lateral flowering.",fr:"Croissance monopodiale · ramification rythmique (étages) · axes tous orthotropes · branches équivalentes au tronc (peuvent le réitérer) · floraison latérale.",de:"Monopodiales Wachstum · rhythmische Verzweigung (Stockwerke) · alle Achsen orthotrop · Äste dem Stamm gleichwertig (können ihn reiterieren) · seitliche Blüte."},
-   desc:{es:"Uno de los modelos más frecuentes en zona templada. El tronco crece a ritmo y produce pisos de ramas ortótropas que repiten su organización.",en:"One of the most common temperate models. The trunk grows rhythmically and produces tiers of orthotropic branches that repeat its organisation.",fr:"L'un des modèles les plus fréquents en zone tempérée. Le tronc croît par rythme et produit des étages de branches orthotropes qui répètent son organisation.",de:"Eines der häufigsten Modelle der gemäßigten Zone. Der Stamm wächst rhythmisch und bildet Stockwerke orthotroper Äste, die seine Organisation wiederholen."},
-   ex:{es:"Robles (Quercus), fresno, pinos, cedro, encina",en:"Oaks (Quercus), ash, pines, cedar, holm oak",fr:"Chênes (Quercus), frêne, pins, cèdre, chêne vert",de:"Eichen (Quercus), Esche, Kiefern, Zeder, Steineiche"}},
-  {id:"attims", ini:"A",
-   name:{es:"Attims",en:"Attims",fr:"Attims",de:"Attims"},
-   tag:{es:"Como Rauh pero ramificación continua (sin pisos)",en:"Like Rauh but continuous branching (no tiers)",fr:"Comme Rauh mais ramification continue (sans étages)",de:"Wie Rauh, aber kontinuierliche Verzweigung (ohne Stockwerke)"},
-   char:{es:"Crecimiento monopódico continuo · ramificación continua · ejes todos ortótropos · ramas equivalentes al tronco.",en:"Continuous monopodial growth · continuous branching · all axes orthotropic · branches equivalent to the trunk.",fr:"Croissance monopodiale continue · ramification continue · axes tous orthotropes · branches équivalentes au tronc.",de:"Kontinuierliches monopodiales Wachstum · kontinuierliche Verzweigung · alle Achsen orthotrop · Äste dem Stamm gleichwertig."},
-   desc:{es:"Variante continua de Rauh: misma lógica de ejes ortótropos equivalentes, pero sin la ritmicidad en pisos.",en:"Continuous variant of Rauh: same logic of equivalent orthotropic axes, but without the tiered rhythm.",fr:"Variante continue de Rauh : même logique d'axes orthotropes équivalents, mais sans la rythmicité en étages.",de:"Kontinuierliche Variante von Rauh: gleiche Logik gleichwertiger orthotroper Achsen, aber ohne Stockwerk-Rhythmik."},
-   ex:{es:"Acebo, algunos enebros y cipreses",en:"Holly, some junipers and cypresses",fr:"Houx, certains genévriers et cyprès",de:"Stechpalme, einige Wacholder und Zypressen"}},
-  {id:"massart", ini:"M",
-   name:{es:"Massart",en:"Massart",fr:"Massart",de:"Massart"},
-   tag:{es:"Tronco monopódico rítmico; ramas plagiótropas (planas)",en:"Rhythmic monopodial trunk; plagiotropic (flat) branches",fr:"Tronc monopodial rythmique ; branches plagiotropes (planes)",de:"Rhythmischer monopodialer Stamm; plagiotrope (flache) Äste"},
-   char:{es:"Crecimiento monopódico rítmico · tronco ortótropo · ramas plagiótropas con simetría bilateral · silueta cónica regular.",en:"Rhythmic monopodial growth · orthotropic trunk · plagiotropic, bilaterally symmetric branches · regular conical outline.",fr:"Croissance monopodiale rythmique · tronc orthotrope · branches plagiotropes à symétrie bilatérale · silhouette conique régulière.",de:"Rhythmisches monopodiales Wachstum · orthotroper Stamm · plagiotrope, bilateralsymmetrische Äste · regelmäßiger kegelförmiger Umriss."},
-   desc:{es:"Diferenciación clara entre tronco (ortótropo) y ramas (plagiótropas), en pisos. Típico de coníferas jóvenes.",en:"Clear differentiation between trunk (orthotropic) and branches (plagiotropic), in tiers. Typical of young conifers.",fr:"Différenciation nette entre tronc (orthotrope) et branches (plagiotropes), en étages. Typique des jeunes conifères.",de:"Klare Differenzierung zwischen Stamm (orthotrop) und Ästen (plagiotrop), in Stockwerken. Typisch für junge Nadelbäume."},
-   ex:{es:"Abeto (Abies), pinsapo, Araucaria, jóvenes de muchas coníferas",en:"Silver fir (Abies), Spanish fir, Araucaria, young stages of many conifers",fr:"Sapin (Abies), sapin d'Espagne, Araucaria, jeunes de nombreux conifères",de:"Tanne (Abies), Spanische Tanne, Araukarie, Jungstadien vieler Nadelbäume"}},
-  {id:"roux", ini:"Ro",
-   name:{es:"Roux",en:"Roux",fr:"Roux",de:"Roux"},
-   tag:{es:"Tronco monopódico continuo; ramas plagiótropas",en:"Continuous monopodial trunk; plagiotropic branches",fr:"Tronc monopodial continu ; branches plagiotropes",de:"Kontinuierlicher monopodialer Stamm; plagiotrope Äste"},
-   char:{es:"Crecimiento monopódico continuo · tronco ortótropo · ramas plagiótropas en espiral o difusas · como Massart pero sin pisos.",en:"Continuous monopodial growth · orthotropic trunk · spiral or diffuse plagiotropic branches · like Massart but without tiers.",fr:"Croissance monopodiale continue · tronc orthotrope · branches plagiotropes en spirale ou diffuses · comme Massart mais sans étages.",de:"Kontinuierliches monopodiales Wachstum · orthotroper Stamm · spiralige oder diffuse plagiotrope Äste · wie Massart, aber ohne Stockwerke."},
-   desc:{es:"Tronco de crecimiento continuo con ramas plagiótropas repartidas de forma difusa o en espiral.",en:"Continuously growing trunk with plagiotropic branches diffusely or spirally distributed.",fr:"Tronc à croissance continue avec branches plagiotropes réparties de façon diffuse ou en spirale.",de:"Kontinuierlich wachsender Stamm mit diffus oder spiralig verteilten plagiotropen Ästen."},
-   ex:{es:"Cafeto; algunos Prunus y formas juveniles",en:"Coffee; some Prunus and juvenile forms",fr:"Caféier ; certains Prunus et formes juvéniles",de:"Kaffee; einige Prunus und Jugendformen"}},
-  {id:"scarrone", ini:"S",
-   name:{es:"Scarrone",en:"Scarrone",fr:"Scarrone",de:"Scarrone"},
-   tag:{es:"Tronco monopódico; copa simpódica de ejes ortótropos",en:"Monopodial trunk; sympodial crown of orthotropic axes",fr:"Tronc monopodial ; houppier sympodial d'axes orthotropes",de:"Monopodialer Stamm; sympodiale Krone aus orthotropen Achsen"},
-   char:{es:"Tronco monopódico rítmico · ortótropo · copa simpódica (horquillas por sustitución) de ejes ortótropos · floración terminal.",en:"Rhythmic monopodial trunk · orthotropic · sympodial crown (substitution forks) of orthotropic axes · terminal flowering.",fr:"Tronc monopodial rythmique · orthotrope · houppier sympodial (fourches par substitution) d'axes orthotropes · floraison terminale.",de:"Rhythmischer monopodialer Stamm · orthotrop · sympodiale Krone (Substitutionsgabelungen) aus orthotropen Achsen · endständige Blüte."},
-   desc:{es:"El tronco es monopódico, pero la copa se organiza por horquillas sucesivas (simpodio) de ejes ortótropos.",en:"The trunk is monopodial, but the crown is organised by successive forks (sympodium) of orthotropic axes.",fr:"Le tronc est monopodial, mais le houppier s'organise par fourches successives (sympode) d'axes orthotropes.",de:"Der Stamm ist monopodial, die Krone jedoch durch aufeinanderfolgende Gabelungen (Sympodium) orthotroper Achsen organisiert."},
-   ex:{es:"Nogal (Juglans), muchos cítricos",en:"Walnut (Juglans), many citrus",fr:"Noyer (Juglans), nombreux agrumes",de:"Walnuss (Juglans), viele Zitruspflanzen"}},
-  {id:"leeuwenberg", ini:"L",
-   name:{es:"Leeuwenberg",en:"Leeuwenberg",fr:"Leeuwenberg",de:"Leeuwenberg"},
-   tag:{es:"Simpodio: cada eje termina y se releva por varios",en:"Sympodium: each axis ends and is relayed by several",fr:"Sympode : chaque axe se termine et est relayé par plusieurs",de:"Sympodium: jede Achse endet und wird durch mehrere ersetzt"},
-   char:{es:"Crecimiento simpódico · módulos ortótropos equivalentes · cada eje termina (a menudo en flor) y se releva por varios ejes hijos · porte en candelabro.",en:"Sympodial growth · equivalent orthotropic modules · each axis ends (often in flower) and is relayed by several daughter axes · candelabra habit.",fr:"Croissance sympodiale · modules orthotropes équivalents · chaque axe se termine (souvent en fleur) et est relayé par plusieurs axes-fils · port en candélabre.",de:"Sympodiales Wachstum · gleichwertige orthotrope Module · jede Achse endet (oft mit Blüte) und wird durch mehrere Tochterachsen ersetzt · kandelaberförmiger Wuchs."},
-   desc:{es:"Sucesión de módulos ortótropos equivalentes; tras cada parada, varios relevos de igual rango.",en:"Succession of equivalent orthotropic modules; after each stop, several relays of equal rank.",fr:"Succession de modules orthotropes équivalents ; après chaque arrêt, plusieurs relais de même rang.",de:"Folge gleichwertiger orthotroper Module; nach jedem Stopp mehrere gleichrangige Relais."},
-   ex:{es:"Adelfa, muchos arbustos; algunos ornamentales",en:"Oleander, many shrubs; some ornamentals",fr:"Laurier-rose, nombreux arbustes ; certains ornementaux",de:"Oleander, viele Sträucher; einige Ziergehölze"}},
-  {id:"champagnat", ini:"C",
-   name:{es:"Champagnat",en:"Champagnat",fr:"Champagnat",de:"Champagnat"},
-   tag:{es:"Ejes mixtos que se arquean por su propio peso",en:"Mixed axes that arch under their own weight",fr:"Axes mixtes s'arquant sous leur propre poids",de:"Gemischte Achsen, die sich unter ihrem Gewicht biegen"},
-   char:{es:"Ejes mixtos (ortótropos que se vuelven plagiótropos) · crecimiento continuo · se curvan por su peso (arcures) · reiteración desde la convexidad del arco.",en:"Mixed axes (orthotropic becoming plagiotropic) · continuous growth · bend under their weight (arcures) · reiteration from the convex side of the arch.",fr:"Axes mixtes (orthotropes devenant plagiotropes) · croissance continue · se courbent sous leur poids (arcures) · réitération depuis le côté convexe de l'arc.",de:"Gemischte Achsen (orthotrop, dann plagiotrop) · kontinuierliches Wachstum · biegen sich unter ihrem Gewicht (Arcures) · Reiteration von der konvexen Bogenseite."},
-   desc:{es:"Modelo clave para entender las arcures del método ARCHI: los ejes se arquean y reiteran desde la parte alta del arco.",en:"A key model for understanding ARCHI's arcures: axes arch over and reiterate from the top of the arch.",fr:"Modèle clé pour comprendre les arcures de la méthode ARCHI : les axes s'arquent et se réitèrent depuis le haut de l'arc.",de:"Schlüsselmodell zum Verständnis der Arcures der ARCHI-Methode: Achsen biegen sich und reiterieren vom Bogenscheitel."},
-   ex:{es:"Formas lloronas; muchas frondosas muestran arcures de tipo Champagnat al madurar",en:"Weeping forms; many broadleaves show Champagnat-type arcures at maturity",fr:"Formes pleureuses ; de nombreux feuillus montrent des arcures de type Champagnat en vieillissant",de:"Hängeformen; viele Laubbäume zeigen bei der Reife Arcures vom Champagnat-Typ"}},
-  {id:"troll", ini:"T",
-   name:{es:"Troll",en:"Troll",fr:"Troll",de:"Troll"},
-   tag:{es:"Ejes plagiótropos apilados; el tronco se edifica a posteriori",en:"Stacked plagiotropic axes; trunk built a posteriori",fr:"Axes plagiotropes empilés ; tronc édifié a posteriori",de:"Gestapelte plagiotrope Achsen; Stamm nachträglich aufgebaut"},
-   char:{es:"Todos los ejes inicialmente plagiótropos · el tronco se edifica por apilamiento y enderezamiento de sus bases · muy frecuente en frondosas templadas.",en:"All axes initially plagiotropic · the trunk is built by stacking and straightening their bases · very common in temperate broadleaves.",fr:"Tous les axes d'abord plagiotropes · le tronc s'édifie par empilement et redressement de leurs bases · très fréquent chez les feuillus tempérés.",de:"Alle Achsen zunächst plagiotrop · der Stamm entsteht durch Stapelung und Aufrichtung ihrer Basen · sehr häufig bei Laubbäumen der gemäßigten Zone."},
-   desc:{es:"Importante en arbolado urbano: en ARCHI, la reiteración de estas especies se lee con «suplentes verticales».",en:"Important in urban trees: in ARCHI, reiteration of these species is read with 'suppléants verticaux'.",fr:"Important pour l'arbre urbain : en ARCHI, la réitération de ces espèces se lit avec des « suppléants verticaux ».",de:"Wichtig bei Stadtbäumen: In ARCHI wird die Reiteration dieser Arten mit „suppléants verticaux“ gelesen."},
-   ex:{es:"Haya, olmo, tilo, sófora, almez, carpe",en:"Beech, elm, lime, pagoda tree, hackberry, hornbeam",fr:"Hêtre, orme, tilleul, sophora, micocoulier, charme",de:"Buche, Ulme, Linde, Schnurbaum, Zürgelbaum, Hainbuche"}},
-  {id:"koriba", ini:"K",
-   name:{es:"Koriba",en:"Koriba",fr:"Koriba",de:"Koriba"},
-   tag:{es:"Simpodio con un relevo dominante (jerarquía desigual)",en:"Sympodium with one dominant relay (unequal hierarchy)",fr:"Sympode avec un relais dominant (hiérarchie inégale)",de:"Sympodium mit einem dominanten Relais (ungleiche Hierarchie)"},
-   char:{es:"Crecimiento simpódico · tras cada parada, uno de los relevos se impone y reconstituye el eje principal · los demás forman ramas.",en:"Sympodial growth · after each stop, one relay dominates and rebuilds the main axis · the others form branches.",fr:"Croissance sympodiale · après chaque arrêt, un relais s'impose et reconstitue l'axe principal · les autres forment des branches.",de:"Sympodiales Wachstum · nach jedem Stopp setzt sich ein Relais durch und bildet die Hauptachse neu · die übrigen bilden Äste."},
-   desc:{es:"Como Leeuwenberg pero con jerarquía: un relevo dominante mantiene la ilusión de un tronco.",en:"Like Leeuwenberg but hierarchical: one dominant relay maintains the illusion of a trunk.",fr:"Comme Leeuwenberg mais hiérarchisé : un relais dominant entretient l'illusion d'un tronc.",de:"Wie Leeuwenberg, aber hierarchisch: ein dominantes Relais erhält die Illusion eines Stammes."},
-   ex:{es:"Algunas especies ornamentales de ramificación simpódica",en:"Some sympodially branching ornamentals",fr:"Certaines espèces ornementales à ramification sympodiale",de:"Einige sympodial verzweigende Ziergehölze"}},
+  {id:"rauh", name:"Rauh", leg:"oaf", seen:{es:"El más común en nuestros árboles",en:"The most common in temperate trees",fr:"Le plus courant chez nos arbres",de:"Bei unseren Bäumen am häufigsten"},
+   tag:{es:"Pisos de ramas iguales al tronco",en:"Tiers of branches like the trunk",fr:"Étages de branches semblables au tronc",de:"Stockwerke stammgleicher Äste"},
+   desc:{es:"El tronco crece a impulsos y en cada parada forma un piso de ramas. Esas ramas suben y se organizan como el propio tronco. Las flores salen a los lados, así que ningún eje se detiene.",en:"The trunk grows in flushes and forms a tier of branches at each pause. Those branches grow upwards and are organised like the trunk itself. Flowers are lateral, so no axis stops.",fr:"Le tronc croît par à-coups et forme un étage de branches à chaque arrêt. Ces branches montent et s'organisent comme le tronc. Les fleurs sont latérales : aucun axe ne s'arrête.",de:"Der Stamm wächst in Schüben und bildet bei jeder Pause ein Aststockwerk. Diese Äste wachsen aufwärts und sind wie der Stamm organisiert. Die Blüten stehen seitlich, keine Achse stoppt."},
+   ex:{es:"Robles y encina, pinos, arces, chopos, nogal, serbales",en:"Oaks, pines, maples, poplars, walnut, rowans",fr:"Chênes, pins, érables, peupliers, noyer, sorbiers",de:"Eichen, Kiefern, Ahorne, Pappeln, Walnuss, Ebereschen"}},
+  {id:"attims", name:"Attims", leg:"oaf",
+   tag:{es:"Como Rauh, pero sin pisos",en:"Like Rauh, but without tiers",fr:"Comme Rauh, mais sans étages",de:"Wie Rauh, aber ohne Stockwerke"},
+   desc:{es:"El tronco crece de forma continua y las ramas se reparten a lo largo, sin agruparse. Suben como el tronco y florecen a los lados.",en:"The trunk grows continuously and branches are spread along it, not grouped. They grow upwards like the trunk and flower laterally.",fr:"Le tronc croît en continu et les branches se répartissent tout du long, sans se grouper. Elles montent comme le tronc et fleurissent latéralement.",de:"Der Stamm wächst kontinuierlich, die Äste verteilen sich entlang des Stamms ohne Gruppierung. Sie wachsen aufwärts wie der Stamm und blühen seitlich."},
+   ex:{es:"Cipreses y otras cupresáceas",en:"Cypresses and other Cupressaceae",fr:"Cyprès et autres Cupressacées",de:"Zypressen und andere Cupressaceae"}},
+  {id:"massart", name:"Massart", leg:"opa",
+   tag:{es:"Pisos de ramas horizontales",en:"Tiers of horizontal branches",fr:"Étages de branches horizontales",de:"Stockwerke waagerechter Äste"},
+   desc:{es:"Tronco recto que crece a impulsos, con pisos regulares de ramas planas. Tronco y ramas son muy distintos: por eso la silueta es cónica.",en:"Straight trunk growing in flushes, with regular tiers of flat branches. Trunk and branches are very different, hence the conical outline.",fr:"Tronc droit à croissance rythmée, avec des étages réguliers de branches planes. Tronc et branches sont très différents, d'où la silhouette conique.",de:"Gerader, schubweise wachsender Stamm mit regelmäßigen Stockwerken flacher Äste. Stamm und Äste sind sehr verschieden, daher der kegelförmige Umriss."},
+   ex:{es:"Abetos y pinsapo, píceas, cedros, araucarias, tejo, ginkgo, acebo",en:"Firs, spruces, cedars, araucarias, yew, ginkgo, holly",fr:"Sapins, épicéas, cèdres, araucarias, if, ginkgo, houx",de:"Tannen, Fichten, Zedern, Araukarien, Eibe, Ginkgo, Stechpalme"}},
+  {id:"roux", name:"Roux", leg:"opaf",
+   tag:{es:"Como Massart, pero sin pisos",en:"Like Massart, but without tiers",fr:"Comme Massart, mais sans étages",de:"Wie Massart, aber ohne Stockwerke"},
+   desc:{es:"Tronco vertical de crecimiento continuo, con ramas horizontales repartidas a lo largo y flores laterales.",en:"Upright, continuously growing trunk with horizontal branches spread along it and lateral flowers.",fr:"Tronc vertical à croissance continue, avec des branches horizontales réparties tout du long et des fleurs latérales.",de:"Aufrechter, kontinuierlich wachsender Stamm mit verteilten waagerechten Ästen und seitlichen Blüten."},
+   ex:{es:"Cafeto (tropical; raro en nuestras calles)",en:"Coffee tree (tropical; rare in our streets)",fr:"Caféier (tropical ; rare dans nos rues)",de:"Kaffeestrauch (tropisch; bei uns selten)"}},
+  {id:"scarrone", name:"Scarrone", leg:"oafn",
+   tag:{es:"Tronco continuo y copa que se ahorquilla",en:"Continuous trunk, forking crown",fr:"Tronc continu et houppier qui fourche",de:"Durchgehender Stamm, gabelnde Krone"},
+   desc:{es:"El tronco sigue creciendo por pisos, como en Rauh. La diferencia está en las ramas: cada una acaba en flor y se ahorquilla para continuar.",en:"The trunk keeps growing in tiers, as in Rauh. The difference lies in the branches: each ends in a flower and forks to continue.",fr:"Le tronc continue de croître par étages, comme chez Rauh. La différence tient aux branches : chacune finit en fleur et fourche pour continuer.",de:"Der Stamm wächst in Stockwerken weiter wie bei Rauh. Der Unterschied liegt in den Ästen: jeder endet in einer Blüte und gabelt sich, um weiterzuwachsen."},
+   ex:{es:"Castaño de Indias, tulipero de Virginia",en:"Horse chestnut, tulip tree",fr:"Marronnier d'Inde, tulipier de Virginie",de:"Rosskastanie, Tulpenbaum"}},
+  {id:"leeuwenberg", name:"Leeuwenberg", leg:"of",
+   tag:{es:"Candelabro de módulos iguales",en:"Candelabra of equal modules",fr:"Candélabre de modules égaux",de:"Kandelaber gleicher Module"},
+   desc:{es:"Cada eje termina en flor y lo relevan dos o más ejes iguales entre sí. No hay un tronco que domine: el árbol es una suma de módulos.",en:"Each axis ends in a flower and is relayed by two or more equal axes. No trunk dominates: the tree is a sum of modules.",fr:"Chaque axe finit en fleur et est relayé par deux axes égaux ou plus. Aucun tronc ne domine : l'arbre est une somme de modules.",de:"Jede Achse endet in einer Blüte und wird durch zwei oder mehr gleiche Achsen abgelöst. Kein Stamm dominiert: der Baum ist eine Summe von Modulen."},
+   ex:{es:"Drago, adelfa, frangipani, ricino, lilo",en:"Dragon tree, oleander, frangipani, castor bean, lilac",fr:"Dragonnier, laurier-rose, frangipanier, ricin, lilas",de:"Drachenbaum, Oleander, Frangipani, Rizinus, Flieder"}},
+  {id:"koriba", name:"Koriba", leg:"ofn",
+   tag:{es:"Un relevo se impone y rehace el tronco",en:"One relay takes over and rebuilds the trunk",fr:"Un relais s'impose et refait le tronc",de:"Ein Folgetrieb setzt sich durch und bildet den Stamm neu"},
+   desc:{es:"Empieza como Leeuwenberg: cada eje se detiene y salen varios relevos. Pero uno se impone y continúa el tronco, mientras los demás quedan como ramas. El tronco parece recto y es una suma de tramos.",en:"It starts like Leeuwenberg: each axis stops and several relays appear. But one takes over and continues the trunk while the others remain as branches. The trunk looks straight but is a sum of segments.",fr:"Il commence comme Leeuwenberg : chaque axe s'arrête et plusieurs relais apparaissent. Mais l'un s'impose et prolonge le tronc, les autres restent des branches. Le tronc paraît droit mais c'est une somme de segments.",de:"Beginnt wie Leeuwenberg: jede Achse stoppt und mehrere Folgetriebe erscheinen. Doch einer setzt sich durch und führt den Stamm fort, die übrigen bleiben Äste. Der Stamm wirkt gerade, ist aber eine Summe von Abschnitten."},
+   ex:{es:"Ailanto, catalpa",en:"Tree of heaven, catalpa",fr:"Ailante, catalpa",de:"Götterbaum, Trompetenbaum"}},
+  {id:"fagerlind", name:"Fagerlind", leg:"opafn",
+   tag:{es:"Pisos de ramas por tramos, con flor en cada punta",en:"Tiers of stepwise branches, a flower at each tip",fr:"Étages de branches par segments, une fleur à chaque bout",de:"Stockwerke abschnittsweiser Äste mit Blüte an jeder Spitze"},
+   desc:{es:"Tronco vertical por pisos. Las ramas avanzan en horizontal a tramos: cada tramo se endereza en la punta, acaba en flor y el siguiente nace justo por debajo.",en:"Upright trunk with tiers. Branches advance horizontally in steps: each step turns up at the tip, ends in a flower, and the next one starts just below.",fr:"Tronc vertical à étages. Les branches avancent à l'horizontale par segments : chacun se redresse au bout, finit en fleur, et le suivant naît juste dessous.",de:"Aufrechter Stamm mit Stockwerken. Die Äste wachsen waagerecht in Abschnitten: jeder richtet sich an der Spitze auf, endet in einer Blüte, und der nächste beginnt knapp darunter."},
+   ex:{es:"Magnolio, madroños, algunos cornejos",en:"Southern magnolia, strawberry trees, some dogwoods",fr:"Magnolia à grandes fleurs, arbousiers, certains cornouillers",de:"Immergrüne Magnolie, Erdbeerbäume, einige Hartriegel"}},
+  {id:"troll", name:"Troll", leg:"opan", seen:{es:"Clave en arbolado urbano",en:"Key in urban trees",fr:"Essentiel en arbre urbain",de:"Wichtig bei Stadtbäumen"},
+   tag:{es:"Ejes horizontales apilados",en:"Stacked horizontal axes",fr:"Axes horizontaux empilés",de:"Gestapelte waagerechte Achsen"},
+   desc:{es:"Todos los ejes nacen planos y tumbados. Uno se apoya sobre otro y las bases se enderezan después: así se levanta el tronco. Por eso en ARCHI se habla de «suplentes verticales» en estas especies.",en:"All axes are born flat and leaning. One stacks on another and the bases straighten later: that is how the trunk rises. That is why ARCHI speaks of 'vertical substitute shoots' in these species.",fr:"Tous les axes naissent plans et couchés. L'un s'empile sur l'autre et les bases se redressent ensuite : ainsi s'élève le tronc. D'où l'expression « suppléants verticaux » dans ARCHI pour ces espèces.",de:"Alle Achsen entstehen flach und geneigt. Eine stapelt sich auf die andere und die Basen richten sich später auf: so entsteht der Stamm. Deshalb spricht ARCHI bei diesen Arten von „senkrechten Ersatztrieben“."},
+   ex:{es:"Haya, olmos, tilos, almez, carpe, sófora",en:"Beech, elms, limes, hackberry, hornbeam, pagoda tree",fr:"Hêtre, ormes, tilleuls, micocoulier, charme, sophora",de:"Buche, Ulmen, Linden, Zürgelbaum, Hainbuche, Schnurbaum"}},
+  {id:"champagnat", name:"Champagnat", leg:"ofn",
+   tag:{es:"Ejes que se doblan por su peso",en:"Axes bending under their weight",fr:"Axes qui ploient sous leur poids",de:"Achsen, die sich unter ihrem Gewicht biegen"},
+   desc:{es:"Cada eje sube recto y luego se arquea por su propio peso. En lo alto de la curva nace el relevo, que repite el proceso. Ayuda a entender las arcadas de los árboles maduros.",en:"Each axis rises straight and then arches under its own weight. The relay is born at the top of the curve and repeats the process. It helps to understand the arches of mature trees.",fr:"Chaque axe monte droit puis s'arque sous son propre poids. Le relais naît en haut de la courbe et recommence. Il aide à comprendre les arcures des arbres matures.",de:"Jede Achse steigt gerade auf und biegt sich dann unter ihrem Gewicht. Der Folgetrieb entsteht am Scheitel und wiederholt den Vorgang. Hilft, die Bogenäste reifer Bäume zu verstehen."},
+   ex:{es:"Saúco, tarajes, espireas, celindo",en:"Elder, tamarisks, spiraeas, mock orange",fr:"Sureau, tamaris, spirées, seringat",de:"Holunder, Tamarisken, Spiersträucher, Pfeifenstrauch"}},
+  {id:"corner", name:"Corner", leg:"oaf",
+   tag:{es:"Un solo eje, sin ramas",en:"A single axis, no branches",fr:"Un seul axe, sans branches",de:"Eine einzige Achse, keine Äste"},
+   desc:{es:"Un único tronco que no se ramifica, con un penacho de hojas y flores laterales. Como no ramifica, el método ARCHI no se aplica a las palmeras.",en:"A single unbranched trunk with a tuft of leaves and lateral flowers. As it does not branch, the ARCHI method does not apply to palms.",fr:"Un tronc unique non ramifié, avec un bouquet de feuilles et des fleurs latérales. Faute de ramification, ARCHI ne s'applique pas aux palmiers.",de:"Ein einziger unverzweigter Stamm mit Blattschopf und seitlichen Blüten. Ohne Verzweigung ist ARCHI auf Palmen nicht anwendbar."},
+   ex:{es:"Cocotero y muchas palmeras, papayo, helechos arbóreos",en:"Coconut and many palms, papaya, tree ferns",fr:"Cocotier et nombreux palmiers, papayer, fougères arborescentes",de:"Kokospalme und viele Palmen, Papaya, Baumfarne"}},
 ];
-function mLang(o,f){ return (o[f]&&o[f][LANG])||o[f].es; }
+function mLang(o,k){ return typeof o[k]==='string'?o[k]:(o[k]&&(o[k][LANG]||o[k].es))||''; }
 function renderModels(){
   const el=document.getElementById('modelsList'); if(!el) return;
-  const lblChar={es:'Caracteres',en:'Characters',fr:'Caractères',de:'Merkmale'}[LANG]||'Caracteres';
-  const lblEx={es:'Ejemplos',en:'Examples',fr:'Exemples',de:'Beispiele'}[LANG]||'Ejemplos';
-  el.innerHTML = MODELS.map(m=>`
-    <details class="dma">
-      <summary>
-        <span class="model-ini">${m.ini}</span>
-        <span class="dma-t"><b>${mLang(m,'name')}</b><span>${mLang(m,'tag')}</span></span>
-        <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-      </summary>
-      <div class="dma-body">
-        <p><b>${lblChar}:</b> ${mLang(m,'char')}</p>
+  const lblEx={es:'Ejemplos',en:'Examples',fr:'Exemples',de:'Beispiele'}[LANG], mk={o:'<svg viewBox="0 0 22 12"><path class="m-o" stroke-width="3.4" d="M2 6h18"/></svg>',p:'<svg viewBox="0 0 22 12"><path class="m-p" stroke-width="3.4" d="M2 6h18"/></svg>',f:'<svg viewBox="0 0 22 12"><circle class="m-f" cx="11" cy="6" r="4"/></svg>',a:'<svg viewBox="0 0 22 12"><path class="m-a m-ao" d="M17 6L7 1.5V10.5z"/></svg>',n:'<svg viewBox="0 0 22 12"><circle class="m-n" cx="11" cy="6" r="3.4"/></svg>'};
+  el.innerHTML=MODELS.map(m=>`
+    <article class="mcard">
+      <div class="mfig">${MSVG(m.id,esc(m.name+': '+mLang(m,'tag')))}</div>
+      <div class="mtx">
+        <h3>${m.name}${m.seen?`<em>${mLang(m,'seen')}</em>`:''}</h3>
+        <p class="mtag">${mLang(m,'tag')}</p>
         <p>${mLang(m,'desc')}</p>
-        <div class="dma-bon"><b>${lblEx}:</b> ${mLang(m,'ex')}</div>
+        <p class="mex"><b>${lblEx}:</b> ${mLang(m,'ex')}</p>
+        <ul class="mleg">${[...m.leg].map(k=>`<li>${mk[k]}<span>${kTx(MODEL_LEG[k])}</span></li>`).join('')}</ul>
       </div>
-    </details>`).join('');
+    </article>`).join('')+`<p class="note mauth">${MODEL_AUTH[LANG]||MODEL_AUTH.es}</p>`;
 }
+
 
 /* ============================================================
    GUÍA DE USO DE LA APP (paso a paso)
@@ -2018,9 +2111,9 @@ const APPHOWTO = [
   {t:{es:"3 · Filtro inicial",en:"3 · Initial filter",fr:"3 · Filtre initial",de:"3 · Erstfilter"},
    b:{es:"Las claves empiezan preguntando si el árbol está vivo y, en frondosas, si hay raíces internas: en ese caso es una colonia y cada individuo se diagnostica por separado. Las palmeras y otras especies sin arquitectura quedan excluidas automáticamente.",en:"Keys start by asking whether the tree is alive and, for broadleaves, whether there are internal roots: if so it is a colony and each individual is diagnosed separately. Palms and other species without architecture are excluded automatically.",fr:"Les clés commencent par demander si l'arbre est vivant et, chez les feuillus, s'il a des racines internes : c'est alors une colonie et chaque individu se diagnostique à part. Les palmiers et autres espèces sans architecture sont exclus automatiquement.",de:"Die Schlüssel fragen zuerst, ob der Baum lebt, und bei Laubbäumen, ob innere Wurzeln vorhanden sind: dann ist es eine Kolonie und jedes Individuum wird einzeln diagnostiziert. Palmen und andere Arten ohne Architektur werden automatisch ausgeschlossen."}},
   {t:{es:"4 · Imagen nº 1 — Estadio",en:"4 · Image no. 1 — Stage",fr:"4 · Image n° 1 — Stade",de:"4 · Bild Nr. 1 — Stadium"},
-   b:{es:"Cómo se construyó el árbol: contorno de la copa, nº de horquillas maestras, ramas verticales o arqueadas y arcures. La app infiere el estadio (joven, adulto, maduro, senescente).",en:"How the tree was built: crown outline, number of main forks, vertical or arched branches and arcures. The app infers the stage (young, adult, mature, senescent).",fr:"Comment l'arbre s'est construit : contour du houppier, nombre de fourches maîtresses, branches verticales ou arquées et arcures. L'app déduit le stade (jeune, adulte, mûr, sénescent).",de:"Wie der Baum aufgebaut wurde: Kronenumriss, Anzahl Hauptgabelungen, senkrechte oder gebogene Äste und Arcures. Die App leitet das Stadium ab (jung, adult, reif, seneszent)."}},
+   b:{es:"Cómo se construyó el árbol: contorno de la copa, nº de horquillas maestras, ramas verticales o arqueadas y arcadas. La app infiere el estadio (joven, adulto, maduro, senescente).",en:"How the tree was built: crown outline, number of main forks, vertical or arched branches and arches. The app infers the stage (young, adult, mature, senescent).",fr:"Comment l'arbre s'est construit : contour du houppier, nombre de fourches maîtresses, branches verticales ou arquées et arcures. L'app déduit le stade (jeune, adulte, mature, sénescent).",de:"Wie der Baum aufgebaut wurde: Kronenumriss, Anzahl Hauptgabelungen, senkrechte oder gebogene Äste und Bogenäste. Die App leitet das Stadium ab (jung, adult, reif, seneszent)."}},
   {t:{es:"5 · Imagen nº 2 — Estado",en:"5 · Image no. 2 — State",fr:"5 · Image n° 2 — État",de:"5 · Bild Nr. 2 — Zustand"},
-   b:{es:"Cómo reacciona: desviación/mortalidad anormal (fuera de competencia), ramificación normal o empobrecida, y suplentes (ortótropos, plagiótropos o agéotropos) y su organización.",en:"How it reacts: deviation/abnormal mortality (out of competition), normal or impoverished branching, and suppléants (orthotropic, plagiotropic or ageotropic) and their organisation.",fr:"Comment il réagit : écart/mortalité anormale (hors concurrence), ramification normale ou appauvrie, et suppléants (orthotropes, plagiotropes ou agéotropes) et leur organisation.",de:"Wie er reagiert: Abweichung/abnorme Mortalität (außer Konkurrenz), normale oder verarmte Verzweigung und Suppléants (orthotrop, plagiotrop oder ageotrop) und deren Organisation."}},
+   b:{es:"Cómo reacciona: desviación/mortalidad anormal (sin competencia), ramificación normal o empobrecida, y suplentes (ortótropos, plagiótropos o ageótropos) y su organización.",en:"How it reacts: deviation/abnormal mortality (out of competition), normal or impoverished branching, and substitute shoots (orthotropic, plagiotropic or ageotropic) and their organisation.",fr:"Comment il réagit : écart/mortalité anormale (hors concurrence), ramification normale ou appauvrie, et suppléants (orthotropes, plagiotropes ou agéotropes) et leur organisation.",de:"Wie er reagiert: Abweichung/abnorme Mortalität (außer Konkurrenz), normale oder verarmte Verzweigung und Ersatztriebe (orthotrop, plagiotrop oder ageotrop) und deren Organisation."}},
   {t:{es:"6 · Clave o esquematización",en:"6 · Key or schematisation",fr:"6 · Clé ou schématisation",de:"6 · Schlüssel oder Schematisierung"},
    b:{es:"Si la especie tiene clave, pulsa «Iniciar clave guiada» y responde una pregunta por pantalla. Si no, pulsa «Calcular por esquematización». En ambos casos obtienes el código ARCHI y el estado.",en:"If the species has a key, tap 'Start guided key' and answer one question per screen. Otherwise tap 'Compute by schematisation'. Either way you get the ARCHI code and state.",fr:"Si l'espèce a une clé, appuyez sur « Démarrer la clé guidée » et répondez à une question par écran. Sinon, « Calculer par schématisation ». Dans les deux cas vous obtenez le code ARCHI et l'état.",de:"Bei vorhandenem Schlüssel „Geführten Schlüssel starten“ tippen und je Bildschirm eine Frage beantworten. Sonst „Per Schematisierung berechnen“. In beiden Fällen erhalten Sie den ARCHI-Code und den Zustand."}},
   {t:{es:"7 · Resultado e informe",en:"7 · Result and report",fr:"7 · Résultat et rapport",de:"7 · Ergebnis und Bericht"},
@@ -2039,10 +2132,11 @@ function renderAppHowto(){
 
 /* ---- hook llamado desde applyLang (extra.js) ---- */
 function onLangChange(){
+  renderSpecies();
   if(typeof renderAllChips==='function') renderAllChips();
   if(typeof refreshSpeciesContext==='function') refreshSpeciesContext();
   if(typeof renderDMA==='function') renderDMA(document.getElementById('dmaSearch')?document.getElementById('dmaSearch').value:'');
-  renderModels(); renderAppHowto();
+  renderModels(); renderForms(); renderAppHowto();
   if(typeof renderGloss==='function') renderGloss();
   if(typeof onAnswer==='function') onAnswer();
   if(typeof renderResources==='function') renderResources();
@@ -2061,41 +2155,41 @@ function onLangChange(){
 
 /* ---------- Zonas y fichas DMA (clave = término francés, único) ---------- */
 const DMA_ZONE_TR = {
-  en:{"Copa (houppier)":"Crown (houppier)","Ramas (branches)":"Branches","Árbol entero (réitération)":"Whole tree (reiteration)","Ejes (axes)":"Axes"},
-  fr:{"Copa (houppier)":"Houppier","Ramas (branches)":"Branches","Árbol entero (réitération)":"Arbre entier (réitération)","Ejes (axes)":"Axes"},
-  de:{"Copa (houppier)":"Krone (Houppier)","Ramas (branches)":"Äste","Árbol entero (réitération)":"Ganzer Baum (Reiteration)","Ejes (axes)":"Achsen"},
+  en:{"Copa":"Crown","Ramas":"Branches","Árbol entero":"Whole tree","Ejes":"Axes"},
+  fr:{"Copa":"Houppier","Ramas":"Branches","Árbol entero":"Arbre entier","Ejes":"Axes"},
+  de:{"Copa":"Krone","Ramas":"Äste","Árbol entero":"Ganzer Baum","Ejes":"Achsen"},
 };
 const DMA_TR = {
  en:{
   "Contour du houppier":{n:"Crown outline",d:"The outline evolves with ontogeny: pyramidal (young) → rounded (adult) → cauliflower (mature) → disrupted (senescent) in broadleaves; pyramidal → dome → brush plateau → flat plateau in pines and cedars.",b:"In species that do not duplicate their architecture (spruces, firs, sequoias) the outline changes little over life."},
   "Nombre de fourches maîtresses":{n:"No. of successive main forks",d:"Endogenous main forks form as the crown is built by trunk duplication. Thresholds: 0 (young), 1–4 (adult), 5–10 (mature), >10 (senescent).",b:"Count along several main branches and compare with neighbouring trees to rule out accidental forks."},
-  "Fructification":{n:"Fruiting",d:"Anecdotal in young trees, withdrawing from the vegetative zone in adults, invading the crown in mature trees and thinning out in senescent ones. Early on ageotropic suppléants.",b:"Irreversible declines, with a strong population of ageotropes, are usually associated with abundant fruiting."},
-  "Mortalité anormale":{n:"Abnormal mortality",d:"Mortality whose cause is neither competition for light nor natural ageing, observed in the crown out of competition.",b:"Strong abnormal mortality does not always mean irreversible decline; the latter is recognised mainly by generalised impoverished branching and ageotropic suppléants."},
-  "Déviation horizontale du tronc":{n:"Horizontal trunk deviation",d:"Induced by unfavourable conditions (lack of light, difficult transplant, compaction, one-way wind). A wait-and-see state, reversible if an orthotropic suppléant or a dedifferentiated axis relays the trunk.",b:"Do not confuse with a passing phototropic reorientation or with the plateau crowns of pines and cedars."},
-  "Branches verticales et rectilignes":{n:"Vertical, straight branches",d:"Vertical, straight summit branches → height-growth dynamic (adult). Otherwise → mature or senescent.",b:"Cross-checking with the number of main forks confirms the ontogenic diagnosis. Inoperative on pollarded or architected forms."},
-  "Arcures":{n:"Arcures",d:"Systems of naturally downward-curved, superimposed axes. They appear first on low branches (mature) and become generalised up to the top (senescent).",b:"Arcures are long-lived; they shade the trunk and, in some species, may layer when they reach the ground."},
+  "Fructification":{n:"Fruiting",d:"Anecdotal in young trees, withdrawing from the vegetative zone in adults, invading the crown in mature trees and thinning out in senescent ones. Early on ageotropic substitute shoots.",b:"Irreversible declines, with a strong population of ageotropes, are usually associated with abundant fruiting."},
+  "Mortalité anormale":{n:"Abnormal mortality",d:"Mortality whose cause is neither competition for light nor natural ageing, observed in the crown out of competition.",b:"Strong abnormal mortality does not always mean irreversible decline; the latter is recognised mainly by generalised impoverished branching and ageotropic substitute shoots."},
+  "Déviation horizontale du tronc":{n:"Horizontal trunk deviation",d:"Induced by unfavourable conditions (lack of light, difficult transplant, compaction, one-way wind). A wait-and-see state, reversible if an orthotropic substitute shoot or a dedifferentiated axis relays the trunk.",b:"Do not confuse with a passing phototropic reorientation or with the plateau crowns of pines and cedars."},
+  "Branches verticales et rectilignes":{n:"Vertical, straight branches",d:"Vertical, straight summit branches → height-growth dynamic (adult). Otherwise → mature or senescent.",b:"Cross-checking with the number of main forks confirms the ontogenic diagnosis. Inoperative on topped or architectural forms."},
+  "Arcures":{n:"Arches",d:"Systems of naturally downward-curved, superimposed axes. They appear first on low branches (mature) and become generalised up to the top (senescent).",b:"Arches are long-lived; they shade the trunk and, in some species, may layer when they reach the ground."},
   "Ramification normale et appauvrie":{n:"Normal / impoverished branching",d:"Impoverished: a main axis bearing short twigs directly without intermediate twigs, or long unbranched axes, or loss of apical dominance.",b:"It does not appear after a mild isolated disturbance: it reflects a deep physiological change of the meristems. In senescent trees branching is naturally impoverished."},
   "Duplication de branches":{n:"Branch duplication",d:"Like the trunk but in a horizontal/oblique plane, branches duplicate their architecture forming horizontal forks to densify the foliage.",b:"In young broadleaves, the closer to the trunk the duplications are, the more imminent a vertical main fork. Useful for formative pruning."},
-  "Draperies":{n:"Draperies (twig curtains)",d:"Sets of successive generations of twigs renewed along a branch. Absent on the leader (too young) and on old low branches.",b:"In a healthy tree the density is such that the foliage hides almost the whole trunk. Present in Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
-  "Suppléants orthotropes":{n:"Orthotropic suppléants",d:"Reiterations with vertical growth and radial symmetry, large diameter and strong initial growth. Young bark, often thickened base.",b:"Physiological restoration, mechanical reinforcement, architectural reiteration: even if few, they are decisive for resilience and life expectancy."},
-  "Suppléants plagiotropes":{n:"Plagiotropic suppléants",d:"Bilateral symmetry and horizontal-to-oblique growth direction. Their main role is to reiterate the architecture of branches or twigs.",b:"They can appear anywhere on the tree. In conifers with draperies they arise on the upper side of the branches."},
-  "Suppléants agéotropes":{n:"Ageotropic suppléants",d:"No symmetry or privileged growth direction. Slender, sparsely branched axes, early flowering, arranged in tufts.",b:"Quality matters more than quantity: covered in ageotropes, a tree risks tipping into irreversible decline."},
-  "Deuxième houppier":{n:"Second crown",d:"Building of a new crown below or nested within the original crown, which eventually dies. Frequent when moving from forest to open conditions.",b:"For it to develop, the suppléants must become hierarchical. It usually leads to crown retreat. It is a form of resilience."},
-  "Racines internes":{n:"Internal roots",d:"Roots born above ground in crown micro-soils (humus between forks, fissures) and cavities. They often appear at the base of suppléants.",b:"They may anastomose inside a hollow trunk and form a new 'trunk': the tree evolves towards a potentially immortal colony."},
-  "Dominance apicale":{n:"Apical dominance",d:"The phenomenon by which a main axis inhibits its lateral buds or grows more than its twigs; by extension, between neighbouring axes.",b:"Strong apical dominances correspond to hierarchical organisations. Strong over the suppléants in resilient trees."},
+  "Draperies":{n:"Twig twig draperies",d:"Sets of successive generations of twigs renewed along a branch. Absent on the leader (too young) and on old low branches.",b:"In a healthy tree the density is such that the foliage hides almost the whole trunk. Present in Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
+  "Suppléants orthotropes":{n:"Orthotropic substitute shoots",d:"Reiterations with vertical growth and radial symmetry, large diameter and strong initial growth. Young bark, often thickened base.",b:"Physiological restoration, mechanical reinforcement, architectural reiteration: even if few, they are decisive for resilience and life expectancy."},
+  "Suppléants plagiotropes":{n:"Plagiotropic substitute shoots",d:"Bilateral symmetry and horizontal-to-oblique growth direction. Their main role is to reiterate the architecture of branches or twigs.",b:"They can appear anywhere on the tree. In conifers with twig draperies they arise on the upper side of the branches."},
+  "Suppléants agéotropes":{n:"Ageotropic substitute shoots",d:"No symmetry or privileged growth direction. Slender, sparsely branched axes, early flowering, arranged in tufts.",b:"Quality matters more than quantity: covered in ageotropes, a tree risks tipping into irreversible decline."},
+  "Deuxième houppier":{n:"Second crown",d:"Building of a new crown below or nested within the original crown, which eventually dies. Frequent when moving from forest to open conditions.",b:"For it to develop, the substitute shoots must become hierarchical. It usually leads to crown retrenchment. It is a form of resilience."},
+  "Racines internes":{n:"Internal roots",d:"Roots born above ground in crown micro-soils (humus between forks, fissures) and cavities. They often appear at the base of substitute shoots.",b:"They may anastomose inside a hollow trunk and form a new 'trunk': the tree evolves towards a potentially immortal colony."},
+  "Dominance apicale":{n:"Apical dominance",d:"The phenomenon by which a main axis inhibits its lateral buds or grows more than its twigs; by extension, between neighbouring axes.",b:"Strong apical dominances correspond to hierarchical organisations. Strong over the substitute shoots in resilient trees."},
   "Polycyclisme":{n:"Polycyclism",d:"A process by which an axis produces several flushes in the same year. Usually only one ring per year; bud-scale scars more numerous between years than within a season.",b:"Its disappearance is a sign of ageing. Usually only the spring flush is reproductive."},
-  "Ramification immédiate":{n:"Immediate branching",d:"Branching simultaneous with axis elongation (not delayed from a winter bud); the twig lacks bud-scale scars at its base.",b:"An expression of strong vigour. Frequent on the trunk of young trees and on the main axis of orthotropic and plagiotropic suppléants."},
-  "Axes dédifférenciés":{n:"Dedifferentiated axes",d:"Axes that change morphology and function (e.g. a plagiotropic branch becoming an orthotropic structure, or a short shoot becoming a long shoot).",b:"In species unable to produce suppléants (many pines), axis dedifferentiation allows relaying broken, pruned or declining parts."},
-  "Axes en ficelles":{n:"String-like axes",d:"Flexuous, soft axes of small, constant diameter, without branching or fruiting, with very short annual shoots. They can be very old.",b:"Typical of the flat-plateau crowns of senescent pines. In mature broadleaves (plane, horse chestnut) arcures tend to evolve into string-like axes."},
+  "Ramification immédiate":{n:"Immediate branching",d:"Branching simultaneous with axis elongation (not delayed from a winter bud); the twig lacks bud-scale scars at its base.",b:"An expression of strong vigour. Frequent on the trunk of young trees and on the main axis of orthotropic and plagiotropic substitute shoots."},
+  "Axes dédifférenciés":{n:"Dedifferentiated axes",d:"Axes that change morphology and function (e.g. a plagiotropic branch becoming an orthotropic structure, or a short shoot becoming a long shoot).",b:"In species unable to produce substitute shoots (many pines), axis dedifferentiation allows relaying broken, pruned or declining parts."},
+  "Axes en ficelles":{n:"String-like axes",d:"Flexuous, soft axes of small, constant diameter, without branching or fruiting, with very short annual shoots. They can be very old.",b:"Typical of the flat-plateau crowns of senescent pines. In mature broadleaves (plane, horse chestnut) arches tend to evolve into string-like axes."},
  },
  fr:{
-  "Contour du houppier":{n:"Contour du houppier",d:"Le contour évolue avec l'ontogenèse : pyramidal (jeune) → arrondi (adulte) → chou-fleur (mûr) → disloqué (sénescent) chez les feuillus ; pyramidal → dôme → plateau en brosse → plateau aplati chez les pins et cèdres.",b:"Chez les espèces qui ne dupliquent pas leur architecture (épicéas, sapins, séquoias) le contour varie peu au cours de la vie."},
-  "Nombre de fourches maîtresses":{n:"Nombre de fourches maîtresses",d:"Les fourches maîtresses endogènes se forment quand le houppier se construit par duplication du tronc. Seuils : 0 (jeune), 1–4 (adulte), 5–10 (mûr), >10 (sénescent).",b:"Comptez le long de plusieurs branches maîtresses et comparez aux arbres voisins pour écarter les fourches accidentelles."},
-  "Fructification":{n:"Fructification",d:"Anecdotique chez les jeunes, en retrait de la zone végétative chez les adultes, envahit le houppier chez les mûrs et se raréfie chez les sénescents. Précoce sur les suppléants agéotropes.",b:"Les dépérissements irréversibles, à forte population d'agéotropes, s'associent souvent à une fructification abondante."},
+  "Contour du houppier":{n:"Contour du houppier",d:"Le contour évolue avec l'ontogenèse : pyramidal (jeune) → arrondi (adulte) → chou-fleur (mature) → disloqué (sénescent) chez les feuillus ; pyramidal → dôme → plateau en brosse → plateau aplani chez les pins et cèdres.",b:"Chez les espèces qui ne dupliquent pas leur architecture (épicéas, sapins, séquoias) le contour varie peu au cours de la vie."},
+  "Nombre de fourches maîtresses":{n:"Nombre de fourches maîtresses",d:"Les fourches maîtresses endogènes se forment quand le houppier se construit par duplication du tronc. Seuils : 0 (jeune), 1–4 (adulte), 5–10 (mature), >10 (sénescent).",b:"Comptez le long de plusieurs branches maîtresses et comparez aux arbres voisins pour écarter les fourches accidentelles."},
+  "Fructification":{n:"Fructification",d:"Anecdotique chez les jeunes, en retrait de la zone végétative chez les adultes, envahit le houppier chez les matures et se raréfie chez les sénescents. Précoce sur les suppléants agéotropes.",b:"Les dépérissements irréversibles, à forte population d'agéotropes, s'associent souvent à une fructification abondante."},
   "Mortalité anormale":{n:"Mortalité anormale",d:"Mortalité dont la cause n'est ni la concurrence pour la lumière ni le vieillissement naturel, observée dans le houppier hors concurrence.",b:"Une forte mortalité anormale n'implique pas toujours un dépérissement irréversible ; celui-ci se reconnaît surtout à la ramification appauvrie généralisée et aux suppléants agéotropes."},
   "Déviation horizontale du tronc":{n:"Déviation horizontale du tronc",d:"Induite par des conditions défavorables (manque de lumière, transplantation difficile, tassement, vent unidirectionnel). Situation d'attente, réversible si un suppléant orthotrope ou un axe dédifférencié relaie le tronc.",b:"Ne pas confondre avec une réorientation phototropique passagère ni avec les houppiers en plateau des pins et cèdres."},
-  "Branches verticales et rectilignes":{n:"Branches verticales et rectilignes",d:"Branches sommitales verticales et droites → dynamique de croissance en hauteur (adulte). Sinon → mûr ou sénescent.",b:"Le croisement avec le nombre de fourches maîtresses confirme le diagnostic ontogénique. Inopérant sur les formes étêtées ou architecturées."},
-  "Arcures":{n:"Arcures",d:"Systèmes d'axes naturellement courbés vers le bas et superposés. Ils apparaissent d'abord sur les branches basses (mûr) et se généralisent jusqu'à la cime (sénescent).",b:"Les arcures vivent longtemps ; elles protègent le tronc du soleil et, chez certaines espèces, peuvent marcotter en atteignant le sol."},
+  "Branches verticales et rectilignes":{n:"Branches verticales et rectilignes",d:"Branches sommitales verticales et droites → dynamique de croissance en hauteur (adulte). Sinon → mature ou sénescent.",b:"Le croisement avec le nombre de fourches maîtresses confirme le diagnostic ontogénique. Inopérant sur les formes étêtées ou architecturées."},
+  "Arcures":{n:"Arcures",d:"Systèmes d'axes naturellement courbés vers le bas et superposés. Ils apparaissent d'abord sur les branches basses (mature) et se généralisent jusqu'à la cime (sénescent).",b:"Les arcures vivent longtemps ; elles protègent le tronc du soleil et, chez certaines espèces, peuvent marcotter en atteignant le sol."},
   "Ramification normale et appauvrie":{n:"Ramification normale et appauvrie",d:"Appauvrie : axe principal portant directement des ramilles courtes sans ramilles intermédiaires, ou axes longs non ramifiés, ou perte de dominance apicale.",b:"Elle n'apparaît pas après une perturbation légère isolée : elle traduit une modification physiologique profonde des méristèmes. Chez les sénescents la ramification est naturellement appauvrie."},
   "Duplication de branches":{n:"Duplication de branches",d:"Comme le tronc mais dans un plan horizontal/oblique, les branches dupliquent leur architecture en formant des fourches horizontales pour densifier le feuillage.",b:"Chez les jeunes feuillus, plus les duplications sont proches du tronc, plus la formation d'une fourche maîtresse verticale est imminente. Utile pour la taille de formation."},
   "Draperies":{n:"Draperies",d:"Ensembles de générations successives de ramilles renouvelées le long d'une branche. Absentes sur la flèche (trop jeune) et sur les vieilles branches basses.",b:"Chez un sujet sain la densité est telle que le feuillage empêche de voir presque tout le tronc. Présentes chez Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
@@ -2108,29 +2202,29 @@ const DMA_TR = {
   "Polycyclisme":{n:"Polycyclisme",d:"Processus par lequel un axe produit plusieurs pousses la même année. Généralement un seul cerne par an ; cicatrices d'écailles plus nombreuses entre années qu'au sein d'une saison.",b:"Sa disparition est un caractère de vieillesse. Généralement seule la pousse de printemps est sexuée."},
   "Ramification immédiate":{n:"Ramification immédiate",d:"Ramification simultanée à l'allongement de l'axe (non différée depuis un bourgeon d'hiver) ; la ramille n'a pas de cicatrices d'écailles à sa base.",b:"Expression d'une forte vigueur. Fréquente sur le tronc des jeunes et sur l'axe principal des suppléants orthotropes et plagiotropes."},
   "Axes dédifférenciés":{n:"Axes dédifférenciés",d:"Axes qui changent de morphologie et de fonction (p. ex. une branche plagiotrope devenant structure orthotrope, ou un brachyblaste en macroblaste).",b:"Chez les espèces incapables de produire des suppléants (nombreux pins), la dédifférenciation des axes permet de relayer les parties cassées, taillées ou dépérissantes."},
-  "Axes en ficelles":{n:"Axes en ficelles",d:"Axes flexueux et mous, de petit diamètre constant, sans ramification ni fructification, à pousses annuelles très courtes. Ils peuvent être très vieux.",b:"Typiques des houppiers en plateau aplati des pins sénescents. Chez les feuillus mûrs (platane, marronnier) les arcures tendent à évoluer en axes en ficelles."},
+  "Axes en ficelles":{n:"Axes en ficelles",d:"Axes flexueux et mous, de petit diamètre constant, sans ramification ni fructification, à pousses annuelles très courtes. Ils peuvent être très vieux.",b:"Typiques des houppiers en plateau aplani des pins sénescents. Chez les feuillus matures (platane, marronnier) les arcures tendent à évoluer en axes en ficelles."},
  },
  de:{
   "Contour du houppier":{n:"Kronenumriss",d:"Der Umriss entwickelt sich mit der Ontogenese: pyramidal (jung) → rundlich (adult) → blumenkohlartig (reif) → aufgelöst (seneszent) bei Laubbäumen; pyramidal → Kuppel → Bürstenplateau → flaches Plateau bei Kiefern und Zedern.",b:"Bei Arten, die ihre Architektur nicht duplizieren (Fichten, Tannen, Sequoien), ändert sich der Umriss im Leben kaum."},
   "Nombre de fourches maîtresses":{n:"Anzahl Hauptgabelungen",d:"Endogene Hauptgabelungen entstehen, wenn die Krone durch Stammduplikation aufgebaut wird. Schwellen: 0 (jung), 1–4 (adult), 5–10 (reif), >10 (seneszent).",b:"Entlang mehrerer Starkäste zählen und mit Nachbarbäumen vergleichen, um zufällige Gabelungen auszuschließen."},
-  "Fructification":{n:"Fruchtbildung",d:"Bei jungen Bäumen anekdotisch, bei adulten aus der Vegetationszone zurückweichend, bei reifen die Krone einnehmend, bei seneszenten sich verringernd. Früh an ageotropen Suppléants.",b:"Irreversible Verfälle mit starker Ageotropen-Population gehen oft mit reicher Fruchtbildung einher."},
-  "Mortalité anormale":{n:"Abnorme Mortalität",d:"Mortalität, deren Ursache weder Lichtkonkurrenz noch natürliche Alterung ist, beobachtet in der Krone außer Konkurrenz.",b:"Starke abnorme Mortalität bedeutet nicht immer irreversiblen Verfall; dieser zeigt sich vor allem durch allgemein verarmte Verzweigung und ageotrope Suppléants."},
-  "Déviation horizontale du tronc":{n:"Horizontale Stammabweichung",d:"Durch ungünstige Bedingungen ausgelöst (Lichtmangel, schwierige Verpflanzung, Verdichtung, einseitiger Wind). Abwartende Lage, umkehrbar, wenn ein orthotroper Suppléant oder eine dedifferenzierte Achse den Stamm ersetzt.",b:"Nicht mit einer vorübergehenden phototropen Neuausrichtung oder den Plateaukronen von Kiefern und Zedern verwechseln."},
-  "Branches verticales et rectilignes":{n:"Senkrechte, gerade Äste",d:"Senkrechte, gerade Gipfeläste → Höhenwachstum (adult). Sonst → reif oder seneszent.",b:"Der Abgleich mit der Zahl der Hauptgabelungen bestätigt die ontogenetische Diagnose. Bei gekappten oder architekturierten Formen unwirksam."},
-  "Arcures":{n:"Arcures",d:"Systeme natürlich nach unten gebogener, übereinanderliegender Achsen. Sie erscheinen zuerst an unteren Ästen (reif) und breiten sich bis zum Gipfel aus (seneszent).",b:"Arcures leben lange; sie beschatten den Stamm und können bei manchen Arten beim Bodenkontakt absenken."},
+  "Fructification":{n:"Fruchtbildung",d:"Bei jungen Bäumen anekdotisch, bei adulten aus der Vegetationszone zurückweichend, bei reifen die Krone einnehmend, bei seneszenten sich verringernd. Früh an ageotropen Ersatztrieben.",b:"Irreversible Verfälle mit starker Ageotropen-Population gehen oft mit reicher Fruchtbildung einher."},
+  "Mortalité anormale":{n:"Abnorme Mortalität",d:"Mortalität, deren Ursache weder Lichtkonkurrenz noch natürliche Alterung ist, beobachtet in der Krone außer Konkurrenz.",b:"Starke abnorme Mortalität bedeutet nicht immer irreversiblen Verfall; dieser zeigt sich vor allem durch allgemein verarmte Verzweigung und ageotrope Ersatztriebe."},
+  "Déviation horizontale du tronc":{n:"Horizontale Stammabweichung",d:"Durch ungünstige Bedingungen ausgelöst (Lichtmangel, schwierige Verpflanzung, Verdichtung, einseitiger Wind). Abwartende Lage, umkehrbar, wenn ein orthotroper Ersatztrieb oder eine dedifferenzierte Achse den Stamm ersetzt.",b:"Nicht mit einer vorübergehenden phototropen Neuausrichtung oder den Plateaukronen von Kiefern und Zedern verwechseln."},
+  "Branches verticales et rectilignes":{n:"Senkrechte, gerade Äste",d:"Senkrechte, gerade Gipfeläste → Höhenwachstum (adult). Sonst → reif oder seneszent.",b:"Der Abgleich mit der Zahl der Hauptgabelungen bestätigt die ontogenetische Diagnose. Bei gekappten oder Architekturformen unwirksam."},
+  "Arcures":{n:"Bogenäste",d:"Systeme natürlich nach unten gebogener, übereinanderliegender Achsen. Sie erscheinen zuerst an unteren Ästen (reif) und breiten sich bis zum Gipfel aus (seneszent).",b:"Bogenäste leben lange; sie beschatten den Stamm und können bei manchen Arten beim Bodenkontakt absenken."},
   "Ramification normale et appauvrie":{n:"Normale / verarmte Verzweigung",d:"Verarmt: Hauptachse trägt direkt kurze Zweige ohne Zwischenzweige, oder lange unverzweigte Achsen, oder Verlust der Apikaldominanz.",b:"Sie tritt nicht nach einer leichten Einzelstörung auf: sie spiegelt eine tiefe physiologische Änderung der Meristeme wider. Bei seneszenten Bäumen ist die Verzweigung natürlich verarmt."},
   "Duplication de branches":{n:"Astduplikation",d:"Wie der Stamm, aber in horizontaler/schräger Ebene duplizieren die Äste ihre Architektur und bilden horizontale Gabelungen, um das Laub zu verdichten.",b:"Bei jungen Laubbäumen: je näher die Duplikationen am Stamm, desto unmittelbarer bevorsteht eine senkrechte Hauptgabelung. Nützlich für den Erziehungsschnitt."},
-  "Draperies":{n:"Draperien (Zweigvorhänge)",d:"Gruppen aufeinanderfolgender Zweiggenerationen, die entlang eines Astes erneuert werden. Fehlen am Leittrieb (zu jung) und an alten unteren Ästen.",b:"Bei einem gesunden Baum ist die Dichte so hoch, dass das Laub fast den ganzen Stamm verdeckt. Vorhanden bei Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
-  "Suppléants orthotropes":{n:"Orthotrope Suppléants",d:"Reiterationen mit senkrechtem Wachstum und Radialsymmetrie, großem Durchmesser und starkem Anfangswachstum. Junge Rinde, oft verdickte Basis.",b:"Physiologische Erneuerung, mechanische Verstärkung, architektonische Reiteration: selbst wenige sind entscheidend für Resilienz und Lebenserwartung."},
-  "Suppléants plagiotropes":{n:"Plagiotrope Suppléants",d:"Bilaterale Symmetrie und horizontale bis schräge Wuchsrichtung. Ihre Hauptrolle ist die Reiteration der Ast- oder Zweigarchitektur.",b:"Sie können überall am Baum auftreten. Bei Nadelbäumen mit Draperien entstehen sie an der Oberseite der Äste."},
-  "Suppléants agéotropes":{n:"Ageotrope Suppléants",d:"Ohne Symmetrie oder bevorzugte Wuchsrichtung. Dünne, kaum verzweigte Achsen, frühe Blüte, büschelig angeordnet.",b:"Qualität zählt mehr als Quantität: mit Ageotropen bedeckt, droht ein Baum in den irreversiblen Verfall zu kippen."},
-  "Deuxième houppier":{n:"Zweite Krone",d:"Aufbau einer neuen Krone unter oder eingebettet in die Ursprungskrone, die schließlich abstirbt. Häufig beim Übergang vom Wald ins Offene.",b:"Zur Entwicklung müssen sich die Suppléants hierarchisieren. Führt meist zum Kronenrückzug. Eine Form der Resilienz."},
-  "Racines internes":{n:"Innere Wurzeln",d:"Wurzeln, die oberhalb des Bodens in Kronen-Mikroböden (Humus zwischen Gabelungen, Spalten) und Höhlungen entstehen. Oft an der Basis von Suppléants.",b:"Sie können in einem hohlen Stamm anastomosieren und einen neuen „Stamm“ bilden: der Baum entwickelt sich zu einer potenziell unsterblichen Kolonie."},
-  "Dominance apicale":{n:"Apikaldominanz",d:"Phänomen, bei dem eine Hauptachse ihre Seitenknospen hemmt oder stärker wächst als ihre Zweige; im weiteren Sinne zwischen benachbarten Achsen.",b:"Starke Apikaldominanzen entsprechen hierarchischen Organisationen. Stark über den Suppléants bei resilienten Bäumen."},
+  "Draperies":{n:"Zweigvorhänge",d:"Gruppen aufeinanderfolgender Zweiggenerationen, die entlang eines Astes erneuert werden. Fehlen am Leittrieb (zu jung) und an alten unteren Ästen.",b:"Bei einem gesunden Baum ist die Dichte so hoch, dass das Laub fast den ganzen Stamm verdeckt. Vorhanden bei Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
+  "Suppléants orthotropes":{n:"Orthotrope Ersatztriebe",d:"Reiterationen mit senkrechtem Wachstum und Radialsymmetrie, großem Durchmesser und starkem Anfangswachstum. Junge Rinde, oft verdickte Basis.",b:"Physiologische Erneuerung, mechanische Verstärkung, architektonische Reiteration: selbst wenige sind entscheidend für Resilienz und Lebenserwartung."},
+  "Suppléants plagiotropes":{n:"Plagiotrope Ersatztriebe",d:"Bilaterale Symmetrie und horizontale bis schräge Wuchsrichtung. Ihre Hauptrolle ist die Reiteration der Ast- oder Zweigarchitektur.",b:"Sie können überall am Baum auftreten. Bei Nadelbäumen mit Zweigvorhängen entstehen sie an der Oberseite der Äste."},
+  "Suppléants agéotropes":{n:"Ageotrope Ersatztriebe",d:"Ohne Symmetrie oder bevorzugte Wuchsrichtung. Dünne, kaum verzweigte Achsen, frühe Blüte, büschelig angeordnet.",b:"Qualität zählt mehr als Quantität: mit Ageotropen bedeckt, droht ein Baum in den irreversiblen Verfall zu kippen."},
+  "Deuxième houppier":{n:"Zweite Krone",d:"Aufbau einer neuen Krone unter oder eingebettet in die Ursprungskrone, die schließlich abstirbt. Häufig beim Übergang vom Wald ins Offene.",b:"Zur Entwicklung müssen sich die Ersatztriebe hierarchisieren. Führt meist zum Kronenabsenkung. Eine Form der Resilienz."},
+  "Racines internes":{n:"Innere Wurzeln",d:"Wurzeln, die oberhalb des Bodens in Kronen-Mikroböden (Humus zwischen Gabelungen, Spalten) und Höhlungen entstehen. Oft an der Basis von Ersatztrieben.",b:"Sie können in einem hohlen Stamm anastomosieren und einen neuen „Stamm“ bilden: der Baum entwickelt sich zu einer potenziell unsterblichen Kolonie."},
+  "Dominance apicale":{n:"Apikaldominanz",d:"Phänomen, bei dem eine Hauptachse ihre Seitenknospen hemmt oder stärker wächst als ihre Zweige; im weiteren Sinne zwischen benachbarten Achsen.",b:"Starke Apikaldominanzen entsprechen hierarchischen Organisationen. Stark über den Ersatztrieben bei resilienten Bäumen."},
   "Polycyclisme":{n:"Polyzyklismus",d:"Prozess, bei dem eine Achse mehrere Triebe im selben Jahr bildet. Meist nur ein Jahrring; Knospenschuppen-Narben zwischen Jahren zahlreicher als innerhalb einer Saison.",b:"Sein Verschwinden ist ein Alterungsmerkmal. Meist ist nur der Frühjahrstrieb geschlechtlich."},
-  "Ramification immédiate":{n:"Sofortige Verzweigung",d:"Verzweigung gleichzeitig mit der Achsenstreckung (nicht aus einer Winterknospe verzögert); der Zweig hat an seiner Basis keine Knospenschuppen-Narben.",b:"Ausdruck starker Vitalität. Häufig am Stamm junger Bäume und an der Hauptachse orthotroper und plagiotroper Suppléants."},
-  "Axes dédifférenciés":{n:"Dedifferenzierte Achsen",d:"Achsen, die Morphologie und Funktion wechseln (z. B. ein plagiotroper Ast wird orthotrope Struktur, oder ein Kurztrieb wird Langtrieb).",b:"Bei Arten, die keine Suppléants bilden können (viele Kiefern), erlaubt die Achsen-Dedifferenzierung, gebrochene, geschnittene oder verfallende Teile zu ersetzen."},
-  "Axes en ficelles":{n:"Schnurartige Achsen",d:"Biegsame, weiche Achsen von kleinem, gleichbleibendem Durchmesser, ohne Verzweigung oder Fruchtbildung, mit sehr kurzen Jahrestrieben. Sie können sehr alt sein.",b:"Typisch für die Flachplateau-Kronen seneszenter Kiefern. Bei reifen Laubbäumen (Platane, Rosskastanie) entwickeln sich Arcures zu schnurartigen Achsen."},
+  "Ramification immédiate":{n:"Sofortige Verzweigung",d:"Verzweigung gleichzeitig mit der Achsenstreckung (nicht aus einer Winterknospe verzögert); der Zweig hat an seiner Basis keine Knospenschuppen-Narben.",b:"Ausdruck starker Vitalität. Häufig am Stamm junger Bäume und an der Hauptachse orthotroper und plagiotroper Ersatztriebe."},
+  "Axes dédifférenciés":{n:"Dedifferenzierte Achsen",d:"Achsen, die Morphologie und Funktion wechseln (z. B. ein plagiotroper Ast wird orthotrope Struktur, oder ein Kurztrieb wird Langtrieb).",b:"Bei Arten, die keine Ersatztriebe bilden können (viele Kiefern), erlaubt die Achsen-Dedifferenzierung, gebrochene, geschnittene oder verfallende Teile zu ersetzen."},
+  "Axes en ficelles":{n:"Schnurartige Achsen",d:"Biegsame, weiche Achsen von kleinem, gleichbleibendem Durchmesser, ohne Verzweigung oder Fruchtbildung, mit sehr kurzen Jahrestrieben. Sie können sehr alt sein.",b:"Typisch für die Flachplateau-Kronen seneszenter Kiefern. Bei reifen Laubbäumen (Platane, Rosskastanie) entwickeln sich Bogenäste zu schnurartigen Achsen."},
  },
 };
 function dmaTr(it){
@@ -2148,47 +2242,72 @@ const GLOSS = [
   d:{es:"Eje de crecimiento vertical y simetría radial (como el tronco).",en:"Axis with vertical growth and radial symmetry (like the trunk).",fr:"Axe à croissance verticale et symétrie radiale (comme le tronc).",de:"Achse mit senkrechtem Wachstum und Radialsymmetrie (wie der Stamm)."}},
  {t:{es:"Plagiótropo",en:"Plagiotropic",fr:"Plagiotrope",de:"Plagiotrop"},
   d:{es:"Eje de crecimiento horizontal a oblicuo y simetría bilateral (como una rama).",en:"Axis with horizontal-to-oblique growth and bilateral symmetry (like a branch).",fr:"Axe à croissance horizontale à oblique et symétrie bilatérale (comme une branche).",de:"Achse mit horizontalem bis schrägem Wachstum und bilateraler Symmetrie (wie ein Ast)."}},
- {t:{es:"Agéotropo",en:"Ageotropic",fr:"Agéotrope",de:"Ageotrop"},
+ {t:{es:"Ageótropo",en:"Ageotropic",fr:"Agéotrope",de:"Ageotrop"},
   d:{es:"Eje sin simetría ni dirección de crecimiento definida; fino, poco ramificado, de floración precoz. Signo de decaimiento avanzado.",en:"Axis without symmetry or defined growth direction; slender, sparsely branched, early-flowering. A sign of advanced decline.",fr:"Axe sans symétrie ni direction de croissance définie ; grêle, peu ramifié, à floraison précoce. Signe de dépérissement avancé.",de:"Achse ohne Symmetrie oder definierte Wuchsrichtung; dünn, kaum verzweigt, früh blühend. Zeichen fortgeschrittenen Verfalls."}},
- {t:{es:"Suplente (suppléant)",en:"Suppléant (reiterate)",fr:"Suppléant",de:"Suppléant (Reiterat)"},
-  d:{es:"Nuevo eje (reiteración) que releva o refuerza la arquitectura tras una perturbación. Su tipo (ortótropo, plagiótropo, agéotropo) informa del estado del árbol.",en:"New axis (reiteration) that relays or reinforces the architecture after a disturbance. Its type (orthotropic, plagiotropic, ageotropic) reveals the tree's state.",fr:"Nouvel axe (réitération) qui relaie ou renforce l'architecture après une perturbation. Son type (orthotrope, plagiotrope, agéotrope) renseigne sur l'état de l'arbre.",de:"Neue Achse (Reiteration), die die Architektur nach einer Störung ersetzt oder verstärkt. Ihr Typ (orthotrop, plagiotrop, ageotrop) zeigt den Zustand des Baumes."}},
- {t:{es:"Réitération (reiteración)",en:"Reiteration",fr:"Réitération",de:"Reiteration"},
+ {t:{es:"Suplente",en:"Substitute shoot",fr:"Suppléant",de:"Ersatztrieb"},
+  d:{es:"Nuevo eje (reiteración) que releva o refuerza la arquitectura tras una perturbación. Su tipo (ortótropo, plagiótropo, ageótropo) informa del estado del árbol.",en:"New axis (reiteration) that relays or reinforces the architecture after a disturbance. Its type (orthotropic, plagiotropic, ageotropic) reveals the tree's state.",fr:"Nouvel axe (réitération) qui relaie ou renforce l'architecture après une perturbation. Son type (orthotrope, plagiotrope, agéotrope) renseigne sur l'état de l'arbre.",de:"Neue Achse (Reiteration), die die Architektur nach einer Störung ersetzt oder verstärkt. Ihr Typ (orthotrop, plagiotrop, ageotrop) zeigt den Zustand des Baumes."}},
+ {t:{es:"Reiteración",en:"Reiteration",fr:"Réitération",de:"Reiteration"},
   d:{es:"Repetición total o parcial de la arquitectura elemental de la especie. Puede ser adaptativa (crecimiento) o traumática (reparación).",en:"Total or partial repetition of the species' elementary architecture. It may be adaptive (growth) or traumatic (repair).",fr:"Répétition totale ou partielle de l'architecture élémentaire de l'espèce. Elle peut être adaptative (croissance) ou traumatique (réparation).",de:"Vollständige oder teilweise Wiederholung der elementaren Architektur der Art. Sie kann adaptiv (Wachstum) oder traumatisch (Reparatur) sein."}},
- {t:{es:"Arcure (arqueada)",en:"Arcure",fr:"Arcure",de:"Arcure"},
-  d:{es:"Sistema de ejes naturalmente curvados hacia abajo y superpuestos, propio de árboles maduros y senescentes.",en:"System of naturally downward-curved, superimposed axes, typical of mature and senescent trees.",fr:"Système d'axes naturellement courbés vers le bas et superposés, propre aux arbres mûrs et sénescents.",de:"System natürlich nach unten gebogener, übereinanderliegender Achsen, typisch für reife und seneszente Bäume."}},
- {t:{es:"Tocón (chicot)",en:"Snag (stub)",fr:"Chicot",de:"Stummel"},
+ {t:{es:"Arcada (eje arqueado)",en:"Arch",fr:"Arcure",de:"Bogenast"},
+  d:{es:"Sistema de ejes naturalmente curvados hacia abajo y superpuestos, propio de árboles maduros y senescentes.",en:"System of naturally downward-curved, superimposed axes, typical of mature and senescent trees.",fr:"Système d'axes naturellement courbés vers le bas et superposés, propre aux arbres matures et sénescents.",de:"System natürlich nach unten gebogener, übereinanderliegender Achsen, typisch für reife und seneszente Bäume."}},
+ {t:{es:"Tocón",en:"Stub",fr:"Chicot",de:"Stummel"},
   d:{es:"Rama rota o cortada, de más de 3 cm de diámetro, con la herida sin cerrar. Los huecos que dejan cuentan como mortalidad en las claves.",en:"Dead branch or axis end; the 'gaps' they leave are quantified to assess abnormal mortality.",fr:"Extrémité de branche ou d'axe mort ; les « vides » qu'ils laissent se quantifient pour évaluer la mortalité anormale.",de:"Totes Ast- oder Achsenende; die „Lücken“, die sie hinterlassen, werden zur Bewertung der abnormen Mortalität quantifiziert."}},
- {t:{es:"Copa de origen (houppier)",en:"Houppier (original crown)",fr:"Houppier",de:"Houppier (Ursprungskrone)"},
+ {t:{es:"Copa de origen",en:"Original crown",fr:"Houppier d'origine",de:"Ursprungskrone"},
   d:{es:"La copa construida por la arquitectura de origen del árbol, distinta de las copas secundarias formadas por reiteración.",en:"The crown built by the tree's original architecture, distinct from secondary crowns formed by reiteration.",fr:"Le houppier construit par l'architecture d'origine de l'arbre, distinct des houppiers secondaires formés par réitération.",de:"Die von der ursprünglichen Architektur gebildete Krone, verschieden von durch Reiteration gebildeten Sekundärkronen."}},
  {t:{es:"Dominancia apical",en:"Apical dominance",fr:"Dominance apicale",de:"Apikaldominanz"},
   d:{es:"Control que ejerce un ápice sobre el crecimiento de yemas o ejes subordinados; su fuerza refleja la jerarquía y el vigor.",en:"Control an apex exerts over the growth of subordinate buds or axes; its strength reflects hierarchy and vigour.",fr:"Contrôle qu'un apex exerce sur la croissance de bourgeons ou d'axes subordonnés ; sa force reflète la hiérarchie et la vigueur.",de:"Kontrolle, die eine Spitze über das Wachstum untergeordneter Knospen oder Achsen ausübt; ihre Stärke spiegelt Hierarchie und Vitalität wider."}},
  {t:{es:"Braquiblasto / Macroblasto",en:"Short shoot / Long shoot",fr:"Brachyblaste / Macroblaste",de:"Kurztrieb / Langtrieb"},
   d:{es:"Brote anual corto (RC) frente a brote anual largo (RL); su proporción indica el vigor (pino, cedro).",en:"Short annual shoot (RC) versus long annual shoot (RL); their ratio indicates vigour (pine, cedar).",fr:"Pousse annuelle courte (RC) versus pousse annuelle longue (RL) ; leur proportion indique la vigueur (pin, cèdre).",de:"Kurzer Jahrestrieb (RC) gegenüber langem Jahrestrieb (RL); ihr Verhältnis zeigt die Vitalität (Kiefer, Zeder)."}},
  {t:{es:"Ejes desdiferenciados",en:"Dedifferentiated axes",fr:"Axes dédifférenciés",de:"Dedifferenzierte Achsen"},
-  d:{es:"Ejes que cambian de morfología/función para relevar partes dañadas. Vía de resiliencia en especies que no producen suplentes (muchos pinos).",en:"Axes that change morphology/function to relay damaged parts. A resilience route in species that do not produce suppléants (many pines).",fr:"Axes qui changent de morphologie/fonction pour relayer des parties endommagées. Voie de résilience chez les espèces sans suppléants (nombreux pins).",de:"Achsen, die Morphologie/Funktion wechseln, um beschädigte Teile zu ersetzen. Resilienzweg bei Arten ohne Suppléants (viele Kiefern)."}},
- {t:{es:"Descenso de cima",en:"Crown retreat",fr:"Descente de cime",de:"Kronenrückzug"},
-  d:{es:"Construcción de una segunda copa a partir de suplentes por debajo de la copa de origen; forma de resiliencia a menor altura.",en:"Building of a second crown from suppléants below the original crown; a form of resilience at a lower height.",fr:"Construction d'un deuxième houppier à partir de suppléants sous le houppier d'origine ; forme de résilience à moindre hauteur.",de:"Aufbau einer zweiten Krone aus Suppléants unter der Ursprungskrone; Form der Resilienz in geringerer Höhe."}},
+  d:{es:"Ejes que cambian de morfología/función para relevar partes dañadas. Vía de resiliencia en especies que no producen suplentes (muchos pinos).",en:"Axes that change morphology/function to relay damaged parts. A resilience route in species that do not produce substitute shoots (many pines).",fr:"Axes qui changent de morphologie/fonction pour relayer des parties endommagées. Voie de résilience chez les espèces sans suppléants (nombreux pins).",de:"Achsen, die Morphologie/Funktion wechseln, um beschädigte Teile zu ersetzen. Resilienzweg bei Arten ohne Ersatztriebe (viele Kiefern)."}},
+ {t:{es:"Descenso de cima",en:"Crown retrenchment",fr:"Descente de cime",de:"Kronenabsenkung"},
+  d:{es:"Construcción de una segunda copa a partir de suplentes por debajo de la copa de origen; forma de resiliencia a menor altura.",en:"Building of a second crown from substitute shoots below the original crown; a form of resilience at a lower height.",fr:"Construction d'un deuxième houppier à partir de suppléants sous le houppier d'origine ; forme de résilience à moindre hauteur.",de:"Aufbau einer zweiten Krone aus Ersatztrieben unter der Ursprungskrone; Form der Resilienz in geringerer Höhe."}},
  {t:{es:"Colonia",en:"Colony",fr:"Colonie",de:"Kolonie"},
   d:{es:"Árbol que, por raíces internas y reiteración, se comporta como un conjunto de individuos potencialmente perenne; cada uno requiere diagnóstico propio.",en:"A tree that, through internal roots and reiteration, behaves as a potentially perennial set of individuals; each requires its own diagnosis.",fr:"Arbre qui, par racines internes et réitération, se comporte comme un ensemble d'individus potentiellement pérenne ; chacun requiert son propre diagnostic.",de:"Baum, der durch innere Wurzeln und Reiteration als potenziell ausdauernde Gemeinschaft von Individuen wirkt; jedes braucht eine eigene Diagnose."}},
+ {t:{es:"Repliegue",en:"Fallback",fr:"Repli",de:"Rückzug"},
+  d:{es:"La cima muere y el árbol sigue vivo con sus ramas bajas de siempre, sin formar una segunda copa. Es raro, salvo en pinos.",en:"The top dies and the tree lives on with its original lower branches, without forming a second crown. Rare, except in pines.",fr:"La cime meurt et l'arbre continue avec ses branches basses d'origine, sans former de second houppier. Rare, sauf chez les pins.",de:"Der Gipfel stirbt ab und der Baum lebt mit seinen ursprünglichen unteren Ästen weiter, ohne zweite Krone. Selten, außer bei Kiefern."}},
+ {t:{es:"Cimita",en:"Rounded sub-crown",fr:"Cimette",de:"Teilkrone"},
+  d:{es:"Cada uno de los bultos redondeados en que se divide la cima de un árbol maduro. Juntas le dan aspecto de coliflor.",en:"Each of the rounded lumps into which a mature tree's top divides. Together they give it a cauliflower look.",fr:"Chacun des dômes arrondis en lesquels se divise la cime d'un arbre mature. Ensemble, ils lui donnent un aspect de chou-fleur.",de:"Jede der rundlichen Teilkuppeln, in die sich der Gipfel eines reifen Baums gliedert. Zusammen wirken sie wie ein Blumenkohl."}},
+ {t:{es:"Horquilla maestra",en:"Main fork",fr:"Fourche maîtresse",de:"Hauptgabelung"},
+  d:{es:"Horquilla que aparece cuando el tronco se duplica. Contarlas a lo largo de una rama maestra indica el estadio: 0 joven, 1-4 adulto, 5-10 maduro, más de 10 senescente. No cuentan las accidentales.",en:"Fork formed when the trunk duplicates. Counting them along a main limb shows the stage: 0 young, 1-4 adult, 5-10 mature, over 10 senescent. Accidental forks do not count.",fr:"Fourche formée quand le tronc se duplique. Leur nombre le long d'une branche maîtresse indique le stade : 0 jeune, 1-4 adulte, 5-10 mature, plus de 10 sénescent. Les fourches accidentelles ne comptent pas.",de:"Gabel, die durch Duplikation des Stamms entsteht. Ihre Zahl entlang eines Hauptasts zeigt das Stadium: 0 jung, 1-4 adult, 5-10 reif, über 10 seneszent. Zufällige Gabeln zählen nicht."}},
+ {t:{es:"Copa sin competencia",en:"Crown out of competition",fr:"Houppier hors concurrence",de:"Krone außer Konkurrenz"},
+  d:{es:"La parte de la copa que recibe luz plena. Se dejan fuera las zonas bajas y laterales sombreadas por los vecinos: ahí es normal que mueran ramas.",en:"The part of the crown in full light. Lower and side zones shaded by neighbours are left out: branch death there is normal.",fr:"La partie du houppier en pleine lumière. On exclut les zones basses et latérales ombragées par les voisins : la mort de branches y est normale.",de:"Der voll belichtete Kronenteil. Untere und seitliche, von Nachbarn beschattete Zonen bleiben außer Betracht: dort ist Astabsterben normal."}},
+ {t:{es:"Mortalidad anormal",en:"Abnormal mortality",fr:"Mortalité anormale",de:"Abnorme Mortalität"},
+  d:{es:"Ramas muertas que no se explican ni por la sombra ni por la vejez natural. Hay que saber dónde empieza la copa sin competencia y si el árbol es senescente.",en:"Dead branches explained neither by shade nor by natural ageing. You need to know where the crown out of competition begins and whether the tree is senescent.",fr:"Branches mortes que n'expliquent ni l'ombre ni le vieillissement naturel. Il faut savoir où commence le houppier hors concurrence et si l'arbre est sénescent.",de:"Tote Äste, die weder durch Schatten noch durch natürliche Alterung erklärbar sind. Man muss wissen, wo die Krone außer Konkurrenz beginnt und ob der Baum seneszent ist."}},
+ {t:{es:"Ramificación normal y empobrecida",en:"Normal and impoverished branching",fr:"Ramification normale et appauvrie",de:"Normale und verarmte Verzweigung"},
+  d:{es:"Normal: del eje principal a las ramillas se pasa poco a poco y el conjunto dibuja casi una pirámide. Empobrecida: solo ramillas cortas (columna), ejes largos sin ramas (hilo) u horquillas muy juntas.",en:"Normal: the change from main axis to twigs is gradual and the outline is almost a pyramid. Impoverished: only short twigs (column), long unbranched axes (string) or closely packed forks.",fr:"Normale : on passe peu à peu de l'axe principal aux ramilles et l'ensemble dessine presque une pyramide. Appauvrie : ramilles courtes seules (colonne), axes longs non ramifiés (ficelle) ou fourches serrées.",de:"Normal: der Übergang von der Hauptachse zu den Zweigen ist allmählich, der Umriss fast pyramidal. Verarmt: nur Kurztriebe (Säule), lange unverzweigte Achsen (Schnur) oder dichte Gabeln."}},
+ {t:{es:"Ejes en hilo (o en cordón)",en:"String-like axes",fr:"Axes en ficelles",de:"Schnurartige Achsen"},
+  d:{es:"Ejes finos y flexibles, del mismo grosor en toda su longitud, sin ramas ni frutos. Pueden ser muy viejos. Forman la meseta aplanada del pino senescente.",en:"Thin, flexible axes of even thickness, without branches or fruit. They can be very old. They form the flat plateau of the senescent pine.",fr:"Axes fins et souples, d'épaisseur constante, sans rameaux ni fruits. Ils peuvent être très vieux. Ils forment le plateau aplani du pin sénescent.",de:"Dünne, biegsame Achsen gleichbleibender Stärke, ohne Zweige und Früchte. Sie können sehr alt sein. Sie bilden das flache Plateau der seneszenten Kiefer."}},
+ {t:{es:"Cortina de ramillas",en:"Twig drapery",fr:"Draperie",de:"Zweigvorhang"},
+  d:{es:"Generaciones de ramillas que se van renovando a lo largo de una rama. En abetos, píceas y Douglas sanos tapan casi todo el tronco.",en:"Generations of twigs renewed along a branch. In healthy firs, spruces and Douglas firs they hide almost the whole trunk.",fr:"Générations de ramilles qui se renouvellent le long d'une branche. Chez les sapins, épicéas et douglas sains, elles cachent presque tout le tronc.",de:"Zweiggenerationen, die sich entlang eines Astes erneuern. Bei gesunden Tannen, Fichten und Douglasien verdecken sie fast den ganzen Stamm."}},
+ {t:{es:"Flecha",en:"Leader",fr:"Flèche",de:"Leittrieb"},
+  d:{es:"En coníferas, la parte alta del tronco con sus seis últimos pisos de ramas.",en:"In conifers, the top of the trunk with its six uppermost branch tiers.",fr:"Chez les conifères, le haut du tronc avec ses six derniers étages de branches.",de:"Bei Nadelbäumen der oberste Stammteil mit den sechs letzten Aststockwerken."}},
+ {t:{es:"Módulo",en:"Module",fr:"Module",de:"Modul"},
+  d:{es:"Tramo de eje, con ramas o sin ellas, construido por una sola yema.",en:"Stretch of axis, branched or not, built by a single bud.",fr:"Portion d'axe, ramifiée ou non, construite par un seul bourgeon.",de:"Achsenabschnitt, verzweigt oder nicht, der von einer einzigen Knospe gebildet wird."}},
 ];
 function renderGloss(){
   const el=document.getElementById('glossList'); if(!el) return;
-  el.innerHTML = GLOSS.map(g=>`<div class="principle"><div class="pn">·</div><div><b>${g.t[LANG]||g.t.es}</b><span>${g.d[LANG]||g.d.es}</span></div></div>`).join('');
+  const o=LANG==='fr'?'es':'fr', T1=x=>x.t[LANG]||x.t.es;
+  el.innerHTML=GLOSS.slice().sort((a,b)=>T1(a).localeCompare(T1(b),LANG)).map(x=>`<div class="principle"><div class="pn">·</div><div><b>${T1(x)}</b><span class="gl-sub"><i class="lg">${o.toUpperCase()}</i> ${x.t[o]}</span><span>${x.d[LANG]||x.d.es}</span></div></div>`).join('');
 }
 
 /* ---- enlaces a glosario dentro de las preguntas de la clave ---- */
 const GLINK = [
-  {re:/suplentes?|suppl[eé]ants?/i, g:3},
+  {re:/suplentes?|suppl[eé]ants?|substitute shoots?|ersatztrieb(?:en?)?/i, g:3},
   {re:/ort[oó]trop\w*/i, g:0},
   {re:/plagi[oó]trop\w*/i, g:1},
-  {re:/ag[eé]otrop\w*/i, g:2},
-  {re:/arcures?/i, g:5},
+  {re:/age[oó]trop\w*|ag[eé]otrop\w*/i, g:2},
+  {re:/arcadas?|arcures?|\barches\b|bogenäste?/i, g:5},
   {re:/toc[oó]n(?:es)?|chicots?/i, g:6},
   {re:/copa de origen|houppiers?|original crown|ursprungskrone/i, g:7},
   {re:/dominancia apical|apical dominance|dominance apicale|apikaldominanz/i, g:8},
   {re:/desdifer\w*|dédifférenci\w*|dédifférenci\w*|redifferenzi\w*/i, g:10},
   {re:/r[eé]it[eé]r\w*|reiterat\w*|reiteration/i, g:4},
   {re:/colonias?|colony|colonie|kolonie/i, g:12},
+  {re:/repliegue|\bfallback\b|\brepli\b/i, g:13}, {re:/cimitas?|sub-crowns?|cimettes?|teilkronen?/i, g:14}, {re:/horquillas? maestras?|main forks?|fourches? maîtresses?|hauptgabelung(?:en)?/i, g:15},
+  {re:/sin competencia|out of competition|hors concurrence|außer konkurrenz/i, g:16}, {re:/mortalidad anormal|abnormal mortality|mortalité anormale|abnorme[rn]? mortalität/i, g:17},
+  {re:/ramificación (?:normal|empobrecida)|(?:normal|impoverished) branching|ramification (?:normale|appauvrie)|bien ramifiés?|(?:normale[rn]?|verarmte[rn]?) verzweigung/i, g:18},
+  {re:/ejes en hilo|string-like axes|axes en ficelles|schnurartigen? achsen/i, g:19}, {re:/\bflecha\b|\bleader\b|\bflèche\b|\bleittrieb\b/i, g:21}, {re:/módulos?|modules?|modul(?:en?)?\b/i, g:22},
 ];
 function linkifyGloss(text){
   if(!text) return text;
@@ -2221,25 +2340,25 @@ const KQ = {
   h:{es:"Raíces nacidas por encima del suelo: en huecos, fisuras o mantillo entre horquillas.",en:"Roots born above ground: in cavities, cracks or litter between forks.",fr:"Racines nées au-dessus du sol : cavités, fissures ou humus entre fourches.",de:"Wurzeln über dem Boden: in Höhlen, Rissen oder Humus zwischen Gabeln."}},
  /* plátano: formas arquitecturadas y desmochadas */
  arch:{t:"forme architecturée",es:"¿Tiene, o ha tenido, una forma arquitecturada hecha con podas repetidas?",en:"Does it have, or has it had, an architectural form made by repeated pruning?",fr:"A-t-il, ou a-t-il eu, une forme architecturée obtenue par des tailles répétées ?",de:"Hat oder hatte er eine durch wiederholten Schnitt erzeugte Architekturform?",
-  h:{es:"Cabezas de gato, bola, cortina, pérgola…",en:"Cat's heads, ball, curtain, arbour…",fr:"Têtes de chat, boule, rideau, tonnelle…",de:"Katzenköpfe, Kugel, Vorhang, Laube…"}},
+  h:{es:"Cabezas de gato, bola, cortina, pérgola…",en:"Pollard heads, ball, curtain, arbour…",fr:"Têtes de chat, boule, rideau, tonnelle…",de:"Schnittköpfe, Kugel, Vorhang, Laube…"}},
  kept:{t:"forme entretenue",es:"¿Se sigue manteniendo esa forma con podas?",en:"Is that form still maintained by pruning?",fr:"Cette forme est-elle encore entretenue par la taille ?",de:"Wird diese Form noch durch Schnitt erhalten?"},
- domgr:{t:"dominance · groupes de suppléants",es:"Suplentes nacidos en los antiguos cortes: ¿unos grupos dominan ya claramente sobre otros?",en:"Suppléants arising from old cuts: do some groups already clearly dominate others?",fr:"Suppléants issus des anciennes coupes : certains groupes dominent-ils déjà nettement ?",de:"Suppléants aus alten Schnitten: dominieren einige Gruppen bereits deutlich?"},
- dens:{t:"densité des suppléants co-dominants",es:"¿La densidad de suplentes codominantes es moderada (5 por m² o menos)?",en:"Is the density of co-dominant suppléants moderate (5 per m² or fewer)?",fr:"Y a-t-il au plus 5 suppléants co-dominants par m² (densité modérée) ?",de:"Ist die Dichte mitherrschender Suppléants mäßig (höchstens 5 pro m²)?"},
+ domgr:{t:"dominance · groupes de suppléants",es:"Suplentes nacidos en los antiguos cortes: ¿unos grupos dominan ya claramente sobre otros?",en:"Substitute shoots arising from old cuts: do some groups already clearly dominate others?",fr:"Suppléants issus des anciennes coupes : certains groupes dominent-ils déjà nettement ?",de:"Ersatztriebe aus alten Schnitten: dominieren einige Gruppen bereits deutlich?"},
+ dens:{t:"densité des suppléants co-dominants",es:"¿La densidad de suplentes codominantes es moderada (5 por m² o menos)?",en:"Is the density of co-dominant substitute shoots moderate (5 per m² or fewer)?",fr:"Y a-t-il au plus 5 suppléants co-dominants par m² (densité modérée) ?",de:"Ist die Dichte mitherrschender Ersatztriebe mäßig (höchstens 5 pro m²)?"},
  fmort:{t:"mortalité anormale",es:"Estructura principal de la copa: ¿hay mortalidad anormal?",en:"Main crown framework: is there abnormal mortality?",fr:"Dans la charpente, observe-t-on de la mortalité anormale ?",de:"Kronengerüst: gibt es abnorme Mortalität?"},
  annual:{t:"taille d'entretien annuelle",es:"¿La poda de mantenimiento es anual?",en:"Is maintenance pruning done every year?",fr:"L'entretien par la taille a-t-il lieu chaque année ?",de:"Erfolgt der Pflegeschnitt jährlich?"},
- indr:{t:"ramification normale",es:"Suplentes que brotan tras la poda: ¿tienen ramificación normal?",en:"Suppléants sprouting after pruning: is their branching normal?",fr:"Les suppléants nés après la taille se ramifient-ils normalement ?",de:"Suppléants nach dem Schnitt: ist ihre Verzweigung normal?",
+ indr:{t:"ramification normale",es:"Suplentes que brotan tras la poda: ¿tienen ramificación normal?",en:"Substitute shoots sprouting after pruning: is their branching normal?",fr:"Les suppléants nés après la taille se ramifient-ils normalement ?",de:"Ersatztriebe nach dem Schnitt: ist ihre Verzweigung normal?",
   h:{es:"Responda cuando hayan pasado 2-3 años desde la última poda.",en:"Answer only 2-3 years after the last pruning.",fr:"Ne répondre que 2 à 3 ans après la dernière taille.",de:"Erst 2-3 Jahre nach dem letzten Schnitt beantworten."}},
- frelay:{t:"suppléants orthotropes, plagiotropes",es:"Zonas con mortalidad anormal: ¿las relevan suplentes ortótropos o plagiótropos con ramificación normal?",en:"Zones of abnormal mortality: are they relayed by orthotropic or plagiotropic suppléants with normal branching?",fr:"Les zones mortes sont-elles relayées par des suppléants orthotropes ou plagiotropes bien ramifiés ?",de:"Zonen abnormer Mortalität: werden sie durch ortho- oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
- f75:{t:"têtes de chat · chicots",es:"Cabezas de gato o caras recortadas: ¿la mortalidad y los huecos por tocones ocupan el 75 % o más?",en:"Cat's heads or clipped faces: do mortality and gaps from stubs take up 75 % or more?",fr:"Têtes de chat ou faces taillées : mortalité et vides dus aux chicots atteignent-ils 75 % ?",de:"Katzenköpfe oder geschnittene Flächen: nehmen Mortalität und Lücken durch Stummel 75 % oder mehr ein?"},
- topped:{t:"forme étêtée",es:"¿Es un desmochado reciente, o hay un salto brusco de grosor entre los suplentes y las heridas de corte?",en:"Is it recently topped, or is there an abrupt diameter jump between suppléants and cutting wounds?",fr:"L'étêtage est-il récent, ou le diamètre change-t-il brutalement entre plaies et suppléants ?",de:"Wurde er kürzlich gekappt, oder gibt es einen abrupten Durchmessersprung zwischen Suppléants und Schnittwunden?"},
+ frelay:{t:"suppléants orthotropes, plagiotropes",es:"Zonas con mortalidad anormal: ¿las relevan suplentes ortótropos o plagiótropos con ramificación normal?",en:"Zones of abnormal mortality: are they relayed by orthotropic or plagiotropic substitute shoots with normal branching?",fr:"Les zones mortes sont-elles relayées par des suppléants orthotropes ou plagiotropes bien ramifiés ?",de:"Zonen abnormer Mortalität: werden sie durch ortho- oder plagiotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ f75:{t:"têtes de chat · chicots",es:"Cabezas de gato o caras recortadas: ¿la mortalidad y los huecos por tocones ocupan el 75 % o más?",en:"Pollard heads or clipped faces: do mortality and gaps from stubs take up 75 % or more?",fr:"Têtes de chat ou faces taillées : mortalité et vides dus aux chicots atteignent-ils 75 % ?",de:"Schnittköpfe oder geschnittene Flächen: nehmen Mortalität und Lücken durch Stummel 75 % oder mehr ein?"},
+ topped:{t:"forme étêtée",es:"¿Es un desmochado reciente, o hay un salto brusco de grosor entre los suplentes y las heridas de corte?",en:"Is it recently topped, or is there an abrupt diameter jump between substitute shoots and cutting wounds?",fr:"L'étêtage est-il récent, ou le diamètre change-t-il brutalement entre plaies et suppléants ?",de:"Wurde er kürzlich gekappt, oder gibt es einen abrupten Durchmessersprung zwischen Ersatztriebe und Schnittwunden?"},
  fork:{t:"fourches maîtresses",es:"¿El tronco se divide en una o varias horquillas maestras?",en:"Does the trunk divide into one or more main forks?",fr:"Le tronc se divise-t-il en une ou plusieurs fourches maîtresses ?",de:"Teilt sich der Stamm in eine oder mehrere Hauptgabelungen?",
   h:{es:"Si no las tiene, se trata como árbol joven.",en:"If not, it is treated as a young tree.",fr:"Sinon, il est traité comme un arbre jeune.",de:"Wenn nicht, gilt er als junger Baum."}},
- erep:{t:"suppléants orthotropes et plagiotropes",es:"¿La copa de origen se está reemplazando por suplentes ortótropos y plagiótropos con ramificación normal?",en:"Is the original crown being replaced by orthotropic and plagiotropic suppléants with normal branching?",fr:"Des suppléants orthotropes et plagiotropes bien ramifiés remplacent-ils le houppier d'origine ?",de:"Wird die Ursprungskrone durch ortho- und plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
- ecrown2:{t:"2e houppier",es:"Suplentes ortótropos y plagiótropos con ramificación normal: ¿forman una segunda copa estructurada, encajada en la de origen o por debajo?",en:"Orthotropic and plagiotropic suppléants with normal branching: do they form a structured second crown, nested in the original one or below it?",fr:"Les suppléants bien ramifiés construisent-ils un second houppier, dans l'ancien ou plus bas ?",de:"Ortho- und plagiotrope Suppléants mit normaler Verzweigung: bilden sie eine strukturierte zweite Krone, in der ursprünglichen oder darunter?"},
+ erep:{t:"suppléants orthotropes et plagiotropes",es:"¿La copa de origen se está reemplazando por suplentes ortótropos y plagiótropos con ramificación normal?",en:"Is the original crown being replaced by orthotropic and plagiotropic substitute shoots with normal branching?",fr:"Des suppléants orthotropes et plagiotropes bien ramifiés remplacent-ils le houppier d'origine ?",de:"Wird die Ursprungskrone durch ortho- und plagiotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ ecrown2:{t:"2e houppier",es:"Suplentes ortótropos y plagiótropos con ramificación normal: ¿forman una segunda copa estructurada, encajada en la de origen o por debajo?",en:"Orthotropic and plagiotropic substitute shoots with normal branching: do they form a structured second crown, nested in the original one or below it?",fr:"Les suppléants bien ramifiés construisent-ils un second houppier, dans l'ancien ou plus bas ?",de:"Ortho- und plagiotrope Ersatztriebe mit normaler Verzweigung: bilden sie eine strukturierte zweite Krone, in der ursprünglichen oder darunter?"},
  erecent:{t:"étêtage récent",es:"¿Se desmochó hace 1 año o menos?",en:"Was it topped 1 year ago or less?",fr:"A-t-il été étêté il y a un an au plus ?",de:"Wurde er vor höchstens 1 Jahr gekappt?"},
  /* comunes a frondosas */
- abs:{t:"suppléants absents",es:"Árbol entero: ¿no hay suplentes, o casi no hay?",en:"Whole tree: are suppléants absent or almost absent?",fr:"Sur l'ensemble de l'arbre, manque-t-il (presque) tout suppléant ?",de:"Ganzer Baum: fehlen Suppléants ganz oder fast ganz?"},
- s25:{t:"plagiotropes, orthotropes · ramification normale",es:"Espacio que ocupan los suplentes: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?",en:"Space taken up by suppléants: are more than 25 % plagiotropic and orthotropic with normal branching?",fr:"Parmi les suppléants, les plagiotropes et orthotropes bien ramifiés dépassent-ils 25 % de l'espace ?",de:"Von Suppléants eingenommener Raum: sind mehr als 25 % plagio- und orthotrop mit normaler Verzweigung?",
+ abs:{t:"suppléants absents",es:"Árbol entero: ¿no hay suplentes, o casi no hay?",en:"Whole tree: are substitute shoots absent or almost absent?",fr:"Sur l'ensemble de l'arbre, manque-t-il (presque) tout suppléant ?",de:"Ganzer Baum: fehlen Ersatztriebe ganz oder fast ganz?"},
+ s25:{t:"plagiotropes, orthotropes · ramification normale",es:"Espacio que ocupan los suplentes: ¿más del 25 % son plagiótropos y ortótropos con ramificación normal?",en:"Space taken up by substitute shoots: are more than 25 % plagiotropic and orthotropic with normal branching?",fr:"Parmi les suppléants, les plagiotropes et orthotropes bien ramifiés dépassent-ils 25 % de l'espace ?",de:"Von Ersatztriebe eingenommener Raum: sind mehr als 25 % plagio- und orthotrop mit normaler Verzweigung?",
   h:{es:"Si la mayoría son ageótropos (finos, en ramillete, sin dirección), responda «No».",en:"If most are ageotropic (thin, tufted, without direction), answer 'No'.",fr:"Si la plupart sont agéotropes (grêles, en bouquet), répondre « Non ».",de:"Wenn die meisten ageotrop sind (dünn, büschelig, richtungslos), „Nein“ wählen."}},
  crown2:{t:"2e houppier",es:"¿Se está formando una segunda copa estructurada, encajada en la de origen o por debajo de ella?",en:"Is a structured second crown forming, nested in the original one or below it?",fr:"Un second houppier structuré se construit-il, dans l'ancien ou plus bas ?",de:"Bildet sich eine strukturierte zweite Krone, in der ursprünglichen oder darunter?"},
  top:{t:"sommet du tronc",es:"Punta del tronco: ¿está muerta, rota o cortada?",en:"Trunk tip: is it dead, broken or cut?",fr:"La pointe du tronc est-elle morte, cassée ou coupée ?",de:"Stammspitze: ist sie tot, gebrochen oder geschnitten?"},
@@ -2249,23 +2368,23 @@ const KQ = {
   h:{es:"Castaño, en su 2.º año: 1 solo vegetativo · 2 castañas y ramas · 3 castañas y relevo por debajo · 4 masculino.",en:"Chestnut, 2nd year: 1 vegetative only · 2 chestnuts and branches · 3 chestnuts and relay below · 4 male.",fr:"Châtaignier, 2e année : 1 végétatif · 2 châtaignes et rameaux · 3 châtaignes et relais plus bas · 4 mâle.",de:"Kastanie, 2. Jahr: 1 nur vegetativ · 2 Kastanien und Äste · 3 Kastanien und Folgetrieb darunter · 4 männlich."}},
  nodom:{t:"dominance apicale",es:"Punta del árbol: ¿solo hay módulos de tipo 4 o 5, sin dominancia apical?",en:"Tree top: are there only type 4 or 5 modules, without apical dominance?",fr:"La cime ne porte-t-elle que des modules de type 4 ou 5, sans dominance apicale ?",de:"Baumspitze: gibt es nur Module vom Typ 4 oder 5, ohne Apikaldominanz?"},
  dom:{t:"dominance apicale",es:"Punta del árbol: ¿hay una dominancia apical clara?",en:"Tree top: is apical dominance clear?",fr:"La dominance apicale est-elle claire à la cime ?",de:"Baumspitze: ist die Apikaldominanz deutlich?"},
- tops:{t:"suppléants orthotropes",es:"Punta del tronco: ¿hay uno o más suplentes ortótropos con ramificación normal?",en:"Trunk tip: are there one or more orthotropic suppléants with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié est-il présent en haut du tronc ?",de:"Stammspitze: gibt es einen oder mehrere orthotrope Suppléants mit normaler Verzweigung?"},
+ tops:{t:"suppléants orthotropes",es:"Punta del tronco: ¿hay uno o más suplentes ortótropos con ramificación normal?",en:"Trunk tip: are there one or more orthotropic substitute shoots with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié est-il présent en haut du tronc ?",de:"Stammspitze: gibt es einen oder mehrere orthotrope Ersatztriebe mit normaler Verzweigung?"},
  recent:{t:"mortalité ou cassure récente",es:"La muerte, la rotura o el corte del tronco, ¿ocurrió hace 1 año o menos?",en:"Did the trunk die, break or get cut 1 year ago or less?",fr:"La mort, la casse ou la coupe du tronc date-t-elle d'un an au plus ?",de:"Liegt Absterben, Bruch oder Schnitt des Stamms höchstens 1 Jahr zurück?"},
- relay:{t:"suppléants orthotropes",es:"¿Relevan al tronco uno o más suplentes ortótropos con ramificación normal?",en:"Is the trunk relayed by one or more orthotropic suppléants with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié prend-il le relais du tronc ?",de:"Wird der Stamm durch einen oder mehrere orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ relay:{t:"suppléants orthotropes",es:"¿Relevan al tronco uno o más suplentes ortótropos con ramificación normal?",en:"Is the trunk relayed by one or more orthotropic substitute shoots with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié prend-il le relais du tronc ?",de:"Wird der Stamm durch einen oder mehrere orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
  vert:{t:"verticales et rectilignes",es:"Ramas de la cima de la copa de origen: ¿son verticales y rectas?",en:"Top branches of the original crown: are they vertical and straight?",fr:"Les branches de la cime d'origine montent-elles droit, à la verticale ?",de:"Obere Äste der Ursprungskrone: sind sie senkrecht und gerade?",
   h:{es:"Sirve para saber el estadio. Si no se puede ver, elija «No puedo saberlo»: se valora el estado sin precisar el estadio.",en:"This tells the stage. If it cannot be seen, choose 'Can't tell': the state is assessed without a stage.",fr:"Indique le stade. Si c'est invisible, choisir « Impossible à dire » : l'état est évalué sans stade.",de:"Zeigt das Stadium. Falls nicht sichtbar, „Nicht erkennbar“ wählen: der Zustand wird ohne Stadium bewertet."}},
- arcA:{t:"arcures affaissées",es:"Ramas de la cima: ¿forman arcures hundidas?",en:"Top branches: do they form sagging arcures?",fr:"Les branches de la cime retombent-elles en arcures affaissées ?",de:"Obere Äste: bilden sie abgesackte Arcures?",
-  h:{es:"Arcures: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arcures: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Arcures: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
- arc5:{t:"arcures · modules de type 5",es:"Ramas de la cima: ¿forman arcures hechas de módulos de tipo 5 (masculinos)?",en:"Top branches: do they form arcures made of type 5 (male) modules?",fr:"À la cime, les arcures sont-elles faites de modules mâles (type 5) ?",de:"Obere Äste: bilden sie Arcures aus Modulen vom Typ 5 (männlich)?",
-  h:{es:"Arcures: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arcures: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Arcures: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
- arc4:{t:"arcures · modules de type 4",es:"Ramas de la cima: ¿forman arcures hechas de módulos de tipo 4 (masculinos)?",en:"Top branches: do they form arcures made of type 4 (male) modules?",fr:"À la cime, les arcures sont-elles faites de modules mâles (type 4) ?",de:"Obere Äste: bilden sie Arcures aus Modulen vom Typ 4 (männlich)?",
-  h:{es:"Arcures: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arcures: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Arcures: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
+ arcA:{t:"arcures affaissées",es:"Ramas de la cima: ¿forman arcadas hundidas?",en:"Top branches: do they form sagging arches?",fr:"Les branches de la cime retombent-elles en arcures affaissées ?",de:"Obere Äste: bilden sie abgesackte Bogenäste?",
+  h:{es:"Arcadas: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arches: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Bogenäste: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
+ arc5:{t:"arcures · modules de type 5",es:"Ramas de la cima: ¿forman arcadas hechas de módulos de tipo 5 (masculinos)?",en:"Top branches: do they form arches made of type 5 (male) modules?",fr:"À la cime, les arcures sont-elles faites de modules mâles (type 5) ?",de:"Obere Äste: bilden sie Bogenäste aus Modulen vom Typ 5 (männlich)?",
+  h:{es:"Arcadas: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arches: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Bogenäste: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
+ arc4:{t:"arcures · modules de type 4",es:"Ramas de la cima: ¿forman arcadas hechas de módulos de tipo 4 (masculinos)?",en:"Top branches: do they form arches made of type 4 (male) modules?",fr:"À la cime, les arcures sont-elles faites de modules mâles (type 4) ?",de:"Obere Äste: bilden sie Bogenäste aus Modulen vom Typ 4 (männlich)?",
+  h:{es:"Arcadas: ejes curvados hacia abajo y superpuestos. En la cima indican senescencia.",en:"Arches: overlapping axes bent downwards. At the top they mean senescence.",fr:"Arcures : axes courbés vers le bas et superposés. À la cime, signe de sénescence.",de:"Bogenäste: übereinanderliegende, nach unten gebogene Achsen. Im Gipfel Zeichen der Seneszenz."}},
  h25:{t:"hors concurrence · vides · chicots",es:"Mitad superior de la copa de origen, sin competencia: ¿la mortalidad y los huecos por tocones ocupan el 25 % o más?",en:"Upper half of the original crown, out of competition: do mortality and gaps from stubs take up 25 % or more?",fr:"En haut du houppier d'origine, hors concurrence, mortalité et vides dus aux chicots atteignent-ils 25 % ?",de:"Obere Hälfte der Ursprungskrone, außer Konkurrenz: nehmen Mortalität und Lücken durch Stummel 25 % oder mehr ein?",
   h:{es:"No cuente lo muerto por sombra de los vecinos. Tocón: rama rota o cortada de más de 3 cm con la herida sin cerrar.",en:"Do not count what died from neighbours' shade. Stub: branch over 3 cm, broken or cut, with an open wound.",fr:"Ne pas compter ce qui est mort à l'ombre des voisins. Chicot : branche de plus de 3 cm, plaie non refermée.",de:"Durch Beschattung Abgestorbenes nicht zählen. Stummel: gebrochener oder geschnittener Ast über 3 cm mit offener Wunde."}},
  ramok:{t:"ramification normale / appauvrie",es:"Ramas de la cima: ¿tienen ramificación normal? (se toleran unas pocas empobrecidas)",en:"Top branches: is branching normal? (a few impoverished ones are tolerated)",fr:"Les branches de la cime se ramifient-elles normalement, à quelques exceptions près ?",de:"Obere Äste: ist die Verzweigung normal? (einige verarmte sind zulässig)",
   h:{es:"Empobrecida: eje con solo ramillas cortas, ejes largos sin ramificar o pérdida de dominancia apical.",en:"Impoverished: axis with only short twigs, long unbranched axes, or loss of apical dominance.",fr:"Appauvrie : axe à ramilles courtes seulement, axes longs non ramifiés ou perte de dominance apicale.",de:"Verarmt: Achse nur mit Kurztrieben, lange unverzweigte Achsen oder Verlust der Apikaldominanz."}},
- poor50:{t:"ramifications appauvries · suppléants orthotropes",es:"Ramificaciones empobrecidas: ¿más del 50 % están relevadas por suplentes ortótropos con ramificación normal?",en:"Impoverished branchings: are more than 50 % relayed by orthotropic suppléants with normal branching?",fr:"Des suppléants orthotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen: werden mehr als 50 % durch orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
- vol50:{t:"suppléants orthotropes · ramification normale",es:"¿Más del 50 % del volumen de la copa de origen se está reemplazando por suplentes ortótropos con ramificación normal?",en:"Is more than 50 % of the original crown volume being replaced by orthotropic suppléants with normal branching?",fr:"Des suppléants orthotropes bien ramifiés remplacent-ils plus de la moitié du houppier d'origine ?",de:"Werden mehr als 50 % des Volumens der Ursprungskrone durch orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ poor50:{t:"ramifications appauvries · suppléants orthotropes",es:"Ramificaciones empobrecidas: ¿más del 50 % están relevadas por suplentes ortótropos con ramificación normal?",en:"Impoverished branchings: are more than 50 % relayed by orthotropic substitute shoots with normal branching?",fr:"Des suppléants orthotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen: werden mehr als 50 % durch orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ vol50:{t:"suppléants orthotropes · ramification normale",es:"¿Más del 50 % del volumen de la copa de origen se está reemplazando por suplentes ortótropos con ramificación normal?",en:"Is more than 50 % of the original crown volume being replaced by orthotropic substitute shoots with normal branching?",fr:"Des suppléants orthotropes bien ramifiés remplacent-ils plus de la moitié du houppier d'origine ?",de:"Werden mehr als 50 % des Volumens der Ursprungskrone durch orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
  low50:{t:"zones dépérissantes · ramification normale",es:"Por debajo de las zonas que decaen: ¿quedan ramas de origen con al menos un 50 % de ramificación normal?",en:"Below the declining zones: are there original branches with at least 50 % normal branching?",fr:"Plus bas que les zones dépérissantes, des branches d'origine gardent-elles 50 % de ramification normale ?",de:"Unterhalb der absterbenden Zonen: gibt es Ursprungsäste mit mindestens 50 % normaler Verzweigung?"},
  /* abeto, Douglas, pícea */
  dmort:{t:"mortalité anormale · microphyllie",es:"Copa de origen, sin competencia: ¿hay mortalidad anormal, huecos por tocones, color anormal u hojas anormalmente pequeñas?",en:"Original crown, out of competition: is there abnormal mortality, gaps from stubs, abnormal colour or abnormally small needles?",fr:"Hors concurrence, voit-on mortalité anormale, vides, couleur anormale ou aiguilles trop petites ?",de:"Ursprungskrone, außer Konkurrenz: gibt es abnorme Mortalität, Lücken durch Stummel, abnorme Färbung oder abnorm kleine Nadeln?"},
@@ -2274,24 +2393,24 @@ const KQ = {
   h:{es:"Flecha: los seis últimos pisos de ramas de la cima.",en:"Leader: the six uppermost tiers of branches.",fr:"Flèche : les six étages de branches les plus hauts.",de:"Leittrieb: die sechs obersten Aststockwerke."}},
  lead:{t:"flèche",es:"Flecha: ¿está muerta, rota o cortada, con más del 75 % sin hojas o con color anormal?",en:"Leader: is it dead, broken or cut, more than 75 % defoliated, or abnormally coloured?",fr:"La flèche est-elle morte, cassée, dégarnie à plus de 75 % ou de couleur anormale ?",de:"Leittrieb: ist er tot, gebrochen oder geschnitten, zu über 75 % entnadelt oder abnorm gefärbt?",
   h:{es:"Flecha: los seis últimos pisos de ramas de la cima.",en:"Leader: the six uppermost tiers of branches.",fr:"Flèche : les six étages de branches les plus hauts.",de:"Leittrieb: die sechs obersten Aststockwerke."}},
- plag:{t:"suppléants plagiotropes",es:"Ramas y tronco sin competencia: ¿tienen suplentes plagiótropos con ramificación normal?",en:"Branches and trunk out of competition: do they bear plagiotropic suppléants with normal branching?",fr:"Hors concurrence, branches et tronc portent-ils des suppléants plagiotropes bien ramifiés ?",de:"Äste und Stamm außer Konkurrenz: tragen sie plagiotrope Suppléants mit normaler Verzweigung?"},
+ plag:{t:"suppléants plagiotropes",es:"Ramas y tronco sin competencia: ¿tienen suplentes plagiótropos con ramificación normal?",en:"Branches and trunk out of competition: do they bear plagiotropic substitute shoots with normal branching?",fr:"Hors concurrence, branches et tronc portent-ils des suppléants plagiotropes bien ramifiés ?",de:"Äste und Stamm außer Konkurrenz: tragen sie plagiotrope Ersatztriebe mit normaler Verzweigung?"},
  many:{t:"nombreux",es:"¿Son numerosos?",en:"Are they numerous?",fr:"Y en a-t-il beaucoup ?",de:"Sind sie zahlreich?",
   h:{es:"Numerosos: en más de la mitad de las ramas y cubriendo más de un cuarto de su longitud; en el tronco, cuando lo tapan.",en:"Numerous: on more than half of the branches, covering over a quarter of their length; on the trunk, when they hide it.",fr:"Beaucoup : sur plus d'une branche sur deux et plus du quart de leur longueur ; sur le tronc, s'ils le masquent.",de:"Zahlreich: an mehr als der Hälfte der Äste und über mehr als ein Viertel ihrer Länge; am Stamm, wenn sie ihn verdecken."}},
  def75:{t:"déficit foliaire",es:"Copa entera: ¿falta el 75 % o más del follaje?",en:"Whole crown: is 75 % or more of the foliage missing?",fr:"Manque-t-il au moins 75 % du feuillage sur tout le houppier ?",de:"Ganze Krone: fehlen 75 % oder mehr des Laubs?"},
- leadrel:{t:"flèche relayée · suppléants orthotropes",es:"¿Relevan a la flecha uno o más suplentes ortótropos con ramificación normal?",en:"Is the leader relayed by one or more orthotropic suppléants with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié remplace-t-il la flèche ?",de:"Wird der Leittrieb durch einen oder mehrere orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
- anyop:{t:"suppléants orthotropes ou plagiotropes",es:"Árbol entero: ¿hay suplentes ortótropos o plagiótropos con ramificación normal?",en:"Whole tree: are there orthotropic or plagiotropic suppléants with normal branching?",fr:"Trouve-t-on sur l'arbre des suppléants orthotropes ou plagiotropes bien ramifiés ?",de:"Ganzer Baum: gibt es ortho- oder plagiotrope Suppléants mit normaler Verzweigung?"},
+ leadrel:{t:"flèche relayée · suppléants orthotropes",es:"¿Relevan a la flecha uno o más suplentes ortótropos con ramificación normal?",en:"Is the leader relayed by one or more orthotropic substitute shoots with normal branching?",fr:"Au moins un suppléant orthotrope bien ramifié remplace-t-il la flèche ?",de:"Wird der Leittrieb durch einen oder mehrere orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ anyop:{t:"suppléants orthotropes ou plagiotropes",es:"Árbol entero: ¿hay suplentes ortótropos o plagiótropos con ramificación normal?",en:"Whole tree: are there orthotropic or plagiotropic substitute shoots with normal branching?",fr:"Trouve-t-on sur l'arbre des suppléants orthotropes ou plagiotropes bien ramifiés ?",de:"Ganzer Baum: gibt es ortho- oder plagiotrope Ersatztriebe mit normaler Verzweigung?"},
  notch:{t:"échancrures du feuillage",es:"Copa bajo la flecha, sin competencia: ¿los entrantes del follaje llegan hasta el tronco?",en:"Crown below the leader, out of competition: do the foliage notches reach the trunk?",fr:"Sous la flèche, hors concurrence, les creux du feuillage vont-ils jusqu'au tronc ?",de:"Krone unter dem Leittrieb, außer Konkurrenz: reichen die Laubeinschnitte bis zum Stamm?"},
  twigs:{t:"rameaux",es:"Ramas sin competencia: ¿llevan ramillas en toda su longitud?",en:"Branches out of competition: do they bear twigs along their whole length?",fr:"Hors concurrence, les branches sont-elles garnies de rameaux d'un bout à l'autre ?",de:"Äste außer Konkurrenz: tragen sie Zweige auf ganzer Länge?"},
  twiglen:{t:"longueur des rameaux",es:"¿Las ramillas son más largas cuanto más cerca del tronco?",en:"Do the twigs get longer towards the trunk?",fr:"Les rameaux s'allongent-ils en se rapprochant du tronc ?",de:"Werden die Zweige zum Stamm hin länger?"},
- eplag:{t:"axes dédifférenciés · suppléants plagiotropes",es:"Esas ramas, ¿llevan ejes desdiferenciados o suplentes plagiótropos con ramificación normal?",en:"Do those branches bear dedifferentiated axes or plagiotropic suppléants with normal branching?",fr:"Ces branches ont-elles des axes dédifférenciés ou des suppléants plagiotropes bien ramifiés ?",de:"Tragen diese Äste dedifferenzierte Achsen oder plagiotrope Suppléants mit normaler Verzweigung?"},
- eleadrel:{t:"axes dédifférenciés · suppléants orthotropes",es:"¿Relevan a la flecha ejes desdiferenciados o suplentes ortótropos con ramificación normal?",en:"Is the leader relayed by dedifferentiated axes or orthotropic suppléants with normal branching?",fr:"Un axe dédifférencié ou un suppléant orthotrope bien ramifié remplace-t-il la flèche ?",de:"Wird der Leittrieb durch dedifferenzierte Achsen oder orthotrope Suppléants mit normaler Verzweigung ersetzt?"},
- eany:{t:"axes dédifférenciés · suppléants",es:"Árbol entero: ¿hay ejes desdiferenciados o suplentes (plagiótropos u ortótropos) con ramificación normal?",en:"Whole tree: are there dedifferentiated axes or suppléants (plagio- or orthotropic) with normal branching?",fr:"Trouve-t-on sur l'arbre des axes dédifférenciés ou des suppléants bien ramifiés ?",de:"Ganzer Baum: gibt es dedifferenzierte Achsen oder Suppléants (plagio- oder orthotrop) mit normaler Verzweigung?"},
+ eplag:{t:"axes dédifférenciés · suppléants plagiotropes",es:"Esas ramas, ¿llevan ejes desdiferenciados o suplentes plagiótropos con ramificación normal?",en:"Do those branches bear dedifferentiated axes or plagiotropic substitute shoots with normal branching?",fr:"Ces branches ont-elles des axes dédifférenciés ou des suppléants plagiotropes bien ramifiés ?",de:"Tragen diese Äste dedifferenzierte Achsen oder plagiotrope Ersatztriebe mit normaler Verzweigung?"},
+ eleadrel:{t:"axes dédifférenciés · suppléants orthotropes",es:"¿Relevan a la flecha ejes desdiferenciados o suplentes ortótropos con ramificación normal?",en:"Is the leader relayed by dedifferentiated axes or orthotropic substitute shoots with normal branching?",fr:"Un axe dédifférencié ou un suppléant orthotrope bien ramifié remplace-t-il la flèche ?",de:"Wird der Leittrieb durch dedifferenzierte Achsen oder orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ eany:{t:"axes dédifférenciés · suppléants",es:"Árbol entero: ¿hay ejes desdiferenciados o suplentes (plagiótropos u ortótropos) con ramificación normal?",en:"Whole tree: are there dedifferentiated axes or substitute shoots (plagio- or orthotropic) with normal branching?",fr:"Trouve-t-on sur l'arbre des axes dédifférenciés ou des suppléants bien ramifiés ?",de:"Ganzer Baum: gibt es dedifferenzierte Achsen oder Ersatztriebe (plagio- oder orthotrop) mit normaler Verzweigung?"},
  deadbr:{t:"branche entièrement morte",es:"Copa sin competencia: ¿hay al menos una rama completamente muerta?",en:"Crown out of competition: is at least one branch completely dead?",fr:"Hors concurrence, une branche au moins est-elle morte en entier ?",de:"Krone außer Konkurrenz: ist mindestens ein Ast völlig abgestorben?"},
- sop:{t:"suppléants orthotropes ou plagiotropes",es:"Ramas y tronco sin competencia: ¿tienen suplentes ortótropos o plagiótropos con ramificación normal?",en:"Branches and trunk out of competition: do they bear orthotropic or plagiotropic suppléants with normal branching?",fr:"Hors concurrence, branches et tronc portent-ils des suppléants ortho- ou plagiotropes bien ramifiés ?",de:"Äste und Stamm außer Konkurrenz: tragen sie ortho- oder plagiotrope Suppléants mit normaler Verzweigung?"},
+ sop:{t:"suppléants orthotropes ou plagiotropes",es:"Ramas y tronco sin competencia: ¿tienen suplentes ortótropos o plagiótropos con ramificación normal?",en:"Branches and trunk out of competition: do they bear orthotropic or plagiotropic substitute shoots with normal branching?",fr:"Hors concurrence, branches et tronc portent-ils des suppléants ortho- ou plagiotropes bien ramifiés ?",de:"Äste und Stamm außer Konkurrenz: tragen sie ortho- oder plagiotrope Ersatztriebe mit normaler Verzweigung?"},
  below:{t:"sous le houppier hors concurrence",es:"¿Los hay por debajo de la copa sin competencia?",en:"Are there any below the crown out of competition?",fr:"En trouve-t-on plus bas, dans la partie en concurrence ?",de:"Gibt es welche unterhalb der Krone außer Konkurrenz?"},
  /* pinos */
- string:{t:"plateau aplani · axes en ficelles",es:"Ramas de la cima: ¿forman una meseta aplanada hecha de ejes en cordel?",en:"Top branches: do they form a flat plateau made of string-like axes?",fr:"La cime est-elle un plateau aplani, fait d'axes en ficelles ?",de:"Obere Äste: bilden sie ein flaches Plateau aus schnurartigen Achsen?",
-  h:{es:"Ejes en cordel: finos, blandos, casi sin ramificar. Es la forma del pino senescente.",en:"String-like axes: thin, limp, hardly branched. This is the senescent pine shape.",fr:"Axes en ficelles : fins, souples, presque sans rameaux. C'est la forme du pin sénescent.",de:"Schnurartige Achsen: dünn, schlaff, kaum verzweigt. So sieht eine seneszente Kiefer aus."}},
+ string:{t:"plateau aplani · axes en ficelles",es:"Ramas de la cima: ¿forman una meseta aplanada hecha de ejes en hilo?",en:"Top branches: do they form a flat plateau made of string-like axes?",fr:"La cime est-elle un plateau aplani, fait d'axes en ficelles ?",de:"Obere Äste: bilden sie ein flaches Plateau aus schnurartigen Achsen?",
+  h:{es:"Ejes en hilo: finos, blandos, casi sin ramificar. Es la forma del pino senescente.",en:"String-like axes: thin, limp, hardly branched. This is the senescent pine shape.",fr:"Axes en ficelles : fins, souples, presque sans rameaux. C'est la forme du pin sénescent.",de:"Schnurartige Achsen: dünn, schlaff, kaum verzweigt. So sieht eine seneszente Kiefer aus."}},
  pyr:{t:"contour du houppier",es:"Contorno de la copa de origen: ¿es piramidal?",en:"Outline of the original crown: is it pyramidal?",fr:"Le houppier d'origine a-t-il un contour en pyramide ?",de:"Umriss der Ursprungskrone: ist er pyramidal?",
   h:{es:"Piramidal: joven. Si no lo es, las preguntas siguientes distinguen adulto, maduro y senescente.",en:"Pyramidal: young. If not, the next questions separate adult, mature and senescent.",fr:"Pyramide : jeune. Sinon, la suite distingue adulte, mature et sénescent.",de:"Pyramidal: jung. Sonst unterscheiden die nächsten Fragen adult, reif und seneszent."}},
  ptop:{t:"sommet de l'arbre",es:"Punta del árbol: ¿está muerta, rota o cortada?",en:"Tree top: is it dead, broken or cut?",fr:"La pointe de l'arbre est-elle morte, cassée ou coupée ?",de:"Baumspitze: ist sie tot, gebrochen oder geschnitten?"},
@@ -2317,8 +2436,22 @@ const KQ = {
   h:{es:"Brotes de este año y del anterior. Tipo 1: ramos largos inmediatos y diferidos. Tipo 2: ramos largos solo diferidos.",en:"This year's and last year's shoots. Type 1: immediate and delayed long shoots. Type 2: delayed long shoots only.",fr:"Pousses de l'année et de l'an passé. Type 1 : rameaux longs immédiats et différés. Type 2 : différés seulement.",de:"Diesjährige und letztjährige Triebe. Typ 1: sofortige und verzögerte Langtriebe. Typ 2: nur verzögerte."}},
  t4:{t:"pousses de type 4",es:"Árbol entero: ¿los brotes de este año y del anterior son de tipo 4 (todos ramos cortos)?",en:"Whole tree: are this year's and last year's shoots type 4 (all short shoots)?",fr:"Sur tout l'arbre, les deux dernières pousses sont-elles réduites à des rameaux courts (type 4) ?",de:"Ganzer Baum: sind der diesjährige und der letztjährige Trieb vom Typ 4 (nur Kurztriebe)?"},
  cplat:{t:"plateau · branches maîtresses en fourches",es:"Ramas de la cima: ¿forman una meseta hecha de ramas maestras duplicadas en horquillas?",en:"Top branches: do they form a plateau made of main branches duplicated into forks?",fr:"La cime est-elle un plateau, bâti de branches maîtresses qui se dupliquent en fourches ?",de:"Obere Äste: bilden sie ein Plateau aus gegabelten Hauptästen?"},
- cpoor50:{t:"ramifications appauvries · suppléants",es:"Ramificaciones empobrecidas: ¿más del 50 % están relevadas por suplentes ortótropos o plagiótropos con ramificación normal?",en:"Impoverished branchings: are more than 50 % relayed by orthotropic or plagiotropic suppléants with normal branching?",fr:"Des suppléants ortho- ou plagiotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen: werden mehr als 50 % durch ortho- oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
- cvol50:{t:"suppléants orthotropes ou plagiotropes",es:"¿Más del 50 % del volumen de la copa de origen se está reemplazando por suplentes ortótropos o plagiótropos con ramificación normal?",en:"Is more than 50 % of the original crown volume being replaced by orthotropic or plagiotropic suppléants with normal branching?",fr:"Des suppléants ortho- ou plagiotropes bien ramifiés remplacent-ils plus de la moitié du houppier d'origine ?",de:"Werden mehr als 50 % des Volumens der Ursprungskrone durch ortho- oder plagiotrope Suppléants mit normaler Verzweigung ersetzt?"},
+ cpoor50:{t:"ramifications appauvries · suppléants",es:"Ramificaciones empobrecidas: ¿más del 50 % están relevadas por suplentes ortótropos o plagiótropos con ramificación normal?",en:"Impoverished branchings: are more than 50 % relayed by orthotropic or plagiotropic substitute shoots with normal branching?",fr:"Des suppléants ortho- ou plagiotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen: werden mehr als 50 % durch ortho- oder plagiotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ cvol50:{t:"suppléants orthotropes ou plagiotropes",es:"¿Más del 50 % del volumen de la copa de origen se está reemplazando por suplentes ortótropos o plagiótropos con ramificación normal?",en:"Is more than 50 % of the original crown volume being replaced by orthotropic or plagiotropic substitute shoots with normal branching?",fr:"Des suppléants ortho- ou plagiotropes bien ramifiés remplacent-ils plus de la moitié du houppier d'origine ?",de:"Werden mehr als 50 % des Volumens der Ursprungskrone durch ortho- oder plagiotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ /* alcornoque de dehesa: guía de Drénou y Piazzetta, 2022, p. 33-34 */
+ dh25:{t:"imágenes 1 y 2 · tocones",es:"Mitad superior de la copa: ¿las ramas muertas y los huecos por tocones ocupan más del 25 %?",en:"Upper half of the crown: do dead branches and gaps from stubs take up more than 25 %?",fr:"En haut du houppier, branches mortes et vides dus aux chicots dépassent-ils 25 % ?",de:"Obere Kronenhälfte: nehmen tote Äste und Lücken durch Stummel mehr als 25 % ein?",
+  h:{es:"Esta clave separa tres imágenes. 1: ramas originales sin podar. 2: suplentes nacidos tras la poda. 3: suplentes nuevos, posteriores al decaimiento. Aquí se miran la 1 y la 2.",en:"This key separates three images. 1: original unpruned branches. 2: substitute shoots born after pruning. 3: new substitute shoots, after the decline. Look at 1 and 2 here.",fr:"Cette clé sépare trois images. 1 : branches d'origine non taillées. 2 : suppléants nés après la taille. 3 : nouveaux suppléants, après le dépérissement. Regarder ici la 1 et la 2.",de:"Dieser Schlüssel trennt drei Bilder. 1: ursprüngliche, ungeschnittene Äste. 2: Ersatztriebe nach dem Schnitt. 3: neue Ersatztriebe nach dem Verfall. Hier 1 und 2 betrachten."}},
+ dcim:{t:"imagen 2 · cimitas",es:"Parte alta de los suplentes de poda: ¿se divide en cimitas redondeadas, como una coliflor?",en:"Top of the post-pruning substitute shoots: does it divide into rounded sub-crowns, like a cauliflower?",fr:"Le haut des suppléants de taille se divise-t-il en cimettes arrondies, comme un chou-fleur ?",de:"Oberer Teil der Ersatztriebe nach dem Schnitt: gliedert er sich in rundliche Teilkronen wie ein Blumenkohl?",
+  h:{es:"Si es así, esos suplentes ya han llegado al estadio maduro.",en:"If so, those shoots have already reached the mature stage.",fr:"Si oui, ces suppléants ont déjà atteint le stade mature.",de:"Wenn ja, haben diese Triebe bereits das reife Stadium erreicht."}},
+ dcarc:{t:"cimitas · arqueadas colapsadas",es:"Cimitas: ¿están formadas por arcadas hundidas?",en:"Sub-crowns: are they made of sagging arches?",fr:"Les cimettes sont-elles faites d'arcures affaissées ?",de:"Teilkronen: bestehen sie aus abgesackten Bogenästen?"},
+ dcram:{t:"cimitas · ramificación normal",es:"Cimitas: ¿tienen ramificación normal? (se toleran unas pocas empobrecidas)",en:"Sub-crowns: is branching normal? (a few impoverished ones are tolerated)",fr:"Les cimettes se ramifient-elles normalement, à quelques exceptions près ?",de:"Teilkronen: ist die Verzweigung normal? (einige verarmte sind zulässig)"},
+ dcall:{t:"imágenes 1, 2 y 3",es:"Ramas y suplentes, en todo el árbol: ¿tienen ramificación empobrecida? (se toleran unas pocas normales)",en:"Branches and substitute shoots, whole tree: is branching impoverished? (a few normal ones are tolerated)",fr:"Sur tout l'arbre, branches et suppléants ont-ils une ramification appauvrie, à quelques exceptions près ?",de:"Äste und Ersatztriebe am ganzen Baum: ist die Verzweigung verarmt? (einige normale sind zulässig)"},
+ dram:{t:"imagen 2 · ramificación normal",es:"Cima de los suplentes de poda: ¿tiene ramificación normal? (se toleran unas pocas empobrecidas)",en:"Top of the post-pruning shoots: is branching normal? (a few impoverished ones are tolerated)",fr:"La cime des suppléants de taille se ramifie-t-elle normalement, à quelques exceptions près ?",de:"Gipfel der Ersatztriebe nach dem Schnitt: ist die Verzweigung normal? (einige verarmte sind zulässig)"},
+ dpoor:{t:"imágenes 2 y 3",es:"Ramificaciones empobrecidas de los suplentes de poda: ¿más de la mitad las relevan suplentes ortótropos nuevos con ramificación normal?",en:"Impoverished branchings of the post-pruning shoots: are more than half relayed by new orthotropic substitute shoots with normal branching?",fr:"De nouveaux suppléants orthotropes bien ramifiés relaient-ils plus de la moitié des ramifications appauvries ?",de:"Verarmte Verzweigungen der Schnitt-Ersatztriebe: werden mehr als die Hälfte durch neue orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ dvol:{t:"imágenes 2 y 3",es:"Suplentes de poda: ¿más de la mitad se está reemplazando por suplentes ortótropos nuevos con ramificación normal?",en:"Post-pruning shoots: is more than half being replaced by new orthotropic substitute shoots with normal branching?",fr:"De nouveaux suppléants orthotropes bien ramifiés remplacent-ils plus de la moitié des suppléants de taille ?",de:"Ersatztriebe nach dem Schnitt: wird mehr als die Hälfte durch neue orthotrope Ersatztriebe mit normaler Verzweigung ersetzt?"},
+ dcrown:{t:"imagen 3 · 2ª copa",es:"Suplentes nuevos: ¿forman una segunda copa estructurada, encajada entre los de poda?",en:"New substitute shoots: do they form a structured second crown nested among the post-pruning ones?",fr:"Les nouveaux suppléants construisent-ils un second houppier au sein de ceux de la taille ?",de:"Neue Ersatztriebe: bilden sie eine strukturierte zweite Krone innerhalb der Schnitt-Ersatztriebe?",
+  h:{es:"Estructurada: unos suplentes dominan y otros quedan dominados.",en:"Structured: some shoots dominate and others are dominated.",fr:"Structuré : certains suppléants dominent, d'autres sont dominés.",de:"Strukturiert: einige Triebe dominieren, andere werden dominiert."}},
+ dfew:{t:"imagen 3 · ageótropos",es:"Suplentes nuevos: ¿casi no hay, o la mayoría son ageótropos, o plagiótropos con ramificación empobrecida?",en:"New substitute shoots: are they almost absent, mostly ageotropic, or plagiotropic with impoverished branching?",fr:"Les nouveaux suppléants sont-ils presque absents, surtout agéotropes, ou plagiotropes à ramification appauvrie ?",de:"Neue Ersatztriebe: fehlen sie fast, sind sie meist ageotrop oder plagiotrop mit verarmter Verzweigung?"},
 };
 const KANS = {
   y:{es:"Sí",en:"Yes",fr:"Oui",de:"Ja"}, n:{es:"No",en:"No",fr:"Non",de:"Nein"},
@@ -2463,6 +2596,19 @@ const KEYS = {
   e9:['crown2','=AD','e10'],
   e10:['eany','=AS6','e11'],
   e11:['def75','=AI2','=AS5']}},
+ /* novena clave: no está en la guía de 2023, sino en la guía propia de la dehesa */
+ dehesa:{title:{es:"Alcornoque de dehesa",en:"Cork oak in the dehesa",fr:"Chêne-liège de dehesa",de:"Korkeiche der Dehesa"},page:"33-34",cite:"Drénou y Piazzetta, 2022",pdf:'https://institutduliege.fr/wp-content/uploads/2023/07/Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',start:'n1',nodes:{
+  n1:['alive','d1','=M'],
+  d1:['dh25','r1','d2'],
+  d2:['dcim','d3','d6'],
+  d3:['dcarc','=Sn','d4'],
+  d4:['dcram','=MR','d5'],
+  d5:['dcall','=MI','=MS'],
+  d6:['dram','=Ri1','d7'],
+  d7:['dpoor','=Ri2-1','=S-1'],
+  r1:['dvol','=Ri2-2','r2'],
+  r2:['dcrown','=D','r3'],
+  r3:['dfew','=I','=S-2']}},
 };
 const KEY_VER=20;   // versión de la app desde la que las claves siguen las oficiales
 const kIdx={y:1,n:2,u:3};
@@ -2472,6 +2618,8 @@ function stageOfCode(code,stage){
   if(code==='Mn') return 'Muerte natural';
   if(code==='Mp') return 'Muerte prematura';
   if(code==='Sn') return 'Senescente';
+  if(/^M[RSI]$/.test(code)) return 'Maduro';
+  if(/^(Ri|S-|D$|I$)/.test(code)) return SP_;                 // dehesa: los suplentes de poda ocultan el estadio
   if(/^Fa/.test(code)) return 'Forma arquitecturada';
   if(/^Fe/.test(code)) return 'Forma desmochada';
   if(/^Fd/.test(code)) return 'Forma abandonada';
@@ -2510,19 +2658,19 @@ const NONKEY = [
    note:"Sin clave; copa densa perennifolia. Esquematizar con cautela."},
   {n:"Almez / Lironero", sci:"Celtis australis", fam:"Cannabaceae",
    analog:"Modelo de Troll — esquematización; «suplentes verticales» sustituye a «ortótropos»",
-   note:"La guía cita el Micocoulier (=almez) como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Use el marcador «suplentes verticales»."},
+   note:"La guía cita el almez como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Use el marcador «suplentes verticales»."},
   {n:"Olmo", sci:"Ulmus minor / U. pumila", fam:"Ulmaceae",
    analog:"Modelo de Troll — esquematización; «suplentes verticales»",
-   note:"La guía cita el Orme (=olmo) como modelo de Troll. Esquematizar."},
+   note:"La guía cita el olmo como modelo de Troll. Esquematizar."},
   {n:"Tilo", sci:"Tilia spp.", fam:"Malvaceae",
    analog:"Modelo de Troll — esquematización; «suplentes verticales»",
-   note:"La guía cita el Tilleul (=tilo) como modelo de Troll. Esquematizar."},
+   note:"La guía cita el tilo como modelo de Troll. Esquematizar."},
   {n:"Sófora / Acacia del Japón", sci:"Styphnolobium japonicum", fam:"Fabaceae",
    analog:"Modelo de Troll — esquematización; «suplentes verticales»",
-   note:"La guía cita el Sophora como modelo de Troll. Esquematizar."},
+   note:"La guía cita la sófora como modelo de Troll. Esquematizar."},
   {n:"Castaño de Indias", sci:"Aesculus hippocastanum", fam:"Sapindaceae",
    analog:"Frondosa decurrente — esquematización; orientación: Castaño/Plátano",
-   note:"La guía cita el Marronnier: las arcures tienden a evolucionar hacia ejes en cordel. Esquematizar."},
+   note:"La guía cita el castaño de Indias: las arcadas tienden a evolucionar hacia ejes en hilo. Esquematizar."},
   {n:"Tipuana / Palo rosa", sci:"Tipuana tipu", fam:"Fabaceae",
    analog:"Frondosa decurrente — esquematización; orientación: Plátano/Robles",
    note:"Sin clave. Frondosa decurrente con fuerte reiteración. Esquematizar."},
@@ -2612,7 +2760,7 @@ const HOWTO = [
   ["Solo dominantes o codominantes","La clave solo se aplica a sujetos dominantes o codominantes y con buena visibilidad de la copa. Inservible con lluvia, niebla, nieve sobre las ramas o mucho muérdago."],
   ["Distancia ≈ altura del árbol","Sitúese a una distancia aproximadamente igual a la altura del árbol y rodéelo para elegir el mejor ángulo. En masas densas, sume observaciones parciales; en montaña, posición aguas arriba."],
   ["Época","En cualquier estación; en caducifolios, el invierno evita el estorbo del follaje. Tras una perturbación reciente (clareo, fuego, retirada de liana…), espere 2-3 años antes de la primera notación."],
-  ["Doble imagen","Imagen nº 1 (tronco, ramas maestras, arcures, ramificación, mortalidad anormal) = cómo se construye. Imagen nº 2 (suplentes, rodetes, raíces internas) = cómo reacciona. ARCHI cruza ambas: estadio + estado."],
+  ["Doble imagen","Imagen nº 1 (tronco, ramas maestras, arcadas, ramificación, mortalidad anormal) = cómo se construye. Imagen nº 2 (suplentes, rodetes, raíces internas) = cómo reacciona. ARCHI cruza ambas: estadio + estado."],
   ["Qué da y qué no da ARCHI","Orienta sobre la vitalidad y la reversibilidad del decaimiento. No determina las causas ni evalúa la estabilidad mecánica: cuando la seguridad esté en juego, combine con análisis de riesgos, biomecánica y diagnóstico de causas."],
   ["Material útil","Prismáticos 10×42, cámara de fotos (repetir el mismo encuadre para el seguimiento) y trabajo en binomio (seguridad e intercambio de apreciaciones)."],
 ];
@@ -2644,14 +2792,10 @@ function renderHowto(){
     `<div class="principle"><div class="pn">›</div><div><b>${h[0]}</b><span>${h[1]}</span></div></div>`).join('');
   const nk=document.getElementById('nonkeyList');
   if(nk){
-    const rows = NONKEY.map(o=>{
-      const tag = o.na ? '<span class="nk-tag na">No aplica</span>'
-                       : '<span class="nk-tag">Esquematizar</span>';
-      return `<div class="nk-row">
-        <div class="nk-h"><b>${o.n}</b> <i>${o.sci}</i> ${tag}</div>
-        <div class="nk-an">${o.na?'':'<b>Vía:</b> '+o.analog+'<br>'}${o.note}</div>
-      </div>`;
-    }).join('');
+    const rows = NONKEY.map(o=>`<div class="nk-row">
+        <div class="nk-h"><b>${spName(o.n)}</b> <i>${o.sci}</i> <span class="nk-tag${o.na?' na':''}">${t(o.na?'nk_na':'nk_tag')}</span></div>
+        <div class="nk-an">${o.na||LANG!=='es'?'':'<b>'+t('nk_via')+'</b> '+o.analog+'<br>'}${nkNote(o.n,o.note)}</div>
+      </div>`).join('');
     nk.innerHTML=rows;
   }
 }
@@ -2785,10 +2929,10 @@ const RES_GROUPS = [
   {ic:'7 €',u:'https://librairie.cnpf.fr/produit/446/9782916525907/evaluer-la-vitalite-des-arbres',t:{es:'La misma guía, impresa',en:'The same guide, printed',fr:'Le même guide, imprimé',de:'Derselbe Leitfaden, gedruckt'},m:'librairie.cnpf.fr · 10,5 × 14,8 cm'},
   {ic:'▶',u:'https://www.youtube.com/playlist?list=PLluS62exqjS4umkIjhDxvrprwKtcZ9szv',t:{es:'20 vídeos cortos sobre los DMA',en:'20 short videos on the DMA',fr:'20 courtes vidéos sur les DMA',de:'20 kurze Videos zu den DMA'},m:'Christophe Drénou / CNPF-IDF · Arnaud Keil / Ver de Terre Production'} ]},
  { g:{es:'En español',en:'In Spanish',fr:'En espagnol',de:'Auf Spanisch'}, items:[
-  {ic:'2026',u:'https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles',t:'La metodología ARCHI, una clave para comprender los árboles',m:'Drénou C., agosto de 2026. ResearchGate.'},
+  {ic:'2025',u:'https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles',t:'La metodología ARCHI, una clave para comprender los árboles',m:'Drénou C. (trad. E. Conde Pérez), diciembre de 2025. La Cultura del Árbol n.º 103, p. 14-25. Resumido en Más → Formas y vitalidad.'},
   {ic:'2025',u:'https://aearboricultura.org/tienda/ante-los-arboles/',t:'Ante los árboles. Aprender a observarlos para comprenderlos',m:'Drénou C., 2025. Asociación Española de Arboricultura, 182 p. ISBN 978-84-09-73092-6.'},
   {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque',en:'ARCHI guide: cork oak',fr:'Guide ARCHI : chêne-liège',de:'ARCHI-Leitfaden: Korkeiche'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
-  {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque en la dehesa',en:'ARCHI guide: cork oak in the dehesa',fr:'Guide ARCHI : chêne-liège de dehesa',de:'ARCHI-Leitfaden: Korkeiche in der Dehesa'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
+  {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque en la dehesa',en:'ARCHI guide: cork oak in the dehesa',fr:'Guide ARCHI : chêne-liège de dehesa',de:'ARCHI-Leitfaden: Korkeiche in der Dehesa'},m:'Drénou C., Piazzetta R., 2022. Proyecto ForManRisk. Su clave está en la app.'},
   {ic:'PDF',u:IML_F+'Guia-ARCHI_Pinus-pinaster_2022_ES.pdf',t:{es:'Guía ARCHI del pino marítimo',en:'ARCHI guide: maritime pine',fr:'Guide ARCHI : pin maritime',de:'ARCHI-Leitfaden: Seekiefer'},m:'CNPF-IDF / Institut Méditerranéen du Liège, 2022.'} ]},
  { g:{es:'Las 8 claves oficiales (PDF)',en:'The 8 official keys (PDF)',fr:'Les 8 clés officielles (PDF)',de:'Die 8 offiziellen Schlüssel (PDF)'}, items:[
   {ic:'1',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PLATANE.pdf',t:{es:'Plátano',en:'Plane',fr:'Platane',de:'Platane'}},
@@ -2882,7 +3026,7 @@ function renderInicio(){
   box.innerHTML = rec.map(r=>`
     <button class="ini-rec" data-id="${r.id}">
       <span class="ir-code" style="background:${r.hex}">${esc(r.code||'')}</span>
-      <span class="ir-tx"><b>${esc(r.especie||'')}${r.etiqueta?' · '+esc(r.etiqueta):''}</b>
+      <span class="ir-tx"><b>${esc(spName(r.especie))}${r.etiqueta?' · '+esc(r.etiqueta):''}</b>
         <span>${esc(stTr(r.stateKey).name)}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}</span></span>
       <span class="ir-go"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></span>
     </button>`).join('');
@@ -2946,6 +3090,74 @@ function renderRecordDetail(r){
   body.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
 }
 
+/* ============================================================
+   FORMAS ARBORESCENTES Y VITALIDAD — resumen propio
+   Fuente leída completa: Drénou C., 2025, La metodología ARCHI, una clave para
+   comprender los árboles (trad. E. Conde Pérez), La Cultura del Árbol 103, 14-25.
+   ============================================================ */
+/* vitalidad teórica por estado y estadio: 5 muy fuerte … 1 muy débil, 0 imposible (tabla de la p. 23) */
+const VIT={ sano:[5,4,3,2], resiliente:[5,4,3,0], descenso:[5,4,3,0], repli:[4,3,2,1], estresado:[4,3,2,0], irreversible:[3,2,1,0] };
+const VIT_L=[null,{es:"Muy débil",en:"Very weak",fr:"Très faible",de:"Sehr schwach"},{es:"Débil",en:"Weak",fr:"Faible",de:"Schwach"},{es:"Media",en:"Medium",fr:"Moyenne",de:"Mittel"},{es:"Fuerte",en:"Strong",fr:"Forte",de:"Stark"},{es:"Muy fuerte",en:"Very strong",fr:"Très forte",de:"Sehr stark"}];
+const VIT_ST=['Joven','Adulto','Maduro','Senescente'];
+function vitOf(stateKey,stage){ if(stateKey==='senescente') return 2; const i=VIT_ST.indexOf(stage); return i>=0&&own(VIT,stateKey)?VIT[stateKey][i]:0; }
+const vitTxt=(k,s)=>{ const v=vitOf(k,s); return v?kTx(VIT_L[v]):''; };
+
+const FORM_T={
+ title:{es:"Formas y vitalidad",en:"Forms and vitality",fr:"Formes et vitalité",de:"Formen und Vitalität"},
+ sub:{es:"Lo esencial del último artículo de Drénou",en:"The essentials of Drénou's latest article",fr:"L'essentiel du dernier article de Drénou",de:"Das Wesentliche aus Drénous neuestem Artikel"},
+ intro:{es:"Resumen propio del artículo completo. La forma de un árbol depende de tres cosas: su genética, su edad y lo que le ha pasado.",en:"Our own summary of the full article. A tree's shape depends on three things: its genetics, its age and what has happened to it.",fr:"Résumé propre de l'article complet. La forme d'un arbre dépend de trois choses : sa génétique, son âge et ce qui lui est arrivé.",de:"Eigene Zusammenfassung des ganzen Artikels. Die Form eines Baums hängt von drei Dingen ab: Genetik, Alter und dem, was ihm widerfahren ist."},
+ h1:{es:"Cuatro formas de construirse",en:"Four ways of building itself",fr:"Quatre façons de se construire",de:"Vier Arten, sich aufzubauen"},
+ h2:{es:"Las 12 formas arborescentes",en:"The 12 arborescent forms",fr:"Les 12 formes arborescentes",de:"Die 12 Baumformen"},
+ h2n:{es:"Clasifican al árbol ya adulto. Los modelos de Hallé y Oldeman describen al joven: por eso especies de modelos distintos, como almez (Troll) y chopo (Rauh), pueden acabar con una copa parecida.",en:"They classify the adult tree. The Hallé and Oldeman models describe the young one: that is why species with different models, such as hackberry (Troll) and black poplar (Rauh), may end up with similar crowns.",fr:"Elles classent l'arbre adulte. Les modèles de Hallé et Oldeman décrivent le jeune : des espèces de modèles différents, comme le micocoulier (Troll) et le peuplier noir (Rauh), peuvent donc finir avec un houppier semblable.",de:"Sie klassifizieren den adulten Baum. Die Modelle von Hallé und Oldeman beschreiben den jungen: Arten verschiedener Modelle, etwa Zürgelbaum (Troll) und Schwarzpappel (Rauh), können daher ähnliche Kronen entwickeln."},
+ h3:{es:"Vitalidad teórica",en:"Theoretical vitality",fr:"Vitalité théorique",de:"Theoretische Vitalität"},
+ h3n:{es:"No existe una unidad para medir la vitalidad. Drénou la expresa por el grosor medio esperado del último anillo. Un joven estresado puede tener más vitalidad que un maduro sano.",en:"There is no unit for measuring vitality. Drénou expresses it as the expected mean width of the last ring. A stressed young tree may have more vitality than a healthy mature one.",fr:"Il n'existe pas d'unité pour mesurer la vitalité. Drénou l'exprime par l'épaisseur moyenne attendue du dernier cerne. Un jeune stressé peut avoir plus de vitalité qu'un arbre mature sain.",de:"Für Vitalität gibt es keine Maßeinheit. Drénou drückt sie als erwartete mittlere Breite des letzten Jahrrings aus. Ein gestresster junger Baum kann vitaler sein als ein gesunder reifer."},
+ h4:{es:"Cuánto tarda en recuperarse",en:"How long recovery takes",fr:"Combien de temps pour se remettre",de:"Wie lange die Erholung dauert"},
+ h4n:{es:"Cuanto más avanzado el estadio, más lenta la recuperación. Tres casos que cita Drénou:",en:"The more advanced the stage, the slower the recovery. Three cases cited by Drénou:",fr:"Plus le stade est avancé, plus la récupération est lente. Trois cas cités par Drénou :",de:"Je fortgeschrittener das Stadium, desto langsamer die Erholung. Drei von Drénou genannte Fälle:"},
+ h4e:{es:"Au et al. (2022) lo confirman con unos 20.000 árboles de 120 especies: ante la sequía, los jóvenes resisten peor pero se recuperan mejor.",en:"Au et al. (2022) confirm it with some 20,000 trees of 120 species: under drought, young trees resist less but recover better.",fr:"Au et al. (2022) le confirment sur environ 20 000 arbres de 120 espèces : face à la sécheresse, les jeunes résistent moins mais récupèrent mieux.",de:"Au et al. (2022) bestätigen dies mit rund 20.000 Bäumen aus 120 Arten: Junge Bäume widerstehen Dürre schlechter, erholen sich aber besser."},
+ h5:{es:"Lo que evita ARCHI",en:"What ARCHI prevents",fr:"Ce qu'ARCHI évite",de:"Was ARCHI verhindert"},
+ h5n:{es:"En 345 robles pedunculados se comparó ARCHI con DEPEFEU, que puntúa ramas muertas y falta de ramificación. En los extremos coincidían. En la nota intermedia (140 robles), la mitad eran árboles con futuro según ARCHI: 40 % resilientes y 10 % sanos.",en:"ARCHI was compared on 345 pedunculate oaks with DEPEFEU, which scores dead branches and lack of branching. They agreed at the extremes. In the middle score (140 oaks), half were trees with a future according to ARCHI: 40 % resilient and 10 % healthy.",fr:"ARCHI a été comparé sur 345 chênes pédonculés à DEPEFEU, qui note la mortalité de branches et le manque de ramification. Accord aux extrêmes. Dans la note médiane (140 chênes), la moitié étaient des arbres d'avenir selon ARCHI : 40 % résilients et 10 % sains.",de:"An 345 Stieleichen wurde ARCHI mit DEPEFEU verglichen, das tote Äste und fehlende Verzweigung bewertet. An den Extremen stimmten sie überein. In der mittleren Note (140 Eichen) war laut ARCHI die Hälfte zukunftsfähig: 40 % resilient, 10 % gesund."},
+ h5e:{es:"Con formación y algo de práctica, una clave se completa en 3 a 5 minutos.",en:"With training and some practice, a key takes 3 to 5 minutes.",fr:"Avec une formation et un peu de pratique, une clé se fait en 3 à 5 minutes.",de:"Mit Schulung und etwas Übung dauert ein Schlüssel 3 bis 5 Minuten."},
+ imp:{es:"no se da",en:"not possible",fr:"impossible",de:"nicht möglich"}, yr:{es:"años",en:"years",fr:"ans",de:"Jahre"}, r_vit:{es:"Vitalidad teórica",en:"Theoretical vitality",fr:"Vitalité théorique",de:"Theoretische Vitalität"},
+ src:{es:"Fuente",en:"Source",fr:"Source",de:"Quelle"}, read:{es:"Leer el artículo original",en:"Read the original article",fr:"Lire l'article original",de:"Originalartikel lesen"},
+};
+const PROC=[
+ ['Ra',{es:"Ramificación",en:"Branching",fr:"Ramification",de:"Verzweigung"},{es:"El tronco produce ejes distintos de él: las ramas.",en:"The trunk produces axes different from itself: branches.",fr:"Le tronc produit des axes différents de lui : les branches.",de:"Der Stamm bildet Achsen, die sich von ihm unterscheiden: Äste."}],
+ ['D',{es:"Duplicación",en:"Duplication",fr:"Duplication",de:"Duplikation"},{es:"El tronco se repite a sí mismo y forma ramas maestras. Puede ser terminal (DT, en horquillas) o lateral (DL).",en:"The trunk repeats itself and forms main limbs. It may be terminal (DT, in forks) or lateral (DL).",fr:"Le tronc se répète et forme des branches maîtresses. Elle est terminale (DT, en fourches) ou latérale (DL).",de:"Der Stamm wiederholt sich und bildet Hauptäste: endständig (DT, in Gabeln) oder seitlich (DL)."}],
+ ['Pl',{es:"Plagiotropización",en:"Plagiotropisation",fr:"Plagiotropisation",de:"Plagiotropisierung"},{es:"El tronco se tumba para siempre y la copa acaba en meseta, como en cedros y muchos pinos.",en:"The trunk bends over for good and the crown ends as a plateau, as in cedars and many pines.",fr:"Le tronc se couche définitivement et le houppier finit en plateau, comme chez les cèdres et de nombreux pins.",de:"Der Stamm legt sich dauerhaft um, die Krone endet als Plateau, wie bei Zedern und vielen Kiefern."}],
+ ['Re',{es:"Reiteración",en:"Reiteration",fr:"Réitération",de:"Reiteration"},{es:"El tronco produce ejes más jóvenes que él: los suplentes ortótropos. La capacidad es genética, pero la despierta el entorno.",en:"The trunk produces axes younger than itself: orthotropic substitute shoots. The ability is genetic, but the environment triggers it.",fr:"Le tronc produit des axes plus jeunes que lui : les suppléants orthotropes. L'aptitude est génétique, l'environnement la déclenche.",de:"Der Stamm bildet jüngere Achsen: orthotrope Ersatztriebe. Die Fähigkeit ist genetisch, die Umwelt löst sie aus."}],
+];
+/* tipo · especie · aptitudes · ejemplos (tabla 1, p. 16) */
+const FORMS=[
+ [{es:"Cocotero",en:"Coconut palm",fr:"Cocotier",de:"Kokospalme"},'Cocos nucifera','',{es:"muchas palmeras",en:"many palms",fr:"nombreux palmiers",de:"viele Palmen"}],
+ [{es:"Papayo",en:"Papaya",fr:"Papayer",de:"Papaya"},'Carica papaya','Re',{es:"helechos arbóreos",en:"tree ferns",fr:"fougères arborescentes",de:"Baumfarne"}],
+ [{es:"Palmera dum",en:"Doum palm",fr:"Palmier doum",de:"Dumpalme"},'Hyphaene thebaica','DT',{es:"Lepidodendron (fósil)",en:"Lepidodendron (fossil)",fr:"Lepidodendron (fossile)",de:"Lepidodendron (Fossil)"}],
+ [{es:"Drago",en:"Dragon tree",fr:"Dragonnier",de:"Drachenbaum"},'Dracaena draco','DT Re',{es:"adelfa, frangipani",en:"oleander, frangipani",fr:"laurier-rose, frangipanier",de:"Oleander, Frangipani"}],
+ [{es:"Teórica",en:"Theoretical",fr:"Théorique",de:"Theoretisch"},'','Ra',{es:"aún no se conoce ninguna",en:"none known yet",fr:"aucune connue à ce jour",de:"noch keine bekannt"}],
+ [{es:"Secuoya gigante",en:"Giant sequoia",fr:"Séquoia géant",de:"Riesenmammutbaum"},'Sequoiadendron giganteum','Ra Re',{es:"Douglas, abeto blanco, pícea, araucarias",en:"Douglas fir, silver fir, spruce, araucarias",fr:"douglas, sapin, épicéa, araucarias",de:"Douglasie, Tanne, Fichte, Araukarien"}],
+ [{es:"Calocedro",en:"Incense cedar",fr:"Calocèdre",de:"Weihrauchzeder"},'Calocedrus decurrens','Ra DL',{es:"cultivares columnares de coníferas",en:"columnar conifer cultivars",fr:"cultivars fastigiés de conifères",de:"säulenförmige Nadelbaumsorten"}],
+ [{es:"Chopo lombardo",en:"Lombardy poplar",fr:"Peuplier d'Italie",de:"Pyramidenpappel"},"Populus nigra 'Italica'",'Ra DL Re',{es:"álamo temblón, cerezo silvestre, tejo",en:"aspen, wild cherry, yew",fr:"tremble, merisier, if",de:"Zitterpappel, Vogelkirsche, Eibe"}],
+ [{es:"Pino piñonero",en:"Stone pine",fr:"Pin parasol",de:"Pinie"},'Pinus pinea','Ra DT DL',{es:"pino carrasco, pino de Monterrey",en:"Aleppo pine, Monterey pine",fr:"pin d'Alep, pin de Monterey",de:"Aleppokiefer, Montereykiefer"}],
+ [{es:"Roble común",en:"Pedunculate oak",fr:"Chêne pédonculé",de:"Stieleiche"},'Quercus robur','Ra DT DL Re',{es:"plátano, castaño, tilos, almez, nogal, haya",en:"plane, chestnut, limes, hackberry, walnut, beech",fr:"platane, châtaignier, tilleuls, micocoulier, noyer, hêtre",de:"Platane, Edelkastanie, Linden, Zürgelbaum, Walnuss, Buche"}],
+ [{es:"Pino laricio de Córcega",en:"Corsican pine",fr:"Pin laricio de Corse",de:"Korsische Schwarzkiefer"},'Pinus nigra subsp. laricio','Ra DT DL Pl',{es:"pino marítimo, silvestre, negro, salgareño",en:"maritime, Scots, mountain and Salzmann pine",fr:"pin maritime, sylvestre, à crochets, de Salzmann",de:"Seekiefer, Waldkiefer, Hakenkiefer, Salzmann-Kiefer"}],
+ [{es:"Cedro del Atlas",en:"Atlas cedar",fr:"Cèdre de l'Atlas",de:"Atlaszeder"},'Cedrus atlantica','Ra DT DL Pl Re',{es:"otros cedros, acacia de Constantinopla, flamboyán",en:"other cedars, silk tree, flamboyant",fr:"autres cèdres, arbre à soie, flamboyant",de:"andere Zedern, Seidenbaum, Flammenbaum"}],
+];
+const RECOV=[[5,{es:"Plátano joven con la flecha y las ramas cortadas al plantarlo",en:"Young plane with leader and branches cut at planting",fr:"Jeune platane, flèche et branches coupées à la plantation",de:"Junge Platane, Leittrieb und Äste bei der Pflanzung gekürzt"}],[16,{es:"Secuoya gigante adulta descabezada por la tormenta de 1999",en:"Adult giant sequoia topped by the 1999 storm",fr:"Séquoia géant adulte étêté par la tempête de 1999",de:"Adulter Riesenmammutbaum, vom Sturm 1999 geköpft"}],[80,{es:"Roble común maduro tras un decaimiento",en:"Mature pedunculate oak after a decline",fr:"Chêne pédonculé mature après un dépérissement",de:"Reife Stieleiche nach einem Verfall"}]];
+const RG_ART='https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles';
+const ART_CITE='Drénou C., 2025 — La metodología ARCHI, una clave para comprender los árboles (trad. E. Conde Pérez). La Cultura del Árbol 103, 14-25.';
+function renderForms(){
+  const el=document.getElementById('formsBody'); if(!el) return; const X=k=>kTx(FORM_T[k]);
+  const chips=a=>a?a.split(' ').map(c=>`<i class="ap ap-${c[0]==='D'?'D':c}">${c}</i>`).join(''):'<i class="ap">—</i>';
+  el.innerHTML=`<p class="sec-sub">${X('intro')}</p>
+    <h3 class="fh">${X('h1')}</h3><div class="procs">${PROC.map(p=>`<div><i class="ap ap-${p[0]}">${p[0]}</i><p><b>${kTx(p[1])}.</b> ${kTx(p[2])}</p></div>`).join('')}</div>
+    <h3 class="fh">${X('h2')}</h3><p class="fnote">${X('h2n')}</p>
+    <div class="forms">${FORMS.map(f=>`<div class="form"><div><b>${kTx(f[0])}</b>${f[1]?` <em>${f[1]}</em>`:''}<span>${kTx(f[3])}</span></div><div class="aps">${chips(f[2])}</div></div>`).join('')}</div>
+    <h3 class="fh">${X('h3')}</h3><p class="fnote">${X('h3n')}</p>
+    <div class="vwrap"><table class="vit"><thead><tr><th></th>${VIT_ST.map(s=>`<th>${stageTr(s)}</th>`).join('')}</tr></thead><tbody>${Object.keys(VIT).map(k=>`<tr><th>${stTr(k).name}</th>${VIT[k].map(v=>`<td class="v${v}">${v?kTx(VIT_L[v]):`<span>${X('imp')}</span>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+    <h3 class="fh">${X('h4')}</h3><p class="fnote">${X('h4n')}</p>
+    <div class="recov">${RECOV.map(r=>`<div><b>${r[0]} <small>${X('yr')}</small></b><span>${kTx(r[1])}</span></div>`).join('')}</div><p class="fnote">${X('h4e')}</p>
+    <h3 class="fh">${X('h5')}</h3><p class="fnote">${X('h5n')}</p><p class="fnote">${X('h5e')}</p>
+    <p class="note"><b>${X('src')}:</b> ${ART_CITE}<br><a href="${RG_ART}" target="_blank" rel="noopener noreferrer">${X('read')}</a></p>`;
+}
 /* =======================================================================
    v20 — textos nuevos (4 idiomas)
    ======================================================================= */
@@ -2957,7 +3169,7 @@ Object.assign(T.es,{
   sp_dehesa:"Si es un alcornoque de dehesa podado para bellota, esta clave no es la adecuada: hay una guía ARCHI específica, en español.", sp_dehesa_link:"Abrir la guía de dehesa (PDF)",
   sp_changed:"Has cambiado de especie: hay que repetir la clave",
   sec_diag:"Diagnóstico", sec_diag_sub:"Responde a la clave, una pregunta por pantalla.",
-  key_card_official:"Sigue paso a paso la clave oficial de Drénou (2023).", key_pdf:"Ver la clave oficial (PDF)", key_terms:"En la clave original:",
+  key_card_official:"Sigue paso a paso la clave oficial ({c}).", key_pdf:"Ver la clave oficial (PDF)", key_terms:"En la clave original:",
   key_done_toast:"Diagnóstico por clave:", key_redo:"Revisar respuestas",
   sch_open:"Hacerlo sin clave (hipótesis, menos precisa)", sch_close:"Volver a la clave",
   btn_schema:"Calcular por esquematización", sch_missing:"Falta por responder:",
@@ -2987,7 +3199,7 @@ Object.assign(T.en,{
   sp_dehesa:"For a cork oak pruned for acorns in a dehesa, this key is not the right one: there is a specific ARCHI guide, in Spanish.", sp_dehesa_link:"Open the dehesa guide (PDF)",
   sp_changed:"You changed the species: the key must be repeated",
   sec_diag:"Diagnosis", sec_diag_sub:"Answer the key, one question per screen.",
-  key_card_official:"Follows the official key of Drénou (2023) step by step.", key_pdf:"See the official key (PDF)", key_terms:"In the original key:",
+  key_card_official:"Follows the official key step by step ({c}).", key_pdf:"See the official key (PDF)", key_terms:"In the original key:",
   key_done_toast:"Diagnosis by key:", key_redo:"Review answers",
   sch_open:"Do it without a key (hypothesis, less precise)", sch_close:"Back to the key",
   btn_schema:"Compute by schematisation", sch_missing:"Still to answer:",
@@ -3016,7 +3228,7 @@ Object.assign(T.fr,{
   sp_dehesa:"Pour un chêne-liège de dehesa taillé pour le gland, cette clé ne convient pas : il existe un guide ARCHI spécifique, en espagnol.", sp_dehesa_link:"Ouvrir le guide dehesa (PDF)",
   sp_changed:"Vous avez changé d'espèce : il faut refaire la clé",
   sec_diag:"Diagnostic", sec_diag_sub:"Répondez à la clé, une question par écran.",
-  key_card_official:"Suit pas à pas la clé officielle de Drénou (2023).", key_pdf:"Voir la clé officielle (PDF)", key_terms:"Dans la clé d'origine :",
+  key_card_official:"Suit pas à pas la clé officielle ({c}).", key_pdf:"Voir la clé officielle (PDF)", key_terms:"Dans la clé d'origine :",
   key_done_toast:"Diagnostic par clé :", key_redo:"Revoir les réponses",
   sch_open:"Faire sans clé (hypothèse, moins précise)", sch_close:"Revenir à la clé",
   btn_schema:"Calculer par schématisation", sch_missing:"Reste à répondre :",
@@ -3045,7 +3257,7 @@ Object.assign(T.de,{
   sp_dehesa:"Für eine zur Eichelmast geschnittene Korkeiche der Dehesa ist dieser Schlüssel nicht geeignet: es gibt einen eigenen ARCHI-Leitfaden auf Spanisch.", sp_dehesa_link:"Dehesa-Leitfaden öffnen (PDF)",
   sp_changed:"Art geändert: der Schlüssel muss wiederholt werden",
   sec_diag:"Diagnose", sec_diag_sub:"Schlüssel beantworten, eine Frage pro Bildschirm.",
-  key_card_official:"Folgt Schritt für Schritt dem offiziellen Schlüssel von Drénou (2023).", key_pdf:"Offiziellen Schlüssel ansehen (PDF)", key_terms:"Im Originalschlüssel:",
+  key_card_official:"Folgt Schritt für Schritt dem offiziellen Schlüssel ({c}).", key_pdf:"Offiziellen Schlüssel ansehen (PDF)", key_terms:"Im Originalschlüssel:",
   key_done_toast:"Diagnose per Schlüssel:", key_redo:"Antworten prüfen",
   sch_open:"Ohne Schlüssel (Hypothese, weniger genau)", sch_close:"Zurück zum Schlüssel",
   btn_schema:"Per Schematisierung berechnen", sch_missing:"Noch zu beantworten:",
@@ -3070,6 +3282,16 @@ Object.assign(T.de,{
 Object.assign(STAGE_TR.en,{'Sin precisar':'Not specified','Muerte natural':'Natural death','Muerte prematura':'Premature death','Forma abandonada':'Neglected form'});
 Object.assign(STAGE_TR.fr,{'Sin precisar':'Non précisé','Muerte natural':'Mort naturelle','Muerte prematura':'Mort prématurée','Forma abandonada':'Forme délaissée'});
 Object.assign(STAGE_TR.de,{'Sin precisar':'Nicht bestimmt','Muerte natural':'Natürlicher Tod','Muerte prematura':'Vorzeitiger Tod','Forma abandonada':'Vernachlässigte Form'});
+
+/* ---- v21 ---- */
+Object.assign(T.es,{ sp_dehesa:"Si está podado para dar bellota, como en la dehesa, esta clave no vale: tiene la suya.", sp_dehesa_link:"Usar la clave de dehesa", tip_suber:"Evita la primavera: renueva parte de las hojas y el tono cobrizo engaña.", tip_pinaster:"Fíjate en la cima: la ramificación normal conserva 4 categorías de ejes hasta adulto, 3 en el maduro y solo la última en el senescente.", models_sub:"Esquemas propios de los modelos de Hallé y Oldeman más habituales en nuestro arbolado. Clasifican al árbol joven.", forms_title:"Formas y vitalidad", forms_sub:"Lo esencial del último artículo de Drénou", hub_models:"Modelos de Hallé y Oldeman, con esquema",
+  res_note_html:"<b>Qué hay de nuevo</b> (búsqueda del 28-12-2026): <i>La Cultura del Árbol</i> n.º 103 (diciembre de 2025) publicó <b>en español</b> el último artículo de Drénou; está resumido en Más → Formas y vitalidad. En 2025 la AEA editó su libro <i>Ante los árboles</i>. No hemos encontrado claves nuevas: las vigentes son los 8 PDF del CNPF (marzo de 2025; el cedro, julio) y la del alcornoque de dehesa (2022). Las claves de esta app siguen ese mismo recorrido; si algo no coincide, vale el PDF oficial. Los enlaces necesitan conexión." });
+Object.assign(T.en,{ sp_dehesa:"If it is pruned for acorns, as in the dehesa, this key does not apply: there is a specific one.", sp_dehesa_link:"Use the dehesa key", tip_suber:"Avoid spring: it renews part of its leaves and the coppery tone is misleading.", tip_pinaster:"Look at the top: normal branching keeps 4 axis categories up to adult, 3 when mature and only the last one when senescent.", models_sub:"Our own diagrams of the Hallé and Oldeman models most common in our trees. They classify the young tree.", forms_title:"Forms and vitality", forms_sub:"The essentials of Drénou's latest article", hub_models:"Hallé and Oldeman models, with diagrams",
+  res_note_html:"<b>What's new</b> (searched 28 Dec 2026): <i>La Cultura del Árbol</i> no. 103 (December 2025) published Drénou's latest article <b>in Spanish</b>; it is summarised in More → Forms and vitality. In 2025 the Spanish arboriculture association published his book <i>Ante los árboles</i>. We found no new keys: the current ones are the CNPF's 8 PDFs (March 2025; cedar, July) and the dehesa cork oak key (2022). The keys in this app follow the same route; if anything differs, the official PDF prevails. Links need a connection." });
+Object.assign(T.fr,{ sp_dehesa:"S'il est taillé pour le gland, comme dans la dehesa, cette clé ne convient pas : il en existe une propre.", sp_dehesa_link:"Utiliser la clé de dehesa", tip_suber:"Éviter le printemps : il renouvelle une partie de ses feuilles et la teinte cuivrée trompe.", tip_pinaster:"Regardez la cime : la ramification normale garde 4 catégories d'axes jusqu'à l'adulte, 3 chez le mature et seulement la dernière chez le sénescent.", models_sub:"Schémas propres des modèles de Hallé et Oldeman les plus courants chez nos arbres. Ils classent l'arbre jeune.", forms_title:"Formes et vitalité", forms_sub:"L'essentiel du dernier article de Drénou", hub_models:"Modèles de Hallé et Oldeman, avec schéma",
+  res_note_html:"<b>Nouveautés</b> (recherche du 28/12/2026) : <i>La Cultura del Árbol</i> n° 103 (décembre 2025) a publié <b>en espagnol</b> le dernier article de Drénou ; il est résumé dans Plus → Formes et vitalité. En 2025, l'association espagnole d'arboriculture a édité son livre <i>Ante los árboles</i>. Pas de nouvelles clés trouvées : les clés en vigueur sont les 8 PDF du CNPF (mars 2025 ; le cèdre, juillet) et celle du chêne-liège de dehesa (2022). Les clés de cette app suivent le même parcours ; en cas d'écart, le PDF officiel fait foi. Les liens nécessitent une connexion." });
+Object.assign(T.de,{ sp_dehesa:"Bei Schnitt für Eichelmast, wie in der Dehesa, gilt dieser Schlüssel nicht: es gibt einen eigenen.", sp_dehesa_link:"Dehesa-Schlüssel verwenden", tip_suber:"Frühjahr meiden: ein Teil des Laubs wird erneuert, der Kupferton täuscht.", tip_pinaster:"Den Gipfel ansehen: normale Verzweigung behält bis adult 4 Achsenkategorien, reif 3 und seneszent nur die letzte.", models_sub:"Eigene Schemata der bei unseren Bäumen häufigsten Modelle von Hallé und Oldeman. Sie klassifizieren den jungen Baum.", forms_title:"Formen und Vitalität", forms_sub:"Das Wesentliche aus Drénous neuestem Artikel", hub_models:"Modelle von Hallé und Oldeman mit Schema",
+  res_note_html:"<b>Neuigkeiten</b> (Suche vom 28.12.2026): <i>La Cultura del Árbol</i> Nr. 103 (Dezember 2025) veröffentlichte Drénous neuesten Artikel <b>auf Spanisch</b>; Zusammenfassung unter Mehr → Formen und Vitalität. 2025 gab der spanische Baumpflegeverband sein Buch <i>Ante los árboles</i> heraus. Neue Schlüssel haben wir nicht gefunden: gültig sind die 8 PDFs des CNPF (März 2025; Zeder: Juli) und der Schlüssel für die Korkeiche der Dehesa (2022). Die Schlüssel dieser App folgen demselben Weg; bei Abweichungen gilt das offizielle PDF. Links benötigen eine Verbindung." });
 
 /* =======================================================================
    v20 — almacén de datos
@@ -3104,7 +3326,7 @@ function cleanAns(a){
 function cleanRecord(r){
   if(!r||typeof r!=='object'||Array.isArray(r)) return null;
   const id=Number(r.id); if(!Number.isSafeInteger(id)||id<=0) return null;
-  const code=typeof r.code==='string'&&/^[A-Za-z]{1,4}\d{0,2}$/.test(r.code)?r.code:'';
+  const code=typeof r.code==='string'&&/^[A-Za-z]{1,4}\d{0,2}(-\d)?$/.test(r.code)?r.code:'';
   const sk=typeof r.stateKey==='string'&&own(STATES,r.stateKey)?r.stateKey:stateFromCode(code);
   if(!sk) return null;
   const f=(Array.isArray(r.fotos)?r.fotos:[]).concat(r.foto||[]).filter(okFoto);
@@ -3234,7 +3456,9 @@ function layoutEval(){
   if(info){
     let h=''; if(!sp.none) h=sp.na?t('na_txt'):key?(sp.prox?t('sp_prox'):t('sp_official')):t('sp_none');
     info.textContent=h; info.className='sp-info '+(sp.none?'hidden':sp.na?'na':key&&!sp.prox?'ok':'mid');
-    if(sp.dehesa){ const d=document.createElement('span'); d.className='sp-more'; d.append(t('sp_dehesa')+' '); const a=document.createElement('a'); a.href=IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf'; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=t('sp_dehesa_link'); d.append(a); info.append(d); }
+    const more=x=>{ const d=document.createElement('span'); d.className='sp-more'; d.append(...x); info.append(d); };
+    if(sp.tip) more([t('tip_'+sp.tip)]);
+    if(sp.dehesa){ const b=document.createElement('button'); b.type='button'; b.className='sp-btn'; b.textContent=t('sp_dehesa_link'); b.onclick=()=>{ const f=document.getElementById('f-especie'); selectSpecies(sp.dehesa); f.dispatchEvent(new Event('change',{bubbles:true})); }; more([t('sp_dehesa')+' ',b]); }
   }
   const miss=sch?schemaMissing():[]; const ms=document.getElementById('schMissing');
   if(ms){ ms.classList.toggle('hidden',!sch||!miss.length||ANS.vivo==null); ms.textContent=t('sch_missing')+' '+miss.map(qLabel).join(' · '); }
@@ -3321,7 +3545,7 @@ function runSchema(){
    ======================================================================= */
 let KEYRUN=null;   // {keyId, ans:[…], old:[…]}
 const keyTitle=id=>kTx(KEYS[id].title);
-const viaText=(clave,especie)=>{ if(!clave) return t('via_schema'); const sp=spByName(especie); return t('via_key')+': '+keyTitle(clave.k)+(sp&&sp.prox?' ('+t('via_prox')+')':'')+' — Drénou, 2023, p. '+KEYS[clave.k].page; };
+const viaText=(clave,especie)=>{ if(!clave) return t('via_schema'); const sp=spByName(especie); return t('via_key')+': '+keyTitle(clave.k)+(sp&&sp.prox?' ('+t('via_prox')+')':'')+' — '+(KEYS[clave.k].cite||'Drénou, 2023')+', p. '+KEYS[clave.k].page; };
 function keyForSpecies(sp){ return sp&&sp.key&&own(KEYS,sp.key)?KEYS[sp.key]:null; }
 function openKey(keyId, answers, old){
   if(!own(KEYS,keyId)) return;
@@ -3361,9 +3585,9 @@ const pathHTML=(clave,tap)=>{ const rows=pathRows(clave); return !rows.length?''
 
 function refreshSpeciesContext(){
   const sp=currentSpecies(), key=keyForSpecies(sp);
-  if(sp.na) document.querySelector('#naCard .ctx-txt').textContent=sp.nkNote||t('na_txt');
-  if(key){ document.querySelector('#keyCard .ctx-txt').innerHTML=`<b>${esc(keyTitle(sp.key))}</b> · p. ${key.page}<br>${esc(t('key_card_official'))}`; }
-  if(sp.nk) document.querySelector('#analogCard .ctx-txt').innerHTML=`<b>${esc(t('analog_nokey'))}</b><br>${esc(sp.nkNote||'')}<br><span class="ctx-an">${esc(t('analog_route'))}</span> ${esc(sp.nkAnalog||'')}.`;
+  if(sp.na) document.querySelector('#naCard .ctx-txt').textContent=nkNote(sp.n,sp.nkNote)||t('na_txt');
+  if(key){ document.querySelector('#keyCard .ctx-txt').innerHTML=`<b>${esc(keyTitle(sp.key))}</b> · p. ${key.page}<br>${esc(t('key_card_official').replace('{c}',key.cite||'Drénou, 2023'))}`; }
+  if(sp.nk) document.querySelector('#analogCard .ctx-txt').innerHTML=`<b>${esc(t('analog_nokey'))}</b><br>${esc(nkNote(sp.n,sp.nkNote))}`+(LANG==='es'?`<br><span class="ctx-an">${esc(t('analog_route'))}</span> ${esc(sp.nkAnalog||'')}.`:'');
   layoutEval();
 }
 
@@ -3378,9 +3602,9 @@ function formRecord(){
 }
 const formaTxt=r=>{ const o=r.ans.forma&&qoptsFor('forma').find(x=>x.v===r.ans.forma); return o?o.l:''; };
 function metaRows(r){
-  return [[t('det_species'),r.especie],[t('lbl_sci'),r.sci&&r.sci!=='—'?r.sci:''],[t('det_tag'),r.etiqueta],[t('det_loc'),r.local],
+  return [[t('det_species'),spName(r.especie)],[t('lbl_sci'),r.sci&&r.sci!=='—'?r.sci:''],[t('det_tag'),r.etiqueta],[t('det_loc'),r.local],
     [t('lbl_coords'),r.geo&&!geoFromText(r.local)?r.geo.lat.toFixed(5)+', '+r.geo.lon.toFixed(5):''],[t('det_date'),r.fecha],[t('lbl_evaluador'),r.evaluador],
-    [t('lbl_perim'),r.perim],[t('lbl_altura'),r.altura],[t('lbl_forma'),formaTxt(r)]].filter(x=>x[1]!==''&&x[1]!=null).map(x=>[x[0],String(x[1])]);
+    [t('lbl_perim'),r.perim],[t('lbl_altura'),r.altura],[t('lbl_forma'),formaTxt(r)],[kTx(FORM_T.r_vit),isOld(r)?'':vitTxt(r.stateKey,r.stage)]].filter(x=>x[1]!==''&&x[1]!=null).map(x=>[x[0],String(x[1])]);
 }
 const reportName=(r,ext)=>'ARCHI_'+r.code+'_'+((r.etiqueta||r.especie||'informe').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'_').slice(0,60))+'.'+ext;
 const hoy=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
@@ -3398,6 +3622,55 @@ function pdfDoc(){
   doc.text=(s,...a)=>tx(fix(s),...a); doc.splitTextToSize=(s,...a)=>sp(fix(s),...a);
   return doc;
 }
+/* =======================================================================
+   v21 — lo que aún salía solo en castellano, en los 4 idiomas
+   ======================================================================= */
+const LX={es:0,en:1,fr:2,de:3};
+const I21={
+ ramif_help:["Empobrecida: eje con solo ramillas cortas, ejes largos sin ramificar o pérdida de dominancia apical.","Impoverished: axis with only short twigs, long unbranched axes or loss of apical dominance.","Appauvrie : axe à ramilles courtes seulement, axes longs non ramifiés ou perte de dominance apicale.","Verarmt: Achse nur mit Kurztrieben, lange unverzweigte Achsen oder Verlust der Apikaldominanz."],
+ q_suppl:["Suplentes presentes","Substitute shoots present","Suppléants présents","Vorhandene Ersatztriebe"],
+ suppl_help:["<b>Ortótropos</b>: verticales y vigorosos, restauran. <b>Plagiótropos</b>: horizontales. <b>Ageótropos</b>: finos, en ramillete y de floración precoz; señal de riesgo.","<b>Orthotropic</b>: upright and vigorous, they restore. <b>Plagiotropic</b>: horizontal. <b>Ageotropic</b>: thin, tufted, early-flowering; a warning sign.","<b>Orthotropes</b> : verticaux et vigoureux, ils restaurent. <b>Plagiotropes</b> : horizontaux. <b>Agéotropes</b> : grêles, en bouquet, à floraison précoce ; signal d'alerte.","<b>Orthotrop</b>: aufrecht und kräftig, sie erneuern. <b>Plagiotrop</b>: waagerecht. <b>Ageotrop</b>: dünn, büschelig, früh blühend; ein Warnzeichen."],
+ q_estr:["Cómo se organizan los suplentes ortótropos y plagiótropos","How the orthotropic and plagiotropic substitute shoots are organised","Organisation des suppléants orthotropes et plagiotropes","Organisation der ortho- und plagiotropen Ersatztriebe"],
+ q_comp:["¿Está el árbol en repliegue?","Is the tree in fallback?","L'arbre est-il en repli ?","Ist der Baum im Rückzug?"],
+ comp_help:["La parte alta decae y la baja sigue creciendo con normalidad, <b>sin</b> formar suplentes.","The upper part declines while the lower part keeps growing normally, <b>without</b> forming substitute shoots.","Le haut dépérit et le bas continue de croître normalement, <b>sans</b> former de suppléants.","Der obere Teil verfällt, der untere wächst normal weiter, <b>ohne</b> Ersatztriebe zu bilden."],
+ pv_go:["Ver ›","View ›","Voir ›","Ansehen ›"],
+ about1:["ARCHI (de «arquitectura») es un método de diagnóstico visual de la vitalidad de los árboles, creado en 2010 por <b>Christophe Drénou</b> (CNPF-IDF). Permite saber pronto si un decaimiento es reversible y no confundir la muerte natural por vejez con la muerte prematura por estrés.","ARCHI (from 'architecture') is a method for visually diagnosing tree vitality, created in 2010 by <b>Christophe Drénou</b> (CNPF-IDF). It shows early on whether a decline is reversible and avoids confusing natural death from ageing with premature death from stress.","ARCHI (pour « architecture ») est une méthode de diagnostic visuel de la vitalité des arbres, créée en 2010 par <b>Christophe Drénou</b> (CNPF-IDF). Elle permet de savoir tôt si un dépérissement est réversible et de ne pas confondre mort naturelle par vieillissement et mort prématurée par stress.","ARCHI (von „Architektur“) ist eine Methode zur visuellen Diagnose der Baumvitalität, 2010 von <b>Christophe Drénou</b> (CNPF-IDF) entwickelt. Sie zeigt früh, ob ein Verfall umkehrbar ist, und verhindert, natürlichen Alterstod mit vorzeitigem Tod durch Stress zu verwechseln."],
+ about2:["Esta herramienta guía, pregunta a pregunta, por las <b>8 claves</b> de la guía y por la del <b>alcornoque de dehesa</b>. Para las especies sin clave usa la <b>esquematización por dos imágenes</b>, que da una hipótesis de vitalidad (guía, p. 5). No sustituye a la formación ARCHI.","This tool leads you, question by question, through the <b>8 keys</b> of the guide and the one for the <b>dehesa cork oak</b>. For species without a key it uses <b>two-image schematisation</b>, which gives a vitality hypothesis (guide, p. 5). It does not replace ARCHI training.","Cet outil guide, question par question, à travers les <b>8 clés</b> du guide et celle du <b>chêne-liège de dehesa</b>. Pour les espèces sans clé, il utilise la <b>schématisation en deux images</b>, qui donne une hypothèse de vitalité (guide, p. 5). Il ne remplace pas la formation ARCHI.","Dieses Werkzeug führt Frage für Frage durch die <b>8 Schlüssel</b> des Leitfadens und den der <b>Dehesa-Korkeiche</b>. Für Arten ohne Schlüssel nutzt es die <b>Zwei-Bilder-Schematisierung</b>, die eine Vitalitätshypothese liefert (Leitfaden, S. 5). Es ersetzt keine ARCHI-Schulung."],
+ howto_sub:["Condiciones de observación y alcance del método (guía CNPF-IDF, p. 4-8).","Observation conditions and scope of the method (CNPF-IDF guide, p. 4-8).","Conditions d'observation et portée de la méthode (guide CNPF-IDF, p. 4-8).","Beobachtungsbedingungen und Reichweite der Methode (CNPF-IDF-Leitfaden, S. 4-8)."],
+ about_src:["Método ARCHI © Christophe Drénou / CNPF-IDF. Página oficial: <b>cnpf.fr/archi</b>","ARCHI method © Christophe Drénou / CNPF-IDF. Official page: <b>cnpf.fr/archi</b>","Méthode ARCHI © Christophe Drénou / CNPF-IDF. Page officielle : <b>cnpf.fr/archi</b>","ARCHI-Methode © Christophe Drénou / CNPF-IDF. Offizielle Seite: <b>cnpf.fr/archi</b>"],
+ nonkey_sub:["Para especies sin clave propia, la guía (p. 5) indica usar la clave de una especie próxima (género, familia o arquitectura) o, si no la hay, esquematizar.","For species without their own key, the guide (p. 5) says to use the key of a close species (genus, family or architecture) or, failing that, to schematise.","Pour les espèces sans clé propre, le guide (p. 5) indique d'utiliser la clé d'une espèce proche (genre, famille ou architecture) ou, à défaut, de schématiser.","Für Arten ohne eigenen Schlüssel empfiehlt der Leitfaden (S. 5) den Schlüssel einer nahen Art (Gattung, Familie oder Architektur) oder sonst die Schematisierung."],
+ nk_tag:["Esquematizar","Schematise","Schématiser","Schematisieren"], nk_na:["No aplica","Not applicable","Non applicable","Nicht anwendbar"], nk_via:["Vía:","Route:","Voie :","Weg:"],
+ a_back:["Volver","Back","Retour","Zurück"], a_close:["Cerrar","Close","Fermer","Schließen"],
+ m_nogeo:["Geolocalización no disponible","Geolocation not available","Géolocalisation indisponible","Standort nicht verfügbar"], m_geo:["Obteniendo posición…","Getting position…","Localisation en cours…","Position wird ermittelt…"], m_geook:["Coordenadas añadidas","Coordinates added","Coordonnées ajoutées","Koordinaten hinzugefügt"], m_geoko:["No se pudo obtener la ubicación","Could not get the location","Impossible d'obtenir la position","Standort konnte nicht ermittelt werden"],
+ m_max:["Máximo 4 fotos","Maximum 4 photos","4 photos maximum","Höchstens 4 Fotos"], m_nopdf:["Generador PDF no disponible","PDF generator not available","Générateur PDF indisponible","PDF-Erstellung nicht verfügbar"], m_pdf:["Informe PDF generado","PDF report generated","Rapport PDF créé","PDF-Bericht erstellt"],
+ p_unoff:["App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.","Unofficial app · ARCHI methodology (© C. Drénou / CNPF-IDF), all rights reserved to the author. Drénou C., 2023, CNPF-IDF, 64 p.","App non officielle · méthode ARCHI (© C. Drénou / CNPF-IDF), tous droits réservés à l'auteur. Drénou C., 2023, CNPF-IDF, 64 p.","Inoffizielle App · ARCHI-Methode (© C. Drénou / CNPF-IDF), alle Rechte beim Autor. Drénou C., 2023, CNPF-IDF, 64 S."],
+ p_meth:["Método ARCHI (Drénou, CNPF-IDF)","ARCHI method (Drénou, CNPF-IDF)","Méthode ARCHI (Drénou, CNPF-IDF)","ARCHI-Methode (Drénou, CNPF-IDF)"], p_filt:["Filtros","Filters","Filtres","Filter"], p_refs:["Referencias bibliográficas","References","Références bibliographiques","Literatur"], p_rep:["Informe ARCHI","ARCHI report","Rapport ARCHI","ARCHI-Bericht"],
+ p_nokey:["AVISO: especie sin clave ARCHI propia. Hipótesis por esquematización; interprétese con cautela.","NOTICE: species without its own ARCHI key. Hypothesis by schematisation; interpret with caution.","AVIS : espèce sans clé ARCHI propre. Hypothèse par schématisation ; à interpréter avec prudence.","HINWEIS: Art ohne eigenen ARCHI-Schlüssel. Hypothese per Schematisierung; mit Vorsicht auslegen."],
+ p_disc:["Aviso: ARCHI es un método de diagnóstico visual de la vitalidad y de la reversibilidad del decaimiento; no determina las causas ni evalúa la estabilidad mecánica. Aplicable a árboles dominantes o codominantes con buena visibilidad de la copa. El resultado depende de la lectura del observador; se recomienda formación ARCHI (CNPF-IDF). Método ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.","Notice: ARCHI is a visual diagnosis of vitality and of the reversibility of decline; it does not determine causes or assess mechanical stability. It applies to dominant or co-dominant trees with a clearly visible crown. The result depends on the observer's reading; ARCHI training (CNPF-IDF) is recommended. ARCHI method © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.","Avis : ARCHI est un diagnostic visuel de la vitalité et de la réversibilité du dépérissement ; il ne détermine pas les causes et n'évalue pas la stabilité mécanique. Applicable aux arbres dominants ou co-dominants au houppier bien visible. Le résultat dépend de la lecture de l'observateur ; une formation ARCHI (CNPF-IDF) est recommandée. Méthode ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.","Hinweis: ARCHI ist eine visuelle Diagnose der Vitalität und der Umkehrbarkeit des Verfalls; sie bestimmt keine Ursachen und bewertet keine mechanische Stabilität. Anwendbar auf herrschende oder mitherrschende Bäume mit gut sichtbarer Krone. Das Ergebnis hängt vom Beobachter ab; ARCHI-Schulung (CNPF-IDF) empfohlen. ARCHI-Methode © Christophe Drénou / CNPF-IDF — cnpf.fr/archi."],
+ c_inv:["Resumen de inventario","Inventory summary","Résumé d'inventaire","Bestandsübersicht"], c_state:["Estado","State","État","Zustand"], c_stage:["Estadio","Stage","Stade","Stadium"],
+};
+for(const k in I21) for(const l in LX) T[l][k]=I21[k][LX[l]];
+
+/* nombres comunes de las especies: castellano → [inglés, francés, alemán] */
+const SPN={"Plátano de sombra":["London plane","Platane commun","Platane"],"Encina":["Holm oak","Chêne vert","Steineiche"],"Alcornoque":["Cork oak","Chêne-liège","Korkeiche"],"Alcornoque de dehesa (podado)":["Dehesa cork oak (pruned)","Chêne-liège de dehesa (taillé)","Dehesa-Korkeiche (geschnitten)"],"Encina de dehesa (podada)":["Dehesa holm oak (pruned)","Chêne vert de dehesa (taillé)","Dehesa-Steineiche (geschnitten)"],
+"Roble común / carballo":["Pedunculate oak","Chêne pédonculé","Stieleiche"],"Roble albar":["Sessile oak","Chêne sessile","Traubeneiche"],"Roble pubescente":["Downy oak","Chêne pubescent","Flaumeiche"],"Haya":["Beech","Hêtre","Buche"],"Castaño":["Sweet chestnut","Châtaignier","Edelkastanie"],
+"Pino marítimo / resinero":["Maritime pine","Pin maritime","Seekiefer"],"Pino silvestre":["Scots pine","Pin sylvestre","Waldkiefer"],"Pino laricio / salgareño":["Black pine","Pin noir / laricio","Schwarzkiefer"],"Pino negro":["Mountain pine","Pin à crochets","Hakenkiefer"],"Cedro del Atlas":["Atlas cedar","Cèdre de l'Atlas","Atlaszeder"],"Abeto blanco":["Silver fir","Sapin pectiné","Weißtanne"],"Abeto Douglas":["Douglas fir","Douglas","Douglasie"],"Pícea / abeto rojo":["Norway spruce","Épicéa commun","Fichte"],
+"Melojo / rebollo":["Pyrenean oak","Chêne tauzin","Pyrenäeneiche"],"Quejigo":["Portuguese oak","Chêne faginé","Portugiesische Eiche"],"Roble americano":["Red oak","Chêne rouge d'Amérique","Roteiche"],"Pino carrasco":["Aleppo pine","Pin d'Alep","Aleppokiefer"],"Pino piñonero":["Stone pine","Pin parasol","Pinie"],"Pino canario":["Canary Island pine","Pin des Canaries","Kanarische Kiefer"],"Pino (otro)":["Pine (other)","Pin (autre)","Kiefer (andere)"],"Cedro del Líbano":["Cedar of Lebanon","Cèdre du Liban","Libanonzeder"],"Cedro del Himalaya / deodar":["Deodar cedar","Cèdre de l'Himalaya","Himalajazeder"],"Pinsapo":["Spanish fir","Sapin d'Espagne","Spanische Tanne"],
+"Otra frondosa (modelo de Troll: tilo, almez, olmo…)":["Other broadleaf (Troll's model: lime, hackberry, elm…)","Autre feuillu (modèle de Troll : tilleul, micocoulier, orme…)","Anderer Laubbaum (Troll-Modell: Linde, Zürgelbaum, Ulme…)"],"Otra frondosa":["Other broadleaf","Autre feuillu","Anderer Laubbaum"],"Otra conífera":["Other conifer","Autre conifère","Anderer Nadelbaum"],
+"Jacarandá":["Jacaranda","Jacaranda","Jacaranda"],"Naranjo amargo":["Bitter orange","Bigaradier","Bitterorange"],"Almez / Lironero":["Hackberry","Micocoulier","Zürgelbaum"],"Olmo":["Elm","Orme","Ulme"],"Tilo":["Lime","Tilleul","Linde"],"Sófora / Acacia del Japón":["Pagoda tree","Sophora du Japon","Schnurbaum"],"Castaño de Indias":["Horse chestnut","Marronnier d'Inde","Rosskastanie"],"Tipuana / Palo rosa":["Tipu tree","Tipuana","Tipubaum"],"Braquiquito":["Kurrajong","Brachychiton","Flaschenbaum"],"Melia / Cinamomo":["Chinaberry","Mélia","Zedrachbaum"],"Catalpa":["Catalpa","Catalpa","Trompetenbaum"],"Falsa acacia / Robinia":["Black locust","Robinier","Robinie"],"Acacia de tres espinas":["Honey locust","Févier d'Amérique","Gleditschie"],"Fresno":["Ash","Frêne","Esche"],"Arce":["Maple","Érable","Ahorn"],"Álamo / Chopo":["Poplar","Peuplier","Pappel"],"Sauce":["Willow","Saule","Weide"],"Morera":["Mulberry","Mûrier","Maulbeerbaum"],"Ficus / Higuera de Bahía":["Moreton Bay fig / Ficus","Ficus","Großblättrige Feige / Ficus"],"Olivo (ornamental)":["Olive (ornamental)","Olivier (ornement)","Olivenbaum (Zier)"],"Ginkgo":["Ginkgo","Ginkgo","Ginkgo"],"Liquidámbar":["Sweetgum","Copalme d'Amérique","Amberbaum"],"Árbol del amor":["Judas tree","Arbre de Judée","Judasbaum"],"Júpiter / crespón":["Crape myrtle","Lilas des Indes","Kreppmyrte"],"Jabonero de China":["Golden rain tree","Savonnier","Blasenesche"],"Paulonia":["Foxglove tree","Paulownia","Blauglockenbaum"],"Acacia de Constantinopla":["Silk tree","Arbre à soie","Seidenbaum"],"Falso pimentero":["Pepper tree","Faux-poivrier","Pfefferbaum"],"Aligustre del Japón":["Glossy privet","Troène luisant","Glänzender Liguster"],"Magnolio":["Southern magnolia","Magnolia à grandes fleurs","Immergrüne Magnolie"],"Algarrobo":["Carob","Caroubier","Johannisbrotbaum"],"Ailanto":["Tree of heaven","Ailante","Götterbaum"],"Eucalipto":["Eucalyptus","Eucalyptus","Eukalyptus"],"Grevillea":["Silky oak","Grévillée","Silbereiche"],"Ombú / bella sombra":["Ombu","Belombra","Ombubaum"],"Cipreses / Tuyas":["Cypresses / Thujas","Cyprès / Thuyas","Zypressen / Lebensbäume"],"Palmeras (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)":["Palms (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)","Palmiers (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)","Palmen (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)"],"Drago, Yuca, Cica":["Dragon tree, yucca, cycad","Dragonnier, yucca, cycas","Drachenbaum, Yucca, Palmfarn"],
+"Frondosas con clave ARCHI":["Broadleaves with an ARCHI key","Feuillus avec clé ARCHI","Laubbäume mit ARCHI-Schlüssel"],"Coníferas con clave ARCHI":["Conifers with an ARCHI key","Conifères avec clé ARCHI","Nadelbäume mit ARCHI-Schlüssel"],"Con la clave de una especie próxima":["With the key of a close species","Avec la clé d'une espèce proche","Mit dem Schlüssel einer nahen Art"],"Otras, sin clave":["Others, without a key","Autres, sans clé","Andere, ohne Schlüssel"],"Ornamentales sin clave ARCHI":["Ornamentals without an ARCHI key","Ornementaux sans clé ARCHI","Ziergehölze ohne ARCHI-Schlüssel"],"No evaluables con ARCHI":["Not assessable with ARCHI","Non évaluables avec ARCHI","Mit ARCHI nicht bewertbar"]};
+const spName=n=>LANG==='es'||!own(SPN,n)?n:SPN[n][LX[LANG]-1];
+/* notas de las especies sin clave en los demás idiomas, por tipo de árbol */
+const NKT={
+ troll:[["Almez","Olmo","Tilo","Sófora"],"Troll's model: the trunk is built from stacked horizontal axes. In image no. 2, look for vertical substitute shoots.","Modèle de Troll : le tronc s'édifie par empilement d'axes horizontaux. Dans l'image n° 2, chercher les suppléants verticaux.","Troll-Modell: der Stamm entsteht aus gestapelten waagerechten Achsen. In Bild Nr. 2 auf senkrechte Ersatztriebe achten."],
+ colonia:[["Falsa acacia","Ailanto","Eucalipto","Ficus","Álamo","Sauce","Paulonia"],"It resprouts strongly. Watch for internal roots and suckers: it may behave as a colony.","Rejette vigoureusement. Surveiller racines internes et drageons : peut se comporter en colonie.","Treibt stark aus. Auf innere Wurzeln und Ausläufer achten: kann sich wie eine Kolonie verhalten."],
+ perenne:[["Naranjo","Olivo","Aligustre","Magnolio","Algarrobo","Falso pimentero"],"Evergreen with a dense crown: look at the branching from inside and at several points.","Persistant à houppier dense : observer la ramification de l'intérieur et en plusieurs points.","Immergrün mit dichter Krone: Verzweigung von innen und an mehreren Stellen ansehen."],
+ conif:[["Cipreses"],"Schematise with conifer terms.","Schématiser avec les termes des conifères.","Mit den Begriffen der Nadelbäume schematisieren."],
+ ombu:[["Ombú"],"Atypical growth, without true wood. Use the result only as a guide.","Croissance atypique, sans vrai bois. Ne prendre le résultat qu'à titre indicatif.","Untypisches Wachstum ohne echtes Holz. Ergebnis nur als Orientierung nutzen."],
+ na:[["Palmeras","Drago"],"ARCHI does not apply: these plants do not have the branched architecture that the method reads.","ARCHI ne s'applique pas : ces plantes n'ont pas l'architecture ramifiée que lit la méthode.","ARCHI ist nicht anwendbar: diese Pflanzen haben nicht die verzweigte Architektur, die die Methode liest."],
+};
+const NKG=["No key of its own: schematise the tree with images no. 1 and no. 2.","Pas de clé propre : schématiser l'arbre avec les images n° 1 et n° 2.","Kein eigener Schlüssel: den Baum mit den Bildern Nr. 1 und Nr. 2 schematisieren."];
+const nkNote=(n,es)=>{ if(LANG==='es') return es; const g=Object.values(NKT).find(x=>x[0].some(p=>n.startsWith(p))), i=LX[LANG]-1; return g?g[i+1]:NKG[i]; };
 
 
 /* ---- arranque ---- */
@@ -3477,7 +3750,7 @@ function saveProfile(){
   if(typeof renderInicio==='function') renderInicio();
   if(typeof toast==='function') toast(t('prof_saved'));
 }
-const APP_VERSION='v20';
+const APP_VERSION='v21';
 (function wireV18(){
   document.querySelectorAll('.app-ver').forEach(e=>{ e.textContent='ARCHI '+APP_VERSION; });
   const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };

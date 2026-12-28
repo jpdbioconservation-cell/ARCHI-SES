@@ -1,9 +1,9 @@
-/* ARCHI — service worker v20
+/* ARCHI — service worker v21
    · Con conexión: la página se pide siempre al servidor, así una versión nueva sale a la primera.
    · Sin conexión (o si tarda más de 4 s): se usa la copia guardada.
    · Los archivos se guardan saltándose la caché HTTP (GitHub Pages permite reutilizarlos 10 min).
    · Solo toca cachés de ARCHI: IberProtege comparte dominio y tiene las suyas. */
-const PREFIX='archi-ses-v', V='20', CACHE=PREFIX+V;
+const PREFIX='archi-ses-v', V='21', CACHE=PREFIX+V;
 const SHELL='./index.html';
 const ASSETS=[SHELL,'./app.js?v='+V,'./jspdf.umd.min.js?v='+V,'./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-maskable-512.png','./apple-touch-icon.png'];
 const precache=()=>caches.open(CACHE).then(c=>c.addAll(ASSETS.map(u=>new Request(u,{cache:'reload'}))));
