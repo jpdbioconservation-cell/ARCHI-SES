@@ -1,4 +1,1176 @@
-/* ARCHI SES · app.js (extra+i18n2+i18n3+addon+main) */
+
+"use strict";
+
+/* ============================================================
+   DATOS — Método ARCHI (Drénou, 2023, Guía CNPF-IDF)
+   ============================================================ */
+
+const SPECIES = [
+  {g:"Frondosas (feuillus)", items:[
+    {n:"Plátano de sombra", sci:"Platanus × hispanica", t:"feuillu", dup:true, key:"platane"},
+    {n:"Roble común / carballo", sci:"Quercus robur", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Roble albar", sci:"Quercus petraea", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Melojo / rebollo", sci:"Quercus pyrenaica", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Roble americano", sci:"Quercus rubra", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Quejigo", sci:"Quercus faginea / pubescens", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Encina", sci:"Quercus ilex", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Alcornoque", sci:"Quercus suber", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Haya", sci:"Fagus sylvatica", t:"feuillu", dup:true, key:"chenes"},
+    {n:"Castaño", sci:"Castanea sativa", t:"feuillu", dup:true, key:"chataignier"},
+    {n:"Otra frondosa (modelo de Troll: tilo, almez, olmo…)", sci:"varias", t:"feuillu", dup:true, troll:true, key:"generico_f"},
+    {n:"Otra frondosa", sci:"—", t:"feuillu", dup:true, key:"generico_f"},
+  ]},
+  {g:"Coníferas (conifères)", items:[
+    {n:"Cedro del Atlas", sci:"Cedrus atlantica", t:"conifere", dup:true, key:"cedre"},
+    {n:"Cedro del Líbano", sci:"Cedrus libani", t:"conifere", dup:true, key:"cedre"},
+    {n:"Cedro del Himalaya / deodar", sci:"Cedrus deodara", t:"conifere", dup:true, key:"cedre"},
+    {n:"Pino (carrasco, piñonero, silvestre, laricio, negral, negro)", sci:"Pinus spp.", t:"conifere", dup:false, ded:true, key:"pins"},
+    {n:"Abeto blanco", sci:"Abies alba", t:"conifere", dup:false, key:"sapin"},
+    {n:"Pinsapo", sci:"Abies pinsapo", t:"conifere", dup:false, key:"sapin"},
+    {n:"Abeto Douglas", sci:"Pseudotsuga menziesii", t:"conifere", dup:false, key:"douglas"},
+    {n:"Picea / abeto rojo", sci:"Picea abies", t:"conifere", dup:false, key:"epicea"},
+    {n:"Otra conífera", sci:"—", t:"conifere", dup:false, key:"generico_c"},
+  ]}
+];
+
+const QOPTS = {
+  forma:[
+    {v:"natural", l:"Natural / libre"},
+    {v:"semilibre", l:"Semilibre"},
+    {v:"arquitecturada", l:"Arquitecturada", s:"cabeza de gato, topiaria"},
+    {v:"desmochada", l:"Desmochada", s:"étêtée"},
+  ],
+  vivo:[{v:"si",l:"Sí"},{v:"no",l:"No"}],
+  racines:[{v:"si",l:"Sí → Colonia"},{v:"no",l:"No → Muerto"}],
+  contorno_feuillu:[
+    {v:"piram", l:"Piramidal", s:"joven"},
+    {v:"redon", l:"Redondeado", s:"adulto"},
+    {v:"colif", l:"Coliflor", s:"maduro"},
+    {v:"disloc", l:"Disgregado", s:"senescente"},
+  ],
+  contorno_conifere:[
+    {v:"piram", l:"Piramidal", s:"joven"},
+    {v:"redon", l:"Cúpula / domo", s:"adulto"},
+    {v:"colif", l:"Meseta en cepillo", s:"maduro"},
+    {v:"disloc", l:"Meseta aplanada", s:"senescente"},
+  ],
+  fourches:[{v:"0",l:"0"},{v:"1-4",l:"1 – 4"},{v:"5-10",l:"5 – 10"},{v:">10",l:"> 10"}],
+  branchesVert:[{v:"si",l:"Sí, verticales y rectas"},{v:"no",l:"No, arqueadas"}],
+  arcures:[
+    {v:"ausentes",l:"Ausentes"},
+    {v:"bajas",l:"En ramas bajas"},
+    {v:"generalizadas",l:"Hasta la cima"},
+  ],
+  desviacion:[
+    {v:"no",l:"Sin desviación", s:"arquitectura conforme"},
+    {v:"leve",l:"Leve", s:"< 25 %"},
+    {v:"moderada",l:"Moderada", s:"25 – 75 %"},
+    {v:"severa",l:"Severa", s:"≥ 75 %"},
+  ],
+  ramif:[
+    {v:"normal",l:"Normal"},
+    {v:"local",l:"Empobrecida local"},
+    {v:"generalizada",l:"Empobrecida general"},
+  ],
+  suppl:[
+    {v:"ninguno",l:"Ninguno o casi"},
+    {v:"orto_plagio",l:"Ortótropos y/o plagiótropos con ramificación normal"},
+    {v:"ageotropos",l:"Mayoría agéotropos (grêles, en ramillete)"},
+  ],
+  estructura:[
+    {v:"no",l:"Presentes pero no jerarquizados"},
+    {v:"reemplazo",l:"Reemplazan/restauran la copa de origen (retorno a la normalidad)"},
+    {v:"segundo",l:"Forman un 2º houppier estructurado, descendido bajo la copa de origen"},
+  ],
+  compartim:[{v:"no",l:"No"},{v:"si",l:"Sí (parte alta decae, baja normal)"}],
+};
+
+const STATES = {
+  sano:{code:"Sa", name:"Sano", color:"var(--sano)", hex:"#2E7D46",
+    def:"Árbol con una arquitectura conforme a su estadio de desarrollo.",
+    evol:"Evolución natural a través de los estadios de desarrollo. Mantenga la observación periódica.",
+    rec:["Sin intervención justificada por motivos de vitalidad.","Gestión de rutina y seguimiento."]},
+  estresado:{code:"S", name:"Estresado", color:"var(--estresado)", hex:"#CE8A1E",
+    def:"La arquitectura se aparta de la norma sin que pueda pronunciarse sobre su futuro (restauración o degradación).",
+    evol:"Situación de espera: puede evolucionar hacia la resiliencia o hacia el decaimiento. Requiere re-evaluación en 2–3 años.",
+    rec:["Re-evaluar ARCHI en 2–3 años para conocer la trayectoria.","Investigar causas con diagnósticos complementarios.","Evitar intervenciones que aumenten el estrés."]},
+  resiliente:{code:"R", name:"Resiliente", color:"var(--resiliente)", hex:"#1C8A99",
+    def:"La arquitectura muestra una dinámica de retorno a la normalidad tras haber sufrido contingencias, mediante suppléants jerarquizados.",
+    evol:"Trayectoria favorable de restauración. Un único suppléant ortótropo puede bastar para restaurar la integridad del árbol.",
+    rec:["Favorecer y proteger los suppléants ortótropos (restauradores).","Evitar podas que eliminen las reiteraciones útiles.","Acompañar la restauración natural."]},
+  descenso:{code:"D", name:"Descenso de copa", color:"var(--descenso)", hex:"#6E59A6",
+    def:"Construcción de un segundo houppier a partir de suppléants bajo la copa de origen.",
+    evol:"Forma de resiliencia: el árbol reanuda un desarrollo normal a menor altura. Suele acompañar a la transición de ambiente forestal a abierto.",
+    rec:["Acompañar la bajada de copa preservando el 2º houppier.","Valorar adaptación del entorno y de las cargas mecánicas.","Reducción gradual si hay objetivos de seguridad."]},
+  repli:{code:"Rp", name:"Repliegue", color:"var(--repli)", hex:"#A06A2C",
+    def:"Arquitectura compartimentada: la parte alta decae y la baja sigue desarrollándose con normalidad, sin producir suppléants.",
+    evol:"Evolución lenta y compartimentada. La parte baja viable puede persistir largo tiempo.",
+    rec:["Seguimiento de la parte alta decadente (riesgo de caída de ramas).","Valorar gestión de chicots y madera muerta.","Diagnóstico complementario de las zonas activas."]},
+  irreversible:{code:"I", name:"Decaimiento irreversible", color:"var(--irreversible)", hex:"#B23A2E",
+    def:"Arquitectura degradada que ha alcanzado un punto de no retorno: ramificación empobrecida generalizada y suppléants ausentes o mayoritariamente agéotropos.",
+    evol:"Sin retorno a la normalidad. La duración de vida depende de la evolución de las condiciones ambientales.",
+    rec:["Priorizar el análisis de riesgos y la seguridad del entorno.","Valorar conservación como hábitat (dendromicrohábitats) si el contexto lo permite.","Planificar sustitución si hay enjeux."]},
+  senescente:{code:"Sn", name:"Senescente", color:"var(--senescente)", hex:"#5C6B7A",
+    def:"Árbol en su fase final de desarrollo natural; la mortalidad observada corresponde al envejecimiento, no a un estrés.",
+    evol:"Envejecimiento natural. No debe confundirse con un decaimiento prematuro.",
+    rec:["Gestión patrimonial y de hábitat (árbol-hábitat).","Análisis de riesgos proporcionado a los usos.","Conservación de microhábitats cuando sea compatible."]},
+  muerto:{code:"M", name:"Muerto", color:"var(--muerto)", hex:"#33312D",
+    def:"Árbol dominante o codominante no vivo.",
+    evol:"—",
+    rec:["Valorar como madera muerta / hábitat según el contexto.","Análisis de riesgos y retirada si procede."]},
+  colonia:{code:"C", name:"Colonia", color:"var(--colonia)", hex:"#3E6E9E",
+    def:"El árbol debe considerarse una colonia de individuos (raíces internas/externas); cada uno requiere un diagnóstico separado.",
+    evol:"Potencialmente perenne mediante reiteración. Diagnostique cada individuo de la colonia por separado.",
+    rec:["Diagnosticar cada eje/individuo de la colonia por separado.","Valorar el conjunto como estructura potencialmente longeva."]},
+};
+
+const STAGES = {
+  joven:{name:"Joven", pref:"J"}, adulto:{name:"Adulto", pref:"A"},
+  maduro:{name:"Maduro", pref:"A"}, senescente:{name:"Senescente", pref:""},
+};
+
+const DMA = [
+  {zone:"Copa (houppier)", items:[
+    {n:"Contorno de la copa", fr:"Contour du houppier", c:"#2E7D46",
+     d:"El contorno evoluciona con la ontogénesis: piramidal (joven) → redondeado (adulto) → coliflor (maduro) → disgregado (senescente) en frondosas; piramidal → domo → meseta en cepillo → meseta aplanada en pinos y cedros.",
+     b:"En especies que no duplican su arquitectura (piceas, abetos, secuoyas) el contorno varía poco a lo largo de la vida.",
+     stages:["joven","adulto","maduro","senescente"]},
+    {n:"Nº de horquillas maestras sucesivas", fr:"Nombre de fourches maîtresses", c:"#2E7D46",
+     d:"Las horquillas maestras endógenas se forman cuando la copa se construye por duplicación del tronco. Umbrales: 0 (joven), 1–4 (adulto), 5–10 (maduro), >10 (senescente).",
+     b:"Cuente a lo largo de varias ramas maestras y compare con árboles vecinos para descartar horquillas accidentales.",
+     stages:["joven","adulto","maduro","senescente"]},
+    {n:"Fructificación", fr:"Fructification", c:"#2E7D46",
+     d:"Anecdótica en jóvenes, en retiro de la zona vegetativa en adultos, invade la copa en maduros y se rarifica en senescentes. Precoz en suppléants agéotropos.",
+     b:"Los decaimientos irreversibles, con fuerte población de agéotropos, suelen ir asociados a fructificación abundante.",
+     stages:["adulto","maduro"]},
+    {n:"Mortalidad anormal", fr:"Mortalité anormale", c:"#CE8A1E",
+     d:"Mortalidad cuya causa no es ni la competencia por la luz ni el envejecimiento natural, observada en la copa fuera de competencia.",
+     b:"Una fuerte mortalidad anormal no implica siempre decaimiento irreversible; este se reconoce sobre todo por la ramificación empobrecida generalizada y los suppléants agéotropos.",
+     stages:["estresado","resiliente"], physio:true},
+    {n:"Desviación horizontal del tronco", fr:"Déviation horizontale du tronc", c:"#CE8A1E",
+     d:"Inducida por condiciones desfavorables (falta de luz, trasplante difícil, compactación, viento unidireccional). Situación de espera, reversible si un suppléant ortótropo o un eje rediferenciado releva el tronco.",
+     b:"No confundir con una reorientación fototrópica pasajera ni con las copas en meseta de pinos y cedros.",
+     stages:["estresado"], physio:true},
+  ]},
+  {zone:"Ramas (branches)", items:[
+    {n:"Ramas verticales y rectilíneas", fr:"Branches verticales et rectilignes", c:"#2E7D46",
+     d:"Ramas somitales verticales y rectas → dinámica de crecimiento en altura (adulto). En caso contrario → maduro o senescente.",
+     b:"Cruzar con el nº de horquillas maestras confirma el diagnóstico ontogénico. Inoperante en formas desmochadas o arquitecturadas.",
+     stages:["adulto"]},
+    {n:"Arcures", fr:"Arcures", c:"#2E7D46",
+     d:"Sistemas de ejes naturalmente curvados hacia abajo y superpuestos. Aparecen primero en ramas bajas (maduro) y se generalizan hasta la cima (senescente).",
+     b:"Las arcures viven mucho tiempo; protegen el tronco del sol y, en algunas especies, pueden acodar al alcanzar el suelo.",
+     stages:["maduro","senescente"]},
+    {n:"Ramificación normal / empobrecida", fr:"Ramification normale et appauvrie", c:"#CE8A1E",
+     d:"Empobrecida: eje principal portando directamente ramillas cortas sin ramillas intermedias, o ejes largos no ramificados, o pérdida de dominancia apical.",
+     b:"No aparece tras una perturbación leve aislada: refleja una modificación fisiológica profunda de los meristemos. En senescentes la ramificación es naturalmente empobrecida.",
+     stages:["sano","estresado","resiliente","descenso","repli","irreversible"], physio:true},
+    {n:"Duplicación de ramas", fr:"Duplication de branches", c:"#2E7D46",
+     d:"Como el tronco pero en plano horizontal/oblicuo, las ramas duplican su arquitectura formando horquillas horizontales para densificar el follaje.",
+     b:"En jóvenes frondosas, cuanto más cerca del tronco están las duplicaciones, más inminente es la formación de una horquilla maestra vertical. Útil para podas de formación.",
+     stages:["adulto","maduro"]},
+    {n:"Draperies (cortinas de ramillas)", fr:"Draperies", c:"#2E7D46",
+     d:"Conjuntos de generaciones sucesivas de ramillas que se renuevan a lo largo de una rama. Ausentes en la flecha (demasiado joven) y en ramas bajas viejas.",
+     b:"En un individuo sano la densidad es tal que el follaje impide ver casi todo el tronco. Presentes en Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga.",
+     stages:["adulto","maduro"]},
+  ]},
+  {zone:"Árbol entero (réitération)", items:[
+    {n:"Suppléants ortótropos", fr:"Suppléants orthotropes", c:"#1C8A99",
+     d:"Reiteraciones de crecimiento vertical y simetría radial, gran diámetro y fuerte crecimiento inicial. Corteza joven, base a menudo engrosada.",
+     b:"Restauración fisiológica, refuerzo mecánico, reiteración arquitectónica: aun escasos, son determinantes para la resiliencia y la esperanza de vida.",
+     stages:["resiliente","descenso"], physio:true},
+    {n:"Suppléants plagiótropos", fr:"Suppléants plagiotropes", c:"#1C8A99",
+     d:"Simetría bilateral y dirección de crecimiento horizontal a oblicua. Su función principal es reiterar la arquitectura de ramas o ramillas.",
+     b:"Pueden aparecer en cualquier lugar del árbol. En coníferas con draperies nacen en la cara superior de las ramas.",
+     stages:["resiliente","descenso"], physio:true},
+    {n:"Suppléants agéotropos", fr:"Suppléants agéotropes", c:"#B23A2E",
+     d:"Sin simetría ni dirección de crecimiento privilegiada. Ejes grêles, poco ramificados, floración precoz, dispuestos en ramillete.",
+     b:"Importa más la calidad que la cantidad: cubierto de agéotropos, un árbol corre el riesgo de bascular hacia el decaimiento irreversible.",
+     stages:["irreversible"], physio:true},
+    {n:"Segundo houppier", fr:"Deuxième houppier", c:"#6E59A6",
+     d:"Construcción de una copa nueva bajo la copa de origen o encajada en ella, que acaba muriendo. Frecuente al pasar de ambiente forestal a medio abierto.",
+     b:"Para que se desarrolle, los suppléants deben jerarquizarse. Suele conducir a una descensión de copa. Es una forma de resiliencia.",
+     stages:["descenso","resiliente"], physio:true},
+    {n:"Raíces internas", fr:"Racines internes", c:"#3E6E9E",
+     d:"Raíces nacidas por encima del suelo en microsuelos de la copa (mantillo entre horquillas, fisuras) y cavidades. Aparecen a menudo en la base de suppléants.",
+     b:"Pueden anastomosarse dentro de un tronco hueco y dar un nuevo «tronco»: el árbol evoluciona hacia una colonia potencialmente inmortal.",
+     stages:["sano","resiliente","descenso"], physio:true},
+  ]},
+  {zone:"Ejes (axes)", items:[
+    {n:"Dominancia apical", fr:"Dominance apicale", c:"#2E7D46",
+     d:"Fenómeno por el que un eje principal inhibe sus yemas laterales o crece más que sus ramillas; por extensión, entre ejes próximos.",
+     b:"Las dominancias apicales fuertes corresponden a organizaciones jerárquicas. Fuerte sobre los suppléants en árboles resilientes.",
+     stages:["adulto","resiliente"]},
+    {n:"Policiclismo", fr:"Polycyclisme", c:"#2E7D46",
+     d:"Proceso por el que un eje produce varios brotes en el mismo año. Generalmente solo un anillo por año; cicatrices de escamas más numerosas entre años que dentro de una estación.",
+     b:"Su desaparición es un carácter de vejez. Generalmente solo el brote de primavera es sexuado.",
+     stages:["joven","adulto"]},
+    {n:"Ramificación inmediata", fr:"Ramification immédiate", c:"#2E7D46",
+     d:"Ramificación simultánea al alargamiento del eje (no diferida desde una yema invernal); la ramilla carece de cicatrices de escamas en su base.",
+     b:"Expresión de fuerte vigor. Frecuente en el tronco de jóvenes y en el eje principal de suppléants ortótropos y plagiótropos.",
+     stages:["joven","resiliente"]},
+    {n:"Ejes rediferenciados", fr:"Axes dédifférenciés", c:"#1C8A99",
+     d:"Ejes que cambian de morfología y función (p. ej. una rama plagiótropa que se convierte en estructura ortótropa, o un braquiblasto en macroblasto).",
+     b:"En especies incapaces de producir suppléants (muchos pinos), la rediferenciación de ejes permite relevar las partes rotas, podadas o decadentes.",
+     stages:["resiliente","descenso"], physio:true},
+    {n:"Ejes en cordel (ficelles)", fr:"Axes en ficelles", c:"#5C6B7A",
+     d:"Ejes flexuosos y blandos, de diámetro pequeño y constante, sin ramificación ni fructificación, con brotes anuales muy cortos. Pueden ser muy viejos.",
+     b:"Típicos de las copas en meseta aplanada de los pinos senescentes. En frondosas maduras (plátano, castaño de Indias) las arcures tienden a evolucionar hacia ejes en cordel.",
+     stages:["maduro","senescente"]},
+  ]},
+];
+
+const PRINCIPLES = [
+  ["1","Los estados de un árbol siguen una dinámica cíclica","ARCHI estudia las posibilidades de reversibilidad de los decaimientos: las distintas estrategias de retorno a la normalidad. Lo irreversible aparece cuando el árbol sale del ciclo de resiliencias."],
+  ["2","La arquitectura se descompone en dos imágenes superpuestas","La imagen nº 1 (tronco, ramas, ramillas) explica cómo se construye y resiste; la imagen nº 2 (suppléants, rodetes, raíces internas) cómo reacciona y muestra resiliencia. De ahí el diagnóstico doble: ontogénico + fisiológico."],
+  ["3","El razonamiento sigue la lógica vegetal","Primero se buscan las desviaciones respecto a la arquitectura normal y, si las hay, se investigan los procesos de reacción y restauración. No se trata de puntuar y promediar singularidades."],
+  ["4","Tiene en cuenta las especificidades botánicas","Dos rejillas (una para frondosas, otra para coníferas) no bastan. Cada especie o grupo próximo presenta especificidades morfológicas y de resiliencia que ARCHI trata por separado."],
+  ["5","Se proponen claves de determinación","Las claves específicas guían a los observadores y homogeneízan los resultados de los diagnósticos."],
+];
+
+const REFS = [
+  "Drénou C., 2023 — Évaluer la vitalité des arbres. Guide d'utilisation de la méthode ARCHI. Éditions CNPF-IDF, Paris, 64 p.",
+  "Drénou C., 2021 — La taille des arbres d'ornement. Architecture, anatomie, techniques. 2ª ed. CNPF-IDF, Paris, 320 p.",
+  "Drénou C., 2019 — Face aux arbres, apprendre à les observer pour les comprendre. Ulmer, Paris, 184 p.",
+  "Drénou C., Restrepo D., Slater D., 2020 — Demystifying Tree Forks: Vices and Virtues of Forks in Arboriculture. Journal of Botanical Research 3(1), 100–113.",
+  "Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015 — Caractérisation de la croissance des chênaies pédonculées atlantiques dépérissantes : effets des sécheresses et relation avec l'architecture des houppiers. Revue Forestière Française LXVII(4), 333–351.",
+  "Larrieu L., Courbaud B., Drénou C. et al., 2022 — Key factors determining the presence of Tree-related Microhabitats. Forest Ecology and Management 515, 120235.",
+  "Bütler R., Lachat T., Krumm F., Kraus D., Larrieu L., 2020 — Guide de poche des dendromicrohabitats. WSL, Birmensdorf, 59 p.",
+  "Otto H.-J., 1998 — Écologie forestière. CNPF-IDF, Paris, 397 p.",
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+const ANS = {};        // respuestas
+let lastResult = null; // último diagnóstico
+let fotoList = [];   // dataURLs de las fotos (máx. 4)
+let lastGeo = null;  // {lat, lon} de la última geolocalización
+let editingId = null; // id del registro reabierto (para corregir en vez de duplicar)
+const FOTO_MAX = 4;
+function reopenRecord(id){
+  const r=getStore().find(x=>x.id===id); if(!r) return;
+  editingId=id;
+  const sel=document.getElementById('f-especie');
+  // seleccionar la especie por nombre
+  [...sel.options].forEach(o=>{ if(o.textContent.trim().startsWith(r.especie)) sel.value=o.value; });
+  refreshContornoOpts(); refreshSpeciesContext();
+  document.getElementById('f-etiqueta').value=r.etiqueta||'';
+  document.getElementById('f-local').value=r.local||'';
+  document.getElementById('f-fecha').value=r.fecha||'';
+  fotoList=(r.fotos&&r.fotos.slice())||(r.foto?[r.foto]:[]); renderFotoGallery();
+  lastGeo=r.geo||null;
+  for(const k in ANS) delete ANS[k]; lastResult=null;
+  onAnswer(); go('eval');
+  toast(t('reopened'));
+}
+function renderFotoGallery(){
+  const g=document.getElementById('fotoGallery'); if(!g) return;
+  g.innerHTML = fotoList.map((f,i)=>`<div class="foto-thumb"><img src="${f}" alt=""><button type="button" class="foto-del" data-i="${i}" aria-label="Eliminar">×</button></div>`).join('');
+  g.querySelectorAll('.foto-del').forEach(b=>{ b.onclick=()=>{ fotoList.splice(+b.dataset.i,1); renderFotoGallery(); }; });
+}
+
+function currentSpecies(){
+  const sel = document.getElementById('f-especie').value;
+  for(const grp of SPECIES) for(const it of grp.items) if(it.sci+'|'+it.n===sel) return it;
+  return SPECIES[0].items[0];
+}
+
+/* ============================================================
+   LÓGICA DE DIAGNÓSTICO (doble imagen)
+   ============================================================ */
+function inferStage(){
+  const f=ANS.fourches, c=ANS.contorno, bv=ANS.branchesVert, ar=ANS.arcures;
+  if(!c && !f && !bv && !ar) return null;
+  if(ar==='generalizadas' || f==='>10' || c==='disloc') return 'senescente';
+  if(ar==='bajas' || f==='5-10' || c==='colif' || bv==='no') return 'maduro';
+  if(f==='1-4' || (bv==='si' && (!ar||ar==='ausentes')) || c==='redon') return 'adulto';
+  if(f==='0' || c==='piram') return 'joven';
+  return 'adulto';
+}
+
+function inferState(stage){
+  const dev=ANS.desviacion, ram=ANS.ramif, sup=ANS.suppl, est=ANS.estructura, comp=ANS.compartim;
+  const hasDev = (dev && dev!=='no') || (ram && ram!=='normal');
+  if(!hasDev){
+    return stage==='senescente' ? 'senescente' : 'sano';
+  }
+  if(sup==='ninguno' || !sup){
+    if(comp==='si') return 'repli';
+    if(ram==='generalizada') return 'irreversible';
+    return 'estresado';
+  }
+  if(sup==='ageotropos') return 'irreversible';
+  if(sup==='orto_plagio'){
+    if(est==='segundo') return 'descenso';
+    if(est==='reemplazo') return 'resiliente';
+    return 'estresado';
+  }
+  return 'estresado';
+}
+
+function computeDiagnosis(){
+  // vitalidad
+  if(ANS.vivo==='no'){
+    if(ANS.racines==='si') return mkResult('colonia', null);
+    return mkResult('muerto', null);
+  }
+  const stage = inferStage();
+  const state = inferState(stage);
+  return mkResult(state, stage);
+}
+
+function mkResult(stateKey, stageKey){
+  const st = STATES[stateKey];
+  let code, stageName;
+  if(stateKey==='muerto'||stateKey==='colonia'){
+    code = st.code; stageName = '—';
+  } else if(stateKey==='senescente'){
+    code = 'Sn'; stageName='Senescente';
+  } else {
+    const sg = STAGES[stageKey]||STAGES.adulto;
+    stageName = sg.name;
+    code = (sg.pref||'A') + st.code;
+  }
+  return {stateKey, stageKey, code, stageName, st};
+}
+
+/* ============================================================
+   RENDER — chips & formulario
+   ============================================================ */
+function renderChips(container, qkey, opts){
+  container.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='chip'; b.setAttribute('aria-pressed', ANS[qkey]===o.v?'true':'false');
+    b.innerHTML = o.s ? `${o.l}<small>${o.s}</small>` : o.l;
+    b.onclick=()=>{
+      ANS[qkey]=o.v;
+      [...container.children].forEach(c=>c.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      onAnswer();
+    };
+    container.appendChild(b);
+  });
+}
+
+function refreshContornoOpts(){
+  const sp=currentSpecies();
+  const c=document.querySelector('[data-q="contorno"]');
+  const qf=(typeof qoptsFor==='function')?qoptsFor:(k=>QOPTS[k]);
+  renderChips(c,'contorno', sp.t==='conifere'?qf('contorno_conifere'):qf('contorno_feuillu'));
+  // horquillas: ocultar para no-duplicantes
+  const qf2=document.getElementById('q-fourches');
+  if(sp.dup===false){ qf2.classList.add('hidden'); }
+  else { qf2.classList.remove('hidden'); }
+}
+
+function renderAllChips(){
+  const qf=(typeof qoptsFor==='function')?qoptsFor:(k=>QOPTS[k]);
+  document.querySelectorAll('[data-q]').forEach(el=>{
+    const key=el.dataset.q;
+    if(key==='contorno') return; // gestionado aparte
+    if(QOPTS[key]) renderChips(el,key,qf(key));
+  });
+  refreshContornoOpts();
+}
+
+function onAnswer(){
+  // dependencias visibles
+  document.getElementById('q-racines').classList.toggle('hidden', ANS.vivo!=='no');
+  const dead = ANS.vivo==='no';
+  document.getElementById('block-onto').classList.toggle('hidden', dead);
+  document.getElementById('block-fisio').classList.toggle('hidden', dead);
+  // estructura solo relevante si hay orto/plagio
+  document.getElementById('q-estructura').classList.toggle('hidden', ANS.suppl!=='orto_plagio');
+
+  // inferencia de estadio (texto)
+  const stEl=document.getElementById('stage-infer');
+  const stg=inferStage();
+  const _t=(typeof t==='function')?t:(k=>k);
+  const _sg=(typeof stageTr==='function')?stageTr:(x=>x);
+  if(stg){ stEl.innerHTML = `${_t('stage_inferred')} <b>${_sg(STAGES[stg].name)}</b>. ${_t('stage_adjust')}`; }
+  else { stEl.textContent=_t('stage_prompt'); }
+
+  updatePreview();
+}
+
+function updatePreview(){
+  const pv=document.getElementById('preview');
+  const ready = ANS.vivo==='no' || (ANS.contorno||ANS.fourches||ANS.branchesVert||ANS.arcures);
+  if(!ready){ pv.classList.add('hidden'); return; }
+  const r=computeDiagnosis();
+  pv.classList.remove('hidden');
+  pv.style.background=r.st.hex;
+  const _st=(typeof stTr==='function')?stTr(r.stateKey):r.st;
+  const _sg=(typeof stageTr==='function')?stageTr:(x=>x);
+  const _t=(typeof t==='function')?t:(k=>k);
+  document.getElementById('pvCode').textContent=r.code;
+  document.getElementById('pvName').textContent=_st.name;
+  document.getElementById('pvSub').textContent = r.stageName!=='—' ? _sg(r.stageName) : _t('filtro_inicial');
+}
+
+/* ============================================================
+   RENDER — resultado
+   ============================================================ */
+function trajectorySVG(recs){
+  // recs en orden cronológico (antiguo -> nuevo)
+  const order=['sano','estresado','resiliente','descenso','irreversible','repli'];
+  const lab={sano:'Sano',estresado:'Estres.',resiliente:'Resil.',descenso:'Descenso',irreversible:'Irrev.',repli:'Repli.'};
+  const cx=115,cy=98,R=66,n=order.length;
+  const rs=(typeof recState==='function')?recState:(r=>r.stateKey);
+  const P=k=>{ const i=order.indexOf(k); if(i<0) return null; const a=(-90+i*360/n)*Math.PI/180; return [cx+R*Math.cos(a), cy+R*Math.sin(a)]; };
+  let base='', path='', marks='', labels='';
+  order.forEach((k,i)=>{ const p=P(k); const col=STATES[k].hex;
+    base+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="9" fill="${col}" opacity=".22"/>`;
+    const a=(-90+i*360/n)*Math.PI/180;
+    const lx=cx+(R+16)*Math.cos(a), ly=cy+(R+16)*Math.sin(a);
+    const anc=Math.cos(a)>.3?'start':(Math.cos(a)<-.3?'end':'middle');
+    labels+=`<text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="${anc}" font-size="8.5" fill="#7A856E" font-weight="600">${lab[k]}</text>`;
+  });
+  const pts=recs.map(rs).map(k=>P(k)).filter(Boolean);
+  if(pts.length>=2){ path=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#46543F" stroke-width="2" stroke-dasharray="1 0" marker-end="url(#tarr)"/>`; }
+  recs.forEach((r,idx)=>{ const k=rs(r); const p=P(k); if(!p) return; const col=STATES[k]?STATES[k].hex:'#46543F';
+    marks+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8.5" fill="${col}"/><text x="${p[0].toFixed(1)}" y="${(p[1]+3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${idx+1}</text>`;
+  });
+  const ring=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#CBD3BF" stroke-width="1.5" stroke-dasharray="3 5"/>`;
+  return `<svg viewBox="0 0 230 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trayectoria en el ciclo ARCHI"><defs><marker id="tarr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#46543F"/></marker></defs>${ring}${base}${labels}${path}${marks}</svg>`;
+}
+
+function cycleSVG(activeKey){
+  const order=[["sano","Sano"],["estresado","Estresado"],["resiliente","Resiliente"],["descenso","Descenso"],["irreversible","Irrevers."],["repli","Repliegue"]];
+  const cx=150,cy=130,R=92, n=order.length;
+  let segs='', labels='', dots='';
+  order.forEach(([k,lab],i)=>{
+    const a=(-90 + i*360/n)*Math.PI/180;
+    const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
+    const active = k===activeKey;
+    const col=STATES[k].hex;
+    dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active?17:11}" fill="${col}" opacity="${active?1:.32}"/>`;
+    if(active) dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="none" stroke="${col}" stroke-width="2" opacity=".5"/>`;
+    const lx=cx+(R+ (Math.abs(Math.cos(a))>.5? 30:24))*Math.cos(a);
+    const ly=cy+(R+22)*Math.sin(a);
+    const anchor = Math.cos(a)>.3?'start':(Math.cos(a)<-.3?'end':'middle');
+    labels+=`<text class="cyc-label" x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="${anchor}" fill="${active?col:'#7A856E'}" font-weight="${active?700:600}">${lab}</text>`;
+  });
+  // anillo del ciclo
+  const ring=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#CBD3BF" stroke-width="2" stroke-dasharray="3 5"/>`;
+  // flecha ontogénica
+  return `<svg viewBox="0 0 300 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ciclo de estados ARCHI">
+    ${ring}${dots}${labels}
+    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#7A856E" letter-spacing="1">CICLO</text>
+    <text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#7A856E" letter-spacing="1">ARCHI</text>
+  </svg>`;
+}
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+function renderResult(){
+  const r=lastResult;
+  const c=document.getElementById('resultContent');
+  document.getElementById('resultEmpty').classList.toggle('hidden', !!r);
+  c.classList.toggle('hidden', !r);
+  if(!r) return;
+  const sp=currentSpecies();
+  const observed = collectObserved();
+  const st = stTr(r.stateKey);
+  const stg = stageTr(r.stageName);
+  const lkR=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
+  c.innerHTML = `
+    <div class="rcard">
+      <div class="rcard-top" style="background:linear-gradient(140deg, ${r.st.hex}, ${shade(r.st.hex,-18)})">
+        <div class="stage-tag">${r.stageName!=='—'? t('r_stage')+' · '+stg : t('r_diag')}</div>
+        <div class="rcode">${esc(r.code)}</div>
+        <div class="rname">${esc(st.name)}</div>
+        <div class="rsub">${esc(sp.n)}${sp.sci&&sp.sci!=='—'?' · <i>'+esc(sp.sci)+'</i>':''}</div>
+      </div>
+      <div class="rcard-body">
+        ${(r.stateKey!=='muerto'&&r.stateKey!=='colonia')?`<div class="cycle-wrap">${cycleSVG(r.stateKey==='senescente'?'sano':r.stateKey)}</div>`:''}
+        <div class="rblock"><h3>${t('r_def')}</h3><p>${lkR(esc(st.def))}</p></div>
+        <div class="rblock"><h3>${t('r_evol')}</h3><p>${lkR(esc(st.evol))}</p></div>
+        <div class="rblock"><h3>${t('r_rec')}</h3><ul>${st.rec.map(x=>`<li>${lkR(esc(x))}</li>`).join('')}</ul></div>
+        ${observed.length?`<div class="rblock"><h3>${t('r_obs')}</h3><dl class="kv">${observed.map(o=>`<dt>${esc(o[0])}</dt><dd>${esc(o[1])}</dd>`).join('')}</dl></div>`:''}
+        <div class="rblock"><h3>${t('r_via')}</h3><p>${r.viaKey? (t('via_key')+' — '+esc(r.viaKey)+(r.keyKind==='condensada'?' '+t('via_cond'):'')) : t('via_schema')}</p></div>
+      </div>
+    </div>
+
+    ${sp.nk?`<p class="note" style="border-left-color:var(--gold)"><b>${t('nonkey_warn')}</b> ${esc(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
+    <div class="actions-row">
+      <button class="btn dark" id="pdfBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+        ${t('btn_pdf')}
+      </button>
+      <button class="btn ghost" id="wordBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l1.5 5 1.5-4 1.5 4 1.5-5"/></svg>
+        ${t('btn_word')}
+      </button>
+      <button class="btn ghost" id="saveBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        ${t('btn_save')}
+      </button>
+    </div>
+    <p class="note warn">${t('safety_note')}</p>
+  `;
+  document.getElementById('pdfBtn').onclick=generatePDF;
+  document.getElementById('wordBtn').onclick=wordExport;
+  document.getElementById('saveBtn').onclick=saveAssessment;
+  c.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
+}
+
+function collectObserved(){
+  const map=[
+    ['forma','Forma', QOPTS.forma],
+    ['contorno','Contorno', currentSpecies().t==='conifere'?QOPTS.contorno_conifere:QOPTS.contorno_feuillu],
+    ['fourches','Horquillas maestras', QOPTS.fourches],
+    ['branchesVert','Ramas cima verticales', QOPTS.branchesVert],
+    ['arcures','Arcures', QOPTS.arcures],
+    ['desviacion','Desviación/mort. anormal', QOPTS.desviacion],
+    ['ramif','Ramificación', QOPTS.ramif],
+    ['suppl','Suppléants', QOPTS.suppl],
+    ['estructura','Organización suppléants', QOPTS.estructura],
+    ['compartim','Compartimentación', QOPTS.compartim],
+  ];
+  const out=[];
+  map.forEach(([k,lab,opts])=>{
+    if(ANS[k]!=null){
+      const o=opts.find(x=>x.v===ANS[k]);
+      if(o) out.push([lab, o.l + (o.s?' ('+o.s+')':'')]);
+    }
+  });
+  return out;
+}
+
+/* utilidad: oscurecer/aclarar hex */
+function shade(hex,p){
+  const n=parseInt(hex.slice(1),16);
+  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=Math.max(0,Math.min(255,r+p)); g=Math.max(0,Math.min(255,g+p)); b=Math.max(0,Math.min(255,b+p));
+  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
+}
+
+/* ============================================================
+   RENDER — biblioteca DMA, principios, refs
+   ============================================================ */
+function renderDMA(filter=''){
+  const cont=document.getElementById('dmaList'); cont.innerHTML='';
+  const f=filter.trim().toLowerCase();
+  const trIt=(typeof dmaTr==='function')?dmaTr:(x=>x);
+  const trZone=(typeof dmaZone==='function')?dmaZone:(z=>z);
+  const stg=(typeof stageTr==='function')?stageTr:(x=>x);
+  const stS=(typeof stTr==='function')?stTr:(k=>STATES[k]);
+  DMA.forEach(group=>{
+    const trItems=group.items.map(it=>({raw:it, tr:trIt(it)}));
+    const items=trItems.filter(o=> !f || ((o.tr.n+o.raw.fr+o.tr.d+o.raw.n).toLowerCase().includes(f)));
+    if(!items.length) return;
+    const h=document.createElement('div'); h.className='dma-group-h'; h.textContent=trZone(group.zone); cont.appendChild(h);
+    items.forEach(o=>{
+      const it=o.raw, tit=o.tr;
+      const tags = it.stages.map(s=>{
+        const isP = it.physio;
+        const col = isP ? (STATES[s]?STATES[s].hex:'#2E7D46') : '#2E7D46';
+        const name = isP ? (stS(s)?stS(s).name:s) : (STAGES[s]?stg(STAGES[s].name):s);
+        return `<span class="tag" style="background:${col}1f; color:${shade(col,-30)}">${name}</span>`;
+      }).join('');
+      const d=document.createElement('details'); d.className='dma';
+      const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
+      d.innerHTML=`
+        <summary>
+          <span class="dot" style="background:${it.c}"></span>
+          <span class="dma-t"><b>${tit.n}</b><span>${it.fr}</span></span>
+          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="dma-body">
+          <p>${lk(tit.d)}</p>
+          <div class="dma-bon">${lk(tit.b)}</div>
+          <div class="dma-tags">${tags}</div>
+        </div>`;
+      cont.appendChild(d);
+    });
+  });
+  cont.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); e.preventDefault(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
+  if(!cont.children.length) cont.innerHTML='<p class="muted" style="font-size:13px; text-align:center; padding:20px">'+((typeof t==='function')?t('no_match'):'Sin coincidencias.')+'</p>';
+}
+
+function renderStatic(){
+  const P = (typeof principleItems==='function')?principleItems():PRINCIPLES;
+  document.getElementById('principlesList').innerHTML = P.map(p=>
+    `<div class="principle"><div class="pn">${p[0]}</div><div><b>${p[1]}</b><span>${p[2]}</span></div></div>`).join('');
+  document.getElementById('refsList').innerHTML = REFS.map(r=>`<li>${r}</li>`).join('');
+}
+
+/* ============================================================
+   ESPECIES select
+   ============================================================ */
+function renderSpecies(){
+  const sel=document.getElementById('f-especie'); sel.innerHTML='';
+  SPECIES.forEach(grp=>{
+    const og=document.createElement('optgroup'); og.label=grp.g;
+    grp.items.forEach(it=>{
+      const o=document.createElement('option'); o.value=it.sci+'|'+it.n;
+      o.textContent= it.sci&&it.sci!=='—' ? `${it.n} · ${it.sci}` : it.n;
+      og.appendChild(o);
+    });
+    sel.appendChild(og);
+  });
+  sel.onchange=()=>{ refreshContornoOpts(); ANS.contorno=null; onAnswer(); refreshSpeciesContext(); };
+}
+
+/* ============================================================
+   NAVEGACIÓN
+   ============================================================ */
+function go(view){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  const el=document.getElementById('view-'+view); if(el) el.classList.add('active');
+  const HUBVIEWS=['about','guide','gloss','models','nonkey','data','resources'];
+  const activeTab = HUBVIEWS.indexOf(view)>=0 ? 'more' : view;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===activeTab));
+  if(typeof hideGloss==='function') hideGloss();
+  if(view==='data' && typeof renderDataStats==='function') renderDataStats();
+  if(view==='resources' && typeof renderResources==='function') renderResources();
+  window.scrollTo({top:0,behavior:'instant'});
+}
+document.querySelectorAll('.tab').forEach(t=> t.onclick=()=>go(t.dataset.view));
+
+document.getElementById('diagBtn').onclick=()=>{
+  if(ANS.vivo==null){ toast('Indique al menos si el árbol está vivo'); return; }
+  lastResult=computeDiagnosis();
+  renderResult();
+  go('result');
+};
+document.getElementById('pvGo').onclick=()=>{
+  lastResult=computeDiagnosis(); renderResult(); go('result');
+};
+
+document.getElementById('newBtn').onclick=()=>{
+  if(!confirm('¿Iniciar una nueva evaluación? Se borrarán las respuestas actuales.')) return;
+  for(const k in ANS) delete ANS[k];
+  fotoList=[]; lastGeo=null; editingId=null; lastResult=null;
+  document.querySelectorAll('input,textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
+  renderFotoGallery();
+  setToday();
+  renderAllChips(); onAnswer(); renderResult();
+  go('eval'); toast('Nueva evaluación');
+};
+
+/* ============================================================
+   GPS, foto, fecha
+   ============================================================ */
+document.getElementById('gpsBtn').onclick=()=>{
+  if(!navigator.geolocation){ toast('Geolocalización no disponible'); return; }
+  toast('Obteniendo posición…');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude,longitude}=pos.coords;
+    lastGeo={lat:latitude, lon:longitude};
+    const f=document.getElementById('f-local');
+    const coords=`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
+    f.value = f.value ? f.value+' ('+coords+')' : coords;
+    toast('Coordenadas añadidas');
+  }, ()=> toast('No se pudo obtener la ubicación'), {enableHighAccuracy:true, timeout:8000});
+};
+
+document.getElementById('f-foto').onchange=e=>{
+  const files=Array.from(e.target.files||[]); if(!files.length) return;
+  files.forEach(file=>{
+    if(fotoList.length>=FOTO_MAX) return;
+    const reader=new FileReader();
+    reader.onload=ev=>{
+      const img=new Image();
+      img.onload=()=>{
+        if(fotoList.length>=FOTO_MAX){ toast('Máximo '+FOTO_MAX+' fotos'); return; }
+        const max=900, sc=Math.min(1,max/Math.max(img.width,img.height));
+        const cv=document.createElement('canvas');
+        cv.width=img.width*sc; cv.height=img.height*sc;
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        fotoList.push(cv.toDataURL('image/jpeg',0.72));
+        renderFotoGallery();
+      };
+      img.src=ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+  e.target.value=null;
+};
+
+function setToday(){
+  const d=new Date();
+  document.getElementById('f-fecha').value=d.toISOString().slice(0,10);
+}
+
+/* ============================================================
+   ALMACENAMIENTO (localStorage, con degradación segura)
+   ============================================================ */
+const LSKEY='archi_evals_v1';
+function getStore(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||'[]'); }catch(e){ return []; } }
+function setStore(a){ try{ localStorage.setItem(LSKEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
+
+function saveAssessment(){
+  if(!lastResult){ return; }
+  const sp=currentSpecies();
+  const localTxt=document.getElementById('f-local').value||'';
+  let geo=lastGeo;
+  if(!geo){ const m=localTxt.match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); if(m) geo={lat:parseFloat(m[1]),lon:parseFloat(m[2])}; }
+  const rec={
+    id: editingId || Date.now(),
+    code:lastResult.code, hex:lastResult.st.hex, name:lastResult.st.name, stage:lastResult.stageName,
+    stateKey:lastResult.stateKey,
+    especie:sp.n, etiqueta:document.getElementById('f-etiqueta').value||'',
+    local:localTxt,
+    fecha:document.getElementById('f-fecha').value||'',
+    geo: geo||null,
+    fotos: fotoList.slice(), foto: fotoList[0]||'',
+  };
+  const write=(fotos)=>{
+    let arr=getStore().filter(x=>x.id!==rec.id);   // si es edición, sustituye
+    arr.unshift(fotos?rec:Object.assign({},rec,{fotos:[],foto:''}));
+    return setStore(arr.slice(0,50));
+  };
+  if(write(true)){ editingId=null; toast(t('t_saved')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder(); return; }
+  if(write(false)){ editingId=null; toast(t('t_nospace')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder(); }
+  else toast(t('t_nosave'));
+}
+
+function generateBatchPDF(){
+  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
+  const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
+  if(!recs.length){ toast(t('batch_none')); return; }
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210, M=16; const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  recs.forEach((r,idx)=>{
+    if(idx>0) doc.addPage();
+    let y=16;
+    const stk=recState(r); const s=stTr(stk)||{name:r.name,hex:r.hex,def:'',evol:'',rec:[]};
+    const col=s.hex||r.hex||'#46543F'; const [cr,cg,cb]=hexToRgb(col);
+    doc.setFillColor(22,34,26); doc.rect(0,0,W,26,'F');
+    doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(15); doc.text('ARCHI · '+(r.code||''), M, 13);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(157,185,159);
+    doc.text((r.especie||'')+(r.etiqueta?' · '+r.etiqueta:''), M, 20);
+    doc.setFontSize(7.5); doc.setTextColor(150,158,140); doc.text((idx+1)+' / '+recs.length, W-M, 20, {align:'right'});
+    y=34;
+    doc.setFillColor(cr,cg,cb); doc.roundedRect(M,y,W-2*M,16,2,2,'F');
+    doc.setTextColor(255,255,255); doc.setFont('times','bold'); doc.setFontSize(14); doc.text(String(s.name||r.name||''), M+5, y+10);
+    doc.setFont('helvetica','normal'); doc.setFontSize(9);
+    if(r.stage&&r.stage!=='—') doc.text(t('r_stage')+': '+stageTr(r.stage), W-M-5, y+10, {align:'right'});
+    y+=22;
+    const para=(hh,txt)=>{ if(!txt)return; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(hh.toUpperCase(),M,y); y+=4.5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40); doc.splitTextToSize(txt,W-2*M).forEach(l=>{doc.text(l,M,y);y+=4.8;}); y+=3; };
+    para(t('r_def'), s.def); para(t('r_evol'), s.evol);
+    if(s.rec&&s.rec.length){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(t('r_rec').toUpperCase(),M,y); y+=4.5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40); s.rec.forEach(x=>{ doc.splitTextToSize('•  '+x, W-2*M).forEach(l=>{doc.text(l,M,y);y+=4.8;}); }); y+=3; }
+    doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
+    [['Localización',r.local],['Fecha',r.fecha]].filter(x=>x[1]).forEach(f=>{ doc.setFontSize(9.5); doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', M, y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.text(String(f[1]), M+35, y); y+=6; });
+    const fl=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
+    if(fl.length){ y+=2; const cw=(W-2*M-4)/2; let c2=0, rowH=0; fl.slice(0,4).forEach(f=>{ try{ const pr=doc.getImageProperties(f); const ih=Math.min(46,cw*pr.height/pr.width); const iw=ih*pr.width/pr.height; if(y+ih>272)return; const x=M+c2*(cw+4); doc.addImage(f,'JPEG',x,y,Math.min(cw,iw),ih); rowH=Math.max(rowH,ih); c2++; if(c2===2){c2=0;y+=rowH+4;rowH=0;} }catch(e){} }); if(c2===1)y+=rowH+4; }
+    doc.setFontSize(6.6); doc.setTextColor(150,158,140);
+    doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 292);
+  });
+  doc.save('ARCHI_informes_'+new Date().toISOString().slice(0,10)+'.pdf');
+  toast(t('t_word').replace('Word','PDF'));
+}
+function generateInventoryPDF(){
+  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
+  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210, M=16; let y=16;
+  const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
+  const st=inventoryStats(recs);
+  const fa=(typeof histFilterActive==='function')?histFilterActive():'';
+  const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  doc.setFillColor(22,34,26); doc.rect(0,0,W,30,'F');
+  doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(17);
+  doc.text('ARCHI · '+t('inv_pdf_title'), M, 14);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(157,185,159);
+  doc.text('Sylvestris Environmental Solutions · '+new Date().toLocaleDateString(), M, 21);
+  doc.setFontSize(8); doc.text(t('inv_total_line').replace('{n}', st.total), M, 26.5);
+  y=42;
+  if(fa){ doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text('Filtros: '+fa, M, y); y+=7; }
+  const drawPie=(cx,cy,r,slices)=>{
+    const total=slices.reduce((s,x)=>s+x.value,0)||1;
+    let a0=-Math.PI/2;
+    slices.forEach(sl=>{
+      const a1=a0+(sl.value/total)*2*Math.PI;
+      const [rr,gg,bb]=sl.color; doc.setFillColor(rr,gg,bb);
+      const steps=Math.max(2,Math.ceil((a1-a0)/(Math.PI/24)));
+      for(let i=0;i<steps;i++){
+        const t0=a0+(a1-a0)*i/steps, t1=a0+(a1-a0)*(i+1)/steps;
+        doc.triangle(cx,cy, cx+r*Math.cos(t0),cy+r*Math.sin(t0), cx+r*Math.cos(t1),cy+r*Math.sin(t1), 'F');
+      }
+      a0=a1;
+    });
+    doc.setDrawColor(255,255,255); doc.setLineWidth(.4); doc.circle(cx,cy,r,'S'); doc.setLineWidth(.2);
+  };
+  const stateSlices=Object.keys(st.byState).sort((a,b)=>st.byState[b]-st.byState[a]).map(k=>{ const s=stTr(k); return {value:st.byState[k], color:s&&s.hex?hexToRgb(s.hex):[70,84,63]}; });
+  if(stateSlices.length){ drawPie(M+18, y+16, 15, stateSlices); y+=38; }
+
+  const table=(title, obj, nameFn, colorFn)=>{
+    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(120,133,110);
+    doc.text(title.toUpperCase(), M, y); y+=6;
+    const keys=Object.keys(obj).sort((a,b)=>obj[b]-obj[a]);
+    const max=Math.max(1,...keys.map(k=>obj[k]));
+    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
+    keys.forEach(k=>{
+      const col=colorFn?colorFn(k):[70,84,63]; const [r,g,b]=col;
+      doc.setFillColor(r,g,b); doc.roundedRect(M,y-3.4,4,4,.6,.6,'F');
+      doc.setTextColor(40,50,40); doc.text(nameFn(k), M+7, y);
+      const bw=90*(obj[k]/max);
+      doc.setFillColor(r,g,b); doc.roundedRect(M+80,y-3.2,bw,3.6,.8,.8,'F');
+      doc.setTextColor(40,50,40); doc.setFont('helvetica','bold'); doc.text(String(obj[k]), M+80+bw+3, y); doc.setFont('helvetica','normal');
+      y+=7.5;
+    });
+    y+=5;
+  };
+  table(t('inv_col_state'), st.byState, k=>{ const s=stTr(k); return (s&&s.name)||k; }, k=>{ const s=stTr(k); return s&&s.hex?hexToRgb(s.hex):[70,84,63]; });
+  table(t('inv_col_stage'), st.byStage, k=> (typeof stageTr==='function'?stageTr(k):k), null);
+  // nota de seguridad
+  const sn=t('safety_note'); const wl=doc.splitTextToSize(sn, W-2*M-8); const bh=wl.length*4.3+8;
+  doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
+  doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.6); doc.setTextColor(120,90,20);
+  let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.3; }); y+=bh+8;
+  doc.setFontSize(7); doc.setTextColor(150,158,140);
+  doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 290);
+  doc.save('ARCHI_inventario_'+new Date().toISOString().slice(0,10)+'.pdf');
+  toast(t('t_word').replace('Word','PDF'));
+}
+
+function currentHistFilter(){
+  const g=id=>{ const e=document.getElementById(id); return e?e.value:''; };
+  return { q:(g('histSearch')||'').trim().toLowerCase(), state:g('histState'), from:g('histFrom'), to:g('histTo') };
+}
+function filteredRecords(){
+  const f=currentHistFilter();
+  return getStore().filter(r=>{
+    const okS = !f.state || recState(r)===f.state;
+    const okFrom = !f.from || (r.fecha && r.fecha>=f.from);
+    const okTo = !f.to || (r.fecha && r.fecha<=f.to);
+    const hay=(r.especie+' '+(r.etiqueta||'')+' '+(r.local||'')+' '+(r.name||'')+' '+(r.fecha||'')).toLowerCase();
+    return okS && okFrom && okTo && (!f.q || hay.indexOf(f.q)>=0);
+  });
+}
+function histFilterActive(){
+  const f=currentHistFilter(); const parts=[];
+  if(f.q) parts.push('«'+f.q+'»');
+  if(f.state){ const s=stTr(f.state); parts.push((s&&s.name)||f.state); }
+  if(f.from||f.to) parts.push((f.from||'…')+' → '+(f.to||'…'));
+  return parts.join(' · ');
+}
+
+/* ---- comparar dos árboles ---- */
+function treeGroups(){
+  const g={}, order=[];
+  getStore().forEach(r=>{ const k=(r.etiqueta||'').trim(); if(!k) return; if(!g[k]){g[k]=[];order.push(k);} g[k].push(r); });
+  return {g, order};
+}
+function openCompare(){ populateCompareSelects(); document.getElementById('cmpSheet').classList.remove('hidden'); document.body.style.overflow='hidden'; renderCompare(); }
+function closeCompare(){ document.getElementById('cmpSheet').classList.add('hidden'); document.body.style.overflow=''; }
+function populateCompareSelects(){
+  const {order}=treeGroups();
+  const opts='<option value="">—</option>'+order.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
+  ['cmpA','cmpB'].forEach((id,i)=>{ const s=document.getElementById(id); if(!s) return; const cur=s.value; s.innerHTML=opts; s.value=cur||(order[i]||''); });
+}
+function cmpCard(etq){
+  if(!etq) return `<div class="cmp-col cmp-empty">—</div>`;
+  const {g}=treeGroups();
+  const recs=(g[etq]||[]).slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.id||0)-(b.id||0));
+  if(!recs.length) return `<div class="cmp-col cmp-empty">—</div>`;
+  const last=recs[recs.length-1]; const s=stTr(recState(last)); const col=(s&&s.hex)||last.hex||'#46543F';
+  const time=recs.map(r=>`<div class="ht-node"><span class="ht-date">${esc(r.fecha||'—')}</span><span class="ht-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span></div>`).join('<span class="ht-sep">→</span>');
+  const cyc=recs.filter(r=>['sano','estresado','resiliente','descenso','irreversible','repli'].indexOf(recState(r))>=0);
+  const traj=(cyc.length>=2 && typeof trajectorySVG==='function')?`<div class="hg-traj">${trajectorySVG(recs)}</div>`:'';
+  return `<div class="cmp-col">
+    <div class="cmp-head" style="background:${col}"><b>${esc(etq)}</b><span>${esc(recs[0].especie)}</span></div>
+    <div class="cmp-last"><span class="hist-code" style="background:${col}">${esc(last.code)}</span> <span>${esc((s&&s.name)||last.name)}${last.stage&&last.stage!=='—'?' · '+esc(stageTr(last.stage)):''}</span></div>
+    <div class="cmp-n">${recs.length} · ${esc(last.fecha||'')}</div>
+    <div class="hg-time">${time}</div>
+    ${traj}
+  </div>`;
+}
+function renderCompare(){
+  const gv=id=>{ const e=document.getElementById(id); return e?e.value:''; };
+  const out=document.getElementById('cmpResult'); if(!out) return;
+  const a=gv('cmpA'), b=gv('cmpB');
+  if(!a && !b){ out.innerHTML='<p class="muted" style="text-align:center;font-size:13px;padding:14px">'+t('compare_pick')+'</p>'; return; }
+  out.innerHTML=`<div class="cmp-grid">${cmpCard(a)}${cmpCard(b)}</div>`;
+}
+function renderInventory(){
+  const el=document.getElementById('invSummary'); if(!el||typeof inventoryStats!=='function') return;
+  const st=inventoryStats(filteredRecords());
+  if(!st.total){ el.innerHTML=''; return; }
+  const chips=Object.keys(st.byState).sort((a,b)=>st.byState[b]-st.byState[a]).map(k=>{
+    const s=stTr(k); const col=(s&&s.hex)||'#46543F'; const nm=(s&&s.name)||k;
+    return `<span class="inv-chip" style="background:${col}22;color:${shade(col,-34)};border:1px solid ${col}66"><b>${st.byState[k]}</b> ${nm}</span>`;
+  }).join('');
+  const fa=histFilterActive();
+  el.innerHTML=`<div class="inv-total"><b>${st.total}</b> ${t('inv_total')}${fa?` <span class="inv-filter">· ${esc(fa)}</span>`:''}</div><div class="inv-chips">${chips}</div>`;
+}
+function populateStateFilter(){
+  const sel=document.getElementById('histState'); if(!sel) return;
+  const cur=sel.value;
+  const states=['sano','estresado','resiliente','descenso','repli','irreversible','senescente','muerto','colonia'];
+  sel.innerHTML=`<option value="">${t('all_states')}</option>`+states.map(k=>{ const s=stTr(k); return `<option value="${k}">${(s&&s.name)||k}</option>`; }).join('');
+  sel.value=cur;
+}
+function renderHistory(){
+  const cont=document.getElementById('histList'); const all=getStore();
+  const T_=(typeof t==='function')?t:(k=>k);
+  const sgt=(typeof stageTr==='function')?stageTr:(x=>x);
+  renderInventory(); populateStateFilter();
+  if(!all.length){ cont.innerHTML='<p class="muted" style="font-size:13px">'+T_('hist_empty')+'</p>'; return; }
+  const arr=filteredRecords();
+  if(!arr.length){ cont.innerHTML='<p class="muted" style="font-size:13px; text-align:center; padding:16px">'+T_('no_match')+'</p>'; return; }
+  const groups={}, order=[];
+  arr.forEach(r=>{ const k=(r.etiqueta||'').trim()||'\u0000'; if(!groups[k]){groups[k]=[];order.push(k);} groups[k].push(r); });
+  const itemHTML=r=>{
+    const first=(r.fotos&&r.fotos[0])||r.foto;
+    const nfotos=(r.fotos&&r.fotos.length)||(r.foto?1:0);
+    const thumb = first ? `<div class="hist-thumb"><img src="${first}" alt="">${nfotos>1?`<span class="hist-nfoto">${nfotos}</span>`:''}</div>` : '';
+    return `<div class="hist-item">
+      ${thumb}
+      <span class="hist-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span>
+      <div class="hist-meta">
+        <b>${esc(r.especie)}</b>
+        <span>${esc(r.name)}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}${r.local?' · '+esc(r.local):''}</span>
+      </div>
+      <button class="hist-reopen" data-id="${r.id}" aria-label="Reabrir">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/></svg>
+      </button>
+      <button class="hist-del" data-id="${r.id}" aria-label="Eliminar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      </button>
+    </div>`;
+  };
+  let html='';
+  order.forEach(k=>{
+    const recs=groups[k].slice().sort((a,b)=>(b.id||0)-(a.id||0));
+    const tagged=k!=='\u0000';
+    const title = tagged ? esc(k) : T_('untagged');
+    html+=`<div class="hist-group"><div class="hg-h"><b>${title}</b><span>${esc(recs[0].especie)} · ${recs.length}</span></div>`;
+    if(tagged && recs.length>=2){
+      const chron=recs.slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.id||0)-(b.id||0));
+      html+=`<div class="hg-time"><span class="ht-lbl">${T_('timeline')}</span>`+chron.map(r=>
+        `<div class="ht-node"><span class="ht-date">${esc(r.fecha||'—')}</span><span class="ht-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span></div>`
+      ).join('<span class="ht-sep">→</span>')+`</div>`;
+      const cyc=chron.filter(r=>['sano','estresado','resiliente','descenso','irreversible','repli'].indexOf(recState(r))>=0);
+      if(cyc.length>=2 && typeof trajectorySVG==='function'){
+        html+=`<div class="hg-traj">${trajectorySVG(chron)}</div>`;
+      }
+    }
+    recs.forEach(r=>{ html+=itemHTML(r); });
+    html+='</div>';
+  });
+  cont.innerHTML=html;
+  cont.querySelectorAll('.hist-del').forEach(b=>{ b.onclick=()=>{ const id=Number(b.dataset.id); setStore(getStore().filter(x=>x.id!==id)); renderHistory(); }; });
+  cont.querySelectorAll('.hist-reopen').forEach(b=>{ b.onclick=()=>reopenRecord(Number(b.dataset.id)); });
+}
+
+/* ============================================================
+   PDF
+   ============================================================ */
+function generatePDF(){
+  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
+  const {jsPDF}=window.jspdf;
+  const doc=new jsPDF({unit:'mm',format:'a4'});
+  const W=210, M=16; let y=0;
+  const r=lastResult, sp=currentSpecies();
+  const _pt={
+    es:{title:'Valoración de vitalidad arbórea',route_k:'clave dicotómica',route_s:'esquematización (imágenes nº 1 + nº 2)',sheet:'FICHA DEL ÁRBOL',obs:'Observaciones',dendro:'DENDROMARCADORES OBSERVADOS',via:'Diagnóstico obtenido mediante: ',lbl:['Etiqueta / nº','Localización','Perímetro (cm)','Altura (m)','Evaluador/a','Fecha']},
+    en:{title:'Tree vitality assessment',route_k:'dichotomous key',route_s:'schematisation (images no. 1 + no. 2)',sheet:'TREE RECORD',obs:'Field notes',dendro:'OBSERVED DENDROMARKERS',via:'Diagnosis obtained via: ',lbl:['Tag / no.','Location','Girth (cm)','Height (m)','Assessor','Date']},
+    fr:{title:"Évaluation de la vitalité de l'arbre",route_k:'clé dichotomique',route_s:'schématisation (images n° 1 + n° 2)',sheet:"FICHE DE L'ARBRE",obs:'Observations',dendro:'DENDROMARQUEURS OBSERVÉS',via:'Diagnostic obtenu par : ',lbl:['Étiquette / n°','Localisation','Circonférence (cm)','Hauteur (m)','Évaluateur','Date']},
+    de:{title:'Bewertung der Baumvitalität',route_k:'dichotomer Schlüssel',route_s:'Schematisierung (Bild Nr. 1 + Nr. 2)',sheet:'BAUMPROTOKOLL',obs:'Beobachtungen',dendro:'BEOBACHTETE DENDROMARKER',via:'Diagnose ermittelt über: ',lbl:['Etikett / Nr.','Standort','Umfang (cm)','Höhe (m)','Bearbeiter','Datum']},
+  };
+  const PT=_pt[(typeof LANG!=='undefined')?LANG:'es']||_pt.es;
+  const _st=(typeof stTr==='function')?stTr(r.stateKey):r.st;
+  const _stg=(typeof stageTr==='function')?stageTr(r.stageName):r.stageName;
+  const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const [cr,cg,cb]=hexToRgb(r.st.hex);
+
+  // cabecera
+  doc.setFillColor(22,34,26); doc.rect(0,0,W,30,'F');
+  doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(18);
+  doc.text(PT.title, M, 14);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(157,185,159);
+  doc.text('Método ARCHI (Drénou, CNPF-IDF) · '+(r.viaKey?PT.route_k:PT.route_s), M, 21);
+  doc.setFontSize(8); doc.text('Sylvestris Environmental Solutions · módulo de campo', M, 26.5);
+  y=38;
+
+  // bloque resultado
+  doc.setFillColor(cr,cg,cb); doc.roundedRect(M,y,W-2*M,30,3,3,'F');
+  doc.setTextColor(255,255,255);
+  doc.setFont('courier','bold'); doc.setFontSize(30); doc.text(r.code, M+8, y+20);
+  doc.setFont('times','bold'); doc.setFontSize(17); doc.text(_st.name, M+42, y+15);
+  doc.setFont('helvetica','normal'); doc.setFontSize(10);
+  doc.text((r.stageName!=='—'?(t('r_stage')+': '+_stg+'  ·  '):'')+sp.n, M+42, y+22);
+  if(sp.sci&&sp.sci!=='—'){ doc.setFont('times','italic'); doc.setFontSize(9.5); doc.text(sp.sci, M+42, y+27.5); }
+  y+=38;
+
+  // vía de diagnóstico (clave) y aviso de especie no contemplada
+  if(r.viaKey){
+    doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(90,103,80);
+    doc.text(PT.via+r.viaKey, M, y); y+=6;
+  }
+  if(sp.nk){
+    doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
+    const wtxt='AVISO — Especie no contemplada por una clave ARCHI específica. Diagnóstico realizado por esquematización general. Vía/especie-tipo orientativa: '+(sp.nkAnalog||'esquematización')+'. Interprétese con cautela.';
+    const wl=doc.splitTextToSize(wtxt, W-2*M-8);
+    const bh=wl.length*4.2+8;
+    doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.2); doc.setTextColor(120,90,20);
+    let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.2; });
+    y+=bh+5;
+  }
+
+  doc.setTextColor(30,40,30);
+  const para=(title,text)=>{
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
+    doc.text(title.toUpperCase(), M, y); y+=4.5;
+    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40);
+    const lines=doc.splitTextToSize(text, W-2*M);
+    lines.forEach(l=>{ checkY(40); doc.text(l,M,y); y+=5; });
+    y+=3.5;
+  };
+  function checkY(margin){ if(y>297-margin){ doc.addPage(); y=20; } }
+
+  para(t('r_def'), _st.def);
+  para(t('r_evol'), _st.evol);
+
+  // orientaciones (lista)
+  doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
+  doc.text(t('r_rec').toUpperCase(), M, y); y+=4.5;
+  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40);
+  _st.rec.forEach(rec=>{
+    const lines=doc.splitTextToSize('•  '+rec, W-2*M-2);
+    lines.forEach((l,i)=>{ checkY(40); doc.text(l, M+(i?3:0), y); y+=5; });
+  });
+  y+=4;
+
+  // ficha del árbol
+  checkY(60);
+  doc.setDrawColor(203,211,191); doc.setLineWidth(.3); doc.line(M,y,W-M,y); y+=6;
+  doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
+  doc.text(PT.sheet, M, y); y+=5.5;
+  const val=id=>document.getElementById(id).value||'—';
+  const fields=[
+    [PT.lbl[0], val('f-etiqueta')],[PT.lbl[1], val('f-local')],
+    [PT.lbl[2], val('f-perim')],[PT.lbl[3], val('f-altura')],
+    [PT.lbl[4], val('f-evaluador')],[PT.lbl[5], val('f-fecha')],
+  ];
+  doc.setFontSize(9.5);
+  fields.forEach((f,i)=>{
+    const col = i%2; const x=M+col*((W-2*M)/2);
+    if(col===0 && i>0) {}
+    doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', x, y);
+    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
+    const tw=doc.getTextWidth(f[0]+': ');
+    doc.text(String(f[1]).slice(0,32), x+tw+1, y);
+    if(col===1) y+=5.5;
+  });
+  if(fields.length%2) y+=5.5;
+  const obs=val('f-obs');
+  if(obs!=='—'){
+    y+=1; doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(PT.obs+':', M, y); y+=5;
+    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
+    doc.splitTextToSize(obs, W-2*M).forEach(l=>{ checkY(30); doc.text(l,M,y); y+=5; });
+  }
+  y+=3;
+
+  // observaciones registradas (DMA)
+  const observed=collectObserved();
+  if(observed.length){
+    checkY(50);
+    doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
+    doc.text(PT.dendro, M, y); y+=5.5;
+    doc.setFontSize(9.5);
+    observed.forEach(o=>{
+      checkY(30);
+      doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(o[0]+':', M, y);
+      doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
+      const tw=doc.getTextWidth(o[0]+': ');
+      const lines=doc.splitTextToSize(o[1], W-2*M-tw);
+      doc.text(lines[0]||'', M+tw+1, y); y+=5.2;
+      for(let i=1;i<lines.length;i++){ checkY(30); doc.text(lines[i], M+tw+1, y); y+=5.2; }
+    });
+    y+=3;
+  }
+
+  // fotos
+  const _fotos=(typeof fotoList!=='undefined'&&fotoList.length)?fotoList:[];
+  if(_fotos.length){
+    checkY(70);
+    doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
+    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
+    doc.text((typeof PT!=='undefined'?'':'')+'FOTOGRAFÍAS ('+_fotos.length+')', M, y); y+=5;
+    const gap=4, cw=(W-2*M-gap)/2;
+    let col=0, rowH=0;
+    _fotos.forEach(f=>{
+      try{
+        const props=doc.getImageProperties(f);
+        const ih=Math.min(60, cw*props.height/props.width);
+        const iw=ih*props.width/props.height;
+        if(col===0) checkY(ih+8);
+        const x=M+col*(cw+gap);
+        doc.addImage(f,'JPEG', x, y, Math.min(cw,iw), ih);
+        rowH=Math.max(rowH,ih);
+        col++; if(col===2){ col=0; y+=rowH+gap; rowH=0; }
+      }catch(e){}
+    });
+    if(col===1){ y+=rowH+gap; }
+    y+=2;
+  }
+
+  // referencias
+  doc.addPage(); y=20;
+  // nota de seguridad (destacada, traducida)
+  checkY(30);
+  { const sn=(typeof t==='function')?t('safety_note'):'';
+    const wl=doc.splitTextToSize(sn, W-2*M-8);
+    const bh=wl.length*4.3+8;
+    doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
+    doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.6); doc.setTextColor(120,90,20);
+    let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.3; });
+    y+=bh+7;
+  }
+
+  doc.setFont('times','bold'); doc.setFontSize(14); doc.setTextColor(22,34,26);
+  doc.text('Referencias bibliográficas', M, y); y+=8;
+  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(50,60,48);
+  REFS.forEach(ref=>{
+    const lines=doc.splitTextToSize(ref, W-2*M-3);
+    lines.forEach((l,i)=>{ checkY(20); doc.text(l, M+(i?3:0), y); y+=4.6; });
+    y+=2;
+  });
+  y+=4;
+  doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
+  doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(110,120,100);
+  const disc='Aviso: ARCHI es un método de diagnóstico visual de la vitalidad y de la reversibilidad del decaimiento; no determina las causas ni evalúa la estabilidad mecánica. Aplicable a sujetos dominantes o codominantes con buena visibilidad de la copa. Resultado dependiente de la lectura del observador; se recomienda formación ARCHI (CNPF-IDF). Método ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.';
+  doc.splitTextToSize(disc, W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4; });
+
+  // pie de página en todas
+  const pages=doc.getNumberOfPages();
+  for(let i=1;i<=pages;i++){
+    doc.setPage(i);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(150,158,140);
+    doc.text('Informe ARCHI · Sylvestris Environmental Solutions', M, 290);
+    doc.text(`${i} / ${pages}`, W-M, 290, {align:'right'});
+    doc.setFontSize(6.3); doc.setTextColor(170,176,160);
+    doc.text('App no oficial · trabaja con la metodología ARCHI (© C. Drénou / CNPF-IDF); todos los derechos reservados al autor.', M, 293.5);
+  }
+
+  const fname=`ARCHI_${r.code}_${(val('f-etiqueta')!=='—'?val('f-etiqueta'):sp.n).replace(/[^\w-]/g,'_')}.pdf`;
+  doc.save(fname);
+  toast('Informe PDF generado');
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+let toastT;
+function toast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+/* EXTRA */
 /* ============================================================
    SES · EXTRA — idioma (ES/EN/FR/DE), copia de seguridad,
    registro fotográfico, alto contraste, exportar a Word.
@@ -521,6 +1693,7 @@ function maybeBackupReminder(){
 }
 function hideBackupNote(){ const el=document.getElementById('backupNote'); if(el) el.classList.add('hidden'); }
 
+/* I18N-2 */
 /* ============================================================
    SES · I18N-2 — traducción del formulario y los chips,
    sección de MODELOS ARQUITECTURALES (esquemas originales) y
@@ -676,6 +1849,88 @@ Object.assign(T.de,{
   guide_title:"App-Anleitung", guide_sub:"Schritt-für-Schritt-Anleitung für eine vollständige Feldbewertung.", gloss_title:"ARCHI-Glossar", gloss_tab:"Glossar", models_tab:"Modelle", gloss_sub:"Schlüsselbegriffe der Methode und der Baumarchitektur.", no_match:"Keine Treffer.", safety_note:"Sicherheit: ARCHI bewertet Vitalität und Umkehrbarkeit des Verfalls, nicht die mechanische Standsicherheit oder die Ursachen. Bei Bäumen mit Schadenspotenzial (Personen oder Sachwerte) stets mit einer Risikoanalyse und einer biomechanischen Bewertung kombinieren. Ergebnis abhängig von der Ansprache des Beobachters; ARCHI-Schulung (CNPF-IDF) empfohlen.",
   nonkey_action:"Offizieller Weg: Bild Nr. 1 und Nr. 2 unten ausfüllen und \u00abPer Schematisierung berechnen\u00bb tippen.", go_schema:"Zur Schematisierung", form_conduc:"Erziehungsform", form_help:"Der ARCHI-Leitfaden gilt nur für <b>herrschende oder mitherrschende</b> Bäume mit gut sichtbarer Krone.",
 })
+
+/* ---- v16: claves de interfaz nuevas (modo oscuro, datos, recursos) ---- */
+Object.assign(T.es,{
+  badge_method:"Método ARCHI · Drénou", badge_offline:"100% offline", badge_langs:"4 idiomas",
+  set_dark:"Modo oscuro", set_open_data:"Abrir centro de datos", hist_data:"Exportar / informes",
+  hub_g_data:"Datos", hub_g_method:"Conocer el método", hub_g_about:"Información", hub_history:"Árboles guardados y seguimiento",
+  data_title:"Centro de datos", data_sub:"Copia, importar, exportar e informes",
+  data_intro:"Tus datos viven solo en este dispositivo. Haz copias, impórtalas en otro móvil y genera informes y archivos para SIG.",
+  data_stat_trees:"árboles", data_stat_tags:"etiquetas", data_stat_photos:"fotos",
+  data_foot:"Los informes y los resúmenes respetan los filtros activos del Historial (búsqueda, estado y fechas).",
+  dg_backup:"Copia de seguridad", dg_exports:"Exportar datos", dg_reports:"Informes",
+  dc_share:"Enviar por WhatsApp, correo o nube (recomendado)", dc_export:"Descarga un archivo con todo tu historial",
+  dc_import:"Restaura o combina datos desde un archivo JSON", dc_csv:"Tabla para Excel / hoja de cálculo",
+  dc_geojson:"Puntos para QGIS y otros SIG", dc_kml:"Puntos para Google Earth",
+  dc_invpdf:"Recuento por estado y estadio, con gráfico", dc_invcsv:"Recuentos para hoja de cálculo",
+  dc_batch:"Una ficha por árbol del filtro aplicado",
+  imp_title:"Importar copia", imp_cancel:"Cancelar", imp_confirm:"Importar y combinar",
+  imp_preview:"El archivo contiene <b>{file}</b> evaluaciones: <b>{new}</b> nuevas y <b>{dup}</b> ya presentes. Ahora tienes <b>{cur}</b>. Al combinar no se pierde nada.",
+  res_title:"Recursos oficiales", res_sub:"Guía, libro y enlaces del autor",
+  res_intro:"Documentos y enlaces del autor de la metodología y del CNPF. Esta app es una herramienta no oficial que aplica el método.",
+  res_note_html:"<b>Sobre novedades:</b> la metodología no ha cambiado desde la guía oficial de Drénou (2023), que sigue siendo la referencia. Lo más reciente es material de difusión (ficha FOREST4EU, 2024). Solo existen 8 claves oficiales; esta app no reproduce ilustraciones con derechos del autor.",
+});
+Object.assign(T.en,{
+  badge_method:"ARCHI method · Drénou", badge_offline:"100% offline", badge_langs:"4 languages",
+  set_dark:"Dark mode", set_open_data:"Open data center", hist_data:"Export / reports",
+  hub_g_data:"Data", hub_g_method:"Learn the method", hub_g_about:"Information", hub_history:"Saved trees and follow-up",
+  data_title:"Data center", data_sub:"Backup, import, export and reports",
+  data_intro:"Your data lives only on this device. Make backups, import them on another phone and generate reports and GIS files.",
+  data_stat_trees:"trees", data_stat_tags:"tags", data_stat_photos:"photos",
+  data_foot:"Reports and summaries respect the active History filters (search, state and dates).",
+  dg_backup:"Backup", dg_exports:"Export data", dg_reports:"Reports",
+  dc_share:"Send via WhatsApp, email or cloud (recommended)", dc_export:"Download a file with your whole history",
+  dc_import:"Restore or merge data from a JSON file", dc_csv:"Table for Excel / spreadsheet",
+  dc_geojson:"Points for QGIS and other GIS", dc_kml:"Points for Google Earth",
+  dc_invpdf:"Count by state and stage, with chart", dc_invcsv:"Counts for a spreadsheet",
+  dc_batch:"One sheet per tree in the applied filter",
+  imp_title:"Import backup", imp_cancel:"Cancel", imp_confirm:"Import and merge",
+  imp_preview:"The file contains <b>{file}</b> assessments: <b>{new}</b> new and <b>{dup}</b> already present. You now have <b>{cur}</b>. Merging loses nothing.",
+  res_title:"Official resources", res_sub:"Guide, book and author's links",
+  res_intro:"Documents and links from the method's author and the CNPF. This app is an unofficial tool that applies the method.",
+  res_note_html:"<b>On updates:</b> the methodology has not changed since Drénou's official guide (2023), which remains the reference. The most recent material is outreach (FOREST4EU factsheet, 2024). Only 8 official keys exist; this app does not reproduce the author's copyrighted illustrations.",
+});
+Object.assign(T.fr,{
+  badge_method:"Méthode ARCHI · Drénou", badge_offline:"100% hors ligne", badge_langs:"4 langues",
+  set_dark:"Mode sombre", set_open_data:"Ouvrir le centre de données", hist_data:"Exporter / rapports",
+  hub_g_data:"Données", hub_g_method:"Découvrir la méthode", hub_g_about:"Informations", hub_history:"Arbres enregistrés et suivi",
+  data_title:"Centre de données", data_sub:"Sauvegarde, import, export et rapports",
+  data_intro:"Vos données restent uniquement sur cet appareil. Faites des sauvegardes, importez-les sur un autre téléphone et générez rapports et fichiers SIG.",
+  data_stat_trees:"arbres", data_stat_tags:"étiquettes", data_stat_photos:"photos",
+  data_foot:"Les rapports et résumés respectent les filtres actifs de l'Historique (recherche, état et dates).",
+  dg_backup:"Sauvegarde", dg_exports:"Exporter les données", dg_reports:"Rapports",
+  dc_share:"Envoyer par WhatsApp, e-mail ou cloud (recommandé)", dc_export:"Téléchargez un fichier avec tout votre historique",
+  dc_import:"Restaurer ou fusionner depuis un fichier JSON", dc_csv:"Tableau pour Excel / tableur",
+  dc_geojson:"Points pour QGIS et autres SIG", dc_kml:"Points pour Google Earth",
+  dc_invpdf:"Comptage par état et stade, avec graphique", dc_invcsv:"Comptages pour tableur",
+  dc_batch:"Une fiche par arbre du filtre appliqué",
+  imp_title:"Importer une sauvegarde", imp_cancel:"Annuler", imp_confirm:"Importer et fusionner",
+  imp_preview:"Le fichier contient <b>{file}</b> évaluations : <b>{new}</b> nouvelles et <b>{dup}</b> déjà présentes. Vous avez maintenant <b>{cur}</b>. La fusion ne perd rien.",
+  res_title:"Ressources officielles", res_sub:"Guide, livre et liens de l'auteur",
+  res_intro:"Documents et liens de l'auteur de la méthode et du CNPF. Cette app est un outil non officiel qui applique la méthode.",
+  res_note_html:"<b>Nouveautés :</b> la méthode n'a pas changé depuis le guide officiel de Drénou (2023), qui reste la référence. Le plus récent est de la diffusion (fiche FOREST4EU, 2024). Il n'existe que 8 clés officielles ; cette app ne reproduit pas les illustrations protégées de l'auteur.",
+});
+Object.assign(T.de,{
+  badge_method:"ARCHI-Methode · Drénou", badge_offline:"100% offline", badge_langs:"4 Sprachen",
+  set_dark:"Dunkelmodus", set_open_data:"Datenzentrum öffnen", hist_data:"Export / Berichte",
+  hub_g_data:"Daten", hub_g_method:"Methode kennenlernen", hub_g_about:"Informationen", hub_history:"Gespeicherte Bäume und Verlauf",
+  data_title:"Datenzentrum", data_sub:"Sicherung, Import, Export und Berichte",
+  data_intro:"Ihre Daten bleiben nur auf diesem Gerät. Erstellen Sie Sicherungen, importieren Sie sie auf einem anderen Handy und erzeugen Sie Berichte und GIS-Dateien.",
+  data_stat_trees:"Bäume", data_stat_tags:"Etiketten", data_stat_photos:"Fotos",
+  data_foot:"Berichte und Zusammenfassungen berücksichtigen die aktiven Verlauf-Filter (Suche, Zustand und Daten).",
+  dg_backup:"Sicherung", dg_exports:"Daten exportieren", dg_reports:"Berichte",
+  dc_share:"Per WhatsApp, E-Mail oder Cloud senden (empfohlen)", dc_export:"Datei mit Ihrem gesamten Verlauf herunterladen",
+  dc_import:"Daten aus einer JSON-Datei wiederherstellen oder zusammenführen", dc_csv:"Tabelle für Excel / Tabellenkalkulation",
+  dc_geojson:"Punkte für QGIS und andere GIS", dc_kml:"Punkte für Google Earth",
+  dc_invpdf:"Zählung nach Zustand und Stadium, mit Diagramm", dc_invcsv:"Zählungen für Tabellenkalkulation",
+  dc_batch:"Ein Blatt pro Baum im angewendeten Filter",
+  imp_title:"Sicherung importieren", imp_cancel:"Abbrechen", imp_confirm:"Importieren und zusammenführen",
+  imp_preview:"Die Datei enthält <b>{file}</b> Bewertungen: <b>{new}</b> neue und <b>{dup}</b> bereits vorhanden. Sie haben jetzt <b>{cur}</b>. Beim Zusammenführen geht nichts verloren.",
+  res_title:"Offizielle Ressourcen", res_sub:"Leitfaden, Buch und Links des Autors",
+  res_intro:"Dokumente und Links des Methodenautors und des CNPF. Diese App ist ein inoffizielles Werkzeug, das die Methode anwendet.",
+  res_note_html:"<b>Zu Neuigkeiten:</b> Die Methode hat sich seit Drénous offiziellem Leitfaden (2023) nicht geändert, der die Referenz bleibt. Das Neueste ist Öffentlichkeitsarbeit (FOREST4EU-Infoblatt, 2024). Es gibt nur 8 offizielle Schlüssel; diese App gibt keine urheberrechtlich geschützten Illustrationen des Autors wieder.",
+});
 
 /* ---- traducción de los chips (QOPTS) ---- */
 const QOPTS_TR = {
@@ -857,10 +2112,13 @@ function onLangChange(){
   renderModels(); renderAppHowto();
   if(typeof renderGloss==='function') renderGloss();
   if(typeof onAnswer==='function') onAnswer();
+  if(typeof renderResources==='function') renderResources();
+  if(typeof renderDataStats==='function') renderDataStats();
   // rótulos del overlay de clave
   const kt=document.getElementById('keyOvTitle'); if(kt) kt.textContent=t('key_ov_title');
 }
 
+/* I18N-3 */
 /* ============================================================
    SES · I18N-3 — traducción del glosario DMA y de las claves
    (preguntas, opciones, ayudas) a EN/FR/DE, y GLOSARIO ARCHI.
@@ -1159,6 +2417,7 @@ function showGloss(g){
 }
 function hideGloss(){ const p=document.getElementById('glossPop'); if(p) p.classList.add('hidden'); }
 
+/* ADDON */
 /* ============================================================
    SES · ADDON — Claves dicotómicas oficiales ARCHI (Drénou, 2023),
    mapeo de especies no contempladas y guía de uso.
@@ -1808,1175 +3067,6 @@ function renderHowto(){
 }
 
 
-"use strict";
-
-/* ============================================================
-   DATOS — Método ARCHI (Drénou, 2023, Guía CNPF-IDF)
-   ============================================================ */
-
-const SPECIES = [
-  {g:"Frondosas (feuillus)", items:[
-    {n:"Plátano de sombra", sci:"Platanus × hispanica", t:"feuillu", dup:true, key:"platane"},
-    {n:"Roble común / carballo", sci:"Quercus robur", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Roble albar", sci:"Quercus petraea", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Melojo / rebollo", sci:"Quercus pyrenaica", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Roble americano", sci:"Quercus rubra", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Quejigo", sci:"Quercus faginea / pubescens", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Encina", sci:"Quercus ilex", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Alcornoque", sci:"Quercus suber", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Haya", sci:"Fagus sylvatica", t:"feuillu", dup:true, key:"chenes"},
-    {n:"Castaño", sci:"Castanea sativa", t:"feuillu", dup:true, key:"chataignier"},
-    {n:"Otra frondosa (modelo de Troll: tilo, almez, olmo…)", sci:"varias", t:"feuillu", dup:true, troll:true, key:"generico_f"},
-    {n:"Otra frondosa", sci:"—", t:"feuillu", dup:true, key:"generico_f"},
-  ]},
-  {g:"Coníferas (conifères)", items:[
-    {n:"Cedro del Atlas", sci:"Cedrus atlantica", t:"conifere", dup:true, key:"cedre"},
-    {n:"Cedro del Líbano", sci:"Cedrus libani", t:"conifere", dup:true, key:"cedre"},
-    {n:"Cedro del Himalaya / deodar", sci:"Cedrus deodara", t:"conifere", dup:true, key:"cedre"},
-    {n:"Pino (carrasco, piñonero, silvestre, laricio, negral, negro)", sci:"Pinus spp.", t:"conifere", dup:false, ded:true, key:"pins"},
-    {n:"Abeto blanco", sci:"Abies alba", t:"conifere", dup:false, key:"sapin"},
-    {n:"Pinsapo", sci:"Abies pinsapo", t:"conifere", dup:false, key:"sapin"},
-    {n:"Abeto Douglas", sci:"Pseudotsuga menziesii", t:"conifere", dup:false, key:"douglas"},
-    {n:"Picea / abeto rojo", sci:"Picea abies", t:"conifere", dup:false, key:"epicea"},
-    {n:"Otra conífera", sci:"—", t:"conifere", dup:false, key:"generico_c"},
-  ]}
-];
-
-const QOPTS = {
-  forma:[
-    {v:"natural", l:"Natural / libre"},
-    {v:"semilibre", l:"Semilibre"},
-    {v:"arquitecturada", l:"Arquitecturada", s:"cabeza de gato, topiaria"},
-    {v:"desmochada", l:"Desmochada", s:"étêtée"},
-  ],
-  vivo:[{v:"si",l:"Sí"},{v:"no",l:"No"}],
-  racines:[{v:"si",l:"Sí → Colonia"},{v:"no",l:"No → Muerto"}],
-  contorno_feuillu:[
-    {v:"piram", l:"Piramidal", s:"joven"},
-    {v:"redon", l:"Redondeado", s:"adulto"},
-    {v:"colif", l:"Coliflor", s:"maduro"},
-    {v:"disloc", l:"Disgregado", s:"senescente"},
-  ],
-  contorno_conifere:[
-    {v:"piram", l:"Piramidal", s:"joven"},
-    {v:"redon", l:"Cúpula / domo", s:"adulto"},
-    {v:"colif", l:"Meseta en cepillo", s:"maduro"},
-    {v:"disloc", l:"Meseta aplanada", s:"senescente"},
-  ],
-  fourches:[{v:"0",l:"0"},{v:"1-4",l:"1 – 4"},{v:"5-10",l:"5 – 10"},{v:">10",l:"> 10"}],
-  branchesVert:[{v:"si",l:"Sí, verticales y rectas"},{v:"no",l:"No, arqueadas"}],
-  arcures:[
-    {v:"ausentes",l:"Ausentes"},
-    {v:"bajas",l:"En ramas bajas"},
-    {v:"generalizadas",l:"Hasta la cima"},
-  ],
-  desviacion:[
-    {v:"no",l:"Sin desviación", s:"arquitectura conforme"},
-    {v:"leve",l:"Leve", s:"< 25 %"},
-    {v:"moderada",l:"Moderada", s:"25 – 75 %"},
-    {v:"severa",l:"Severa", s:"≥ 75 %"},
-  ],
-  ramif:[
-    {v:"normal",l:"Normal"},
-    {v:"local",l:"Empobrecida local"},
-    {v:"generalizada",l:"Empobrecida general"},
-  ],
-  suppl:[
-    {v:"ninguno",l:"Ninguno o casi"},
-    {v:"orto_plagio",l:"Ortótropos y/o plagiótropos con ramificación normal"},
-    {v:"ageotropos",l:"Mayoría agéotropos (grêles, en ramillete)"},
-  ],
-  estructura:[
-    {v:"no",l:"Presentes pero no jerarquizados"},
-    {v:"reemplazo",l:"Reemplazan/restauran la copa de origen (retorno a la normalidad)"},
-    {v:"segundo",l:"Forman un 2º houppier estructurado, descendido bajo la copa de origen"},
-  ],
-  compartim:[{v:"no",l:"No"},{v:"si",l:"Sí (parte alta decae, baja normal)"}],
-};
-
-const STATES = {
-  sano:{code:"Sa", name:"Sano", color:"var(--sano)", hex:"#2E7D46",
-    def:"Árbol con una arquitectura conforme a su estadio de desarrollo.",
-    evol:"Evolución natural a través de los estadios de desarrollo. Mantenga la observación periódica.",
-    rec:["Sin intervención justificada por motivos de vitalidad.","Gestión de rutina y seguimiento."]},
-  estresado:{code:"S", name:"Estresado", color:"var(--estresado)", hex:"#CE8A1E",
-    def:"La arquitectura se aparta de la norma sin que pueda pronunciarse sobre su futuro (restauración o degradación).",
-    evol:"Situación de espera: puede evolucionar hacia la resiliencia o hacia el decaimiento. Requiere re-evaluación en 2–3 años.",
-    rec:["Re-evaluar ARCHI en 2–3 años para conocer la trayectoria.","Investigar causas con diagnósticos complementarios.","Evitar intervenciones que aumenten el estrés."]},
-  resiliente:{code:"R", name:"Resiliente", color:"var(--resiliente)", hex:"#1C8A99",
-    def:"La arquitectura muestra una dinámica de retorno a la normalidad tras haber sufrido contingencias, mediante suppléants jerarquizados.",
-    evol:"Trayectoria favorable de restauración. Un único suppléant ortótropo puede bastar para restaurar la integridad del árbol.",
-    rec:["Favorecer y proteger los suppléants ortótropos (restauradores).","Evitar podas que eliminen las reiteraciones útiles.","Acompañar la restauración natural."]},
-  descenso:{code:"D", name:"Descenso de copa", color:"var(--descenso)", hex:"#6E59A6",
-    def:"Construcción de un segundo houppier a partir de suppléants bajo la copa de origen.",
-    evol:"Forma de resiliencia: el árbol reanuda un desarrollo normal a menor altura. Suele acompañar a la transición de ambiente forestal a abierto.",
-    rec:["Acompañar la bajada de copa preservando el 2º houppier.","Valorar adaptación del entorno y de las cargas mecánicas.","Reducción gradual si hay objetivos de seguridad."]},
-  repli:{code:"Rp", name:"Repliegue", color:"var(--repli)", hex:"#A06A2C",
-    def:"Arquitectura compartimentada: la parte alta decae y la baja sigue desarrollándose con normalidad, sin producir suppléants.",
-    evol:"Evolución lenta y compartimentada. La parte baja viable puede persistir largo tiempo.",
-    rec:["Seguimiento de la parte alta decadente (riesgo de caída de ramas).","Valorar gestión de chicots y madera muerta.","Diagnóstico complementario de las zonas activas."]},
-  irreversible:{code:"I", name:"Decaimiento irreversible", color:"var(--irreversible)", hex:"#B23A2E",
-    def:"Arquitectura degradada que ha alcanzado un punto de no retorno: ramificación empobrecida generalizada y suppléants ausentes o mayoritariamente agéotropos.",
-    evol:"Sin retorno a la normalidad. La duración de vida depende de la evolución de las condiciones ambientales.",
-    rec:["Priorizar el análisis de riesgos y la seguridad del entorno.","Valorar conservación como hábitat (dendromicrohábitats) si el contexto lo permite.","Planificar sustitución si hay enjeux."]},
-  senescente:{code:"Sn", name:"Senescente", color:"var(--senescente)", hex:"#5C6B7A",
-    def:"Árbol en su fase final de desarrollo natural; la mortalidad observada corresponde al envejecimiento, no a un estrés.",
-    evol:"Envejecimiento natural. No debe confundirse con un decaimiento prematuro.",
-    rec:["Gestión patrimonial y de hábitat (árbol-hábitat).","Análisis de riesgos proporcionado a los usos.","Conservación de microhábitats cuando sea compatible."]},
-  muerto:{code:"M", name:"Muerto", color:"var(--muerto)", hex:"#33312D",
-    def:"Árbol dominante o codominante no vivo.",
-    evol:"—",
-    rec:["Valorar como madera muerta / hábitat según el contexto.","Análisis de riesgos y retirada si procede."]},
-  colonia:{code:"C", name:"Colonia", color:"var(--colonia)", hex:"#3E6E9E",
-    def:"El árbol debe considerarse una colonia de individuos (raíces internas/externas); cada uno requiere un diagnóstico separado.",
-    evol:"Potencialmente perenne mediante reiteración. Diagnostique cada individuo de la colonia por separado.",
-    rec:["Diagnosticar cada eje/individuo de la colonia por separado.","Valorar el conjunto como estructura potencialmente longeva."]},
-};
-
-const STAGES = {
-  joven:{name:"Joven", pref:"J"}, adulto:{name:"Adulto", pref:"A"},
-  maduro:{name:"Maduro", pref:"A"}, senescente:{name:"Senescente", pref:""},
-};
-
-const DMA = [
-  {zone:"Copa (houppier)", items:[
-    {n:"Contorno de la copa", fr:"Contour du houppier", c:"#2E7D46",
-     d:"El contorno evoluciona con la ontogénesis: piramidal (joven) → redondeado (adulto) → coliflor (maduro) → disgregado (senescente) en frondosas; piramidal → domo → meseta en cepillo → meseta aplanada en pinos y cedros.",
-     b:"En especies que no duplican su arquitectura (piceas, abetos, secuoyas) el contorno varía poco a lo largo de la vida.",
-     stages:["joven","adulto","maduro","senescente"]},
-    {n:"Nº de horquillas maestras sucesivas", fr:"Nombre de fourches maîtresses", c:"#2E7D46",
-     d:"Las horquillas maestras endógenas se forman cuando la copa se construye por duplicación del tronco. Umbrales: 0 (joven), 1–4 (adulto), 5–10 (maduro), >10 (senescente).",
-     b:"Cuente a lo largo de varias ramas maestras y compare con árboles vecinos para descartar horquillas accidentales.",
-     stages:["joven","adulto","maduro","senescente"]},
-    {n:"Fructificación", fr:"Fructification", c:"#2E7D46",
-     d:"Anecdótica en jóvenes, en retiro de la zona vegetativa en adultos, invade la copa en maduros y se rarifica en senescentes. Precoz en suppléants agéotropos.",
-     b:"Los decaimientos irreversibles, con fuerte población de agéotropos, suelen ir asociados a fructificación abundante.",
-     stages:["adulto","maduro"]},
-    {n:"Mortalidad anormal", fr:"Mortalité anormale", c:"#CE8A1E",
-     d:"Mortalidad cuya causa no es ni la competencia por la luz ni el envejecimiento natural, observada en la copa fuera de competencia.",
-     b:"Una fuerte mortalidad anormal no implica siempre decaimiento irreversible; este se reconoce sobre todo por la ramificación empobrecida generalizada y los suppléants agéotropos.",
-     stages:["estresado","resiliente"], physio:true},
-    {n:"Desviación horizontal del tronco", fr:"Déviation horizontale du tronc", c:"#CE8A1E",
-     d:"Inducida por condiciones desfavorables (falta de luz, trasplante difícil, compactación, viento unidireccional). Situación de espera, reversible si un suppléant ortótropo o un eje rediferenciado releva el tronco.",
-     b:"No confundir con una reorientación fototrópica pasajera ni con las copas en meseta de pinos y cedros.",
-     stages:["estresado"], physio:true},
-  ]},
-  {zone:"Ramas (branches)", items:[
-    {n:"Ramas verticales y rectilíneas", fr:"Branches verticales et rectilignes", c:"#2E7D46",
-     d:"Ramas somitales verticales y rectas → dinámica de crecimiento en altura (adulto). En caso contrario → maduro o senescente.",
-     b:"Cruzar con el nº de horquillas maestras confirma el diagnóstico ontogénico. Inoperante en formas desmochadas o arquitecturadas.",
-     stages:["adulto"]},
-    {n:"Arcures", fr:"Arcures", c:"#2E7D46",
-     d:"Sistemas de ejes naturalmente curvados hacia abajo y superpuestos. Aparecen primero en ramas bajas (maduro) y se generalizan hasta la cima (senescente).",
-     b:"Las arcures viven mucho tiempo; protegen el tronco del sol y, en algunas especies, pueden acodar al alcanzar el suelo.",
-     stages:["maduro","senescente"]},
-    {n:"Ramificación normal / empobrecida", fr:"Ramification normale et appauvrie", c:"#CE8A1E",
-     d:"Empobrecida: eje principal portando directamente ramillas cortas sin ramillas intermedias, o ejes largos no ramificados, o pérdida de dominancia apical.",
-     b:"No aparece tras una perturbación leve aislada: refleja una modificación fisiológica profunda de los meristemos. En senescentes la ramificación es naturalmente empobrecida.",
-     stages:["sano","estresado","resiliente","descenso","repli","irreversible"], physio:true},
-    {n:"Duplicación de ramas", fr:"Duplication de branches", c:"#2E7D46",
-     d:"Como el tronco pero en plano horizontal/oblicuo, las ramas duplican su arquitectura formando horquillas horizontales para densificar el follaje.",
-     b:"En jóvenes frondosas, cuanto más cerca del tronco están las duplicaciones, más inminente es la formación de una horquilla maestra vertical. Útil para podas de formación.",
-     stages:["adulto","maduro"]},
-    {n:"Draperies (cortinas de ramillas)", fr:"Draperies", c:"#2E7D46",
-     d:"Conjuntos de generaciones sucesivas de ramillas que se renuevan a lo largo de una rama. Ausentes en la flecha (demasiado joven) y en ramas bajas viejas.",
-     b:"En un individuo sano la densidad es tal que el follaje impide ver casi todo el tronco. Presentes en Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga.",
-     stages:["adulto","maduro"]},
-  ]},
-  {zone:"Árbol entero (réitération)", items:[
-    {n:"Suppléants ortótropos", fr:"Suppléants orthotropes", c:"#1C8A99",
-     d:"Reiteraciones de crecimiento vertical y simetría radial, gran diámetro y fuerte crecimiento inicial. Corteza joven, base a menudo engrosada.",
-     b:"Restauración fisiológica, refuerzo mecánico, reiteración arquitectónica: aun escasos, son determinantes para la resiliencia y la esperanza de vida.",
-     stages:["resiliente","descenso"], physio:true},
-    {n:"Suppléants plagiótropos", fr:"Suppléants plagiotropes", c:"#1C8A99",
-     d:"Simetría bilateral y dirección de crecimiento horizontal a oblicua. Su función principal es reiterar la arquitectura de ramas o ramillas.",
-     b:"Pueden aparecer en cualquier lugar del árbol. En coníferas con draperies nacen en la cara superior de las ramas.",
-     stages:["resiliente","descenso"], physio:true},
-    {n:"Suppléants agéotropos", fr:"Suppléants agéotropes", c:"#B23A2E",
-     d:"Sin simetría ni dirección de crecimiento privilegiada. Ejes grêles, poco ramificados, floración precoz, dispuestos en ramillete.",
-     b:"Importa más la calidad que la cantidad: cubierto de agéotropos, un árbol corre el riesgo de bascular hacia el decaimiento irreversible.",
-     stages:["irreversible"], physio:true},
-    {n:"Segundo houppier", fr:"Deuxième houppier", c:"#6E59A6",
-     d:"Construcción de una copa nueva bajo la copa de origen o encajada en ella, que acaba muriendo. Frecuente al pasar de ambiente forestal a medio abierto.",
-     b:"Para que se desarrolle, los suppléants deben jerarquizarse. Suele conducir a una descensión de copa. Es una forma de resiliencia.",
-     stages:["descenso","resiliente"], physio:true},
-    {n:"Raíces internas", fr:"Racines internes", c:"#3E6E9E",
-     d:"Raíces nacidas por encima del suelo en microsuelos de la copa (mantillo entre horquillas, fisuras) y cavidades. Aparecen a menudo en la base de suppléants.",
-     b:"Pueden anastomosarse dentro de un tronco hueco y dar un nuevo «tronco»: el árbol evoluciona hacia una colonia potencialmente inmortal.",
-     stages:["sano","resiliente","descenso"], physio:true},
-  ]},
-  {zone:"Ejes (axes)", items:[
-    {n:"Dominancia apical", fr:"Dominance apicale", c:"#2E7D46",
-     d:"Fenómeno por el que un eje principal inhibe sus yemas laterales o crece más que sus ramillas; por extensión, entre ejes próximos.",
-     b:"Las dominancias apicales fuertes corresponden a organizaciones jerárquicas. Fuerte sobre los suppléants en árboles resilientes.",
-     stages:["adulto","resiliente"]},
-    {n:"Policiclismo", fr:"Polycyclisme", c:"#2E7D46",
-     d:"Proceso por el que un eje produce varios brotes en el mismo año. Generalmente solo un anillo por año; cicatrices de escamas más numerosas entre años que dentro de una estación.",
-     b:"Su desaparición es un carácter de vejez. Generalmente solo el brote de primavera es sexuado.",
-     stages:["joven","adulto"]},
-    {n:"Ramificación inmediata", fr:"Ramification immédiate", c:"#2E7D46",
-     d:"Ramificación simultánea al alargamiento del eje (no diferida desde una yema invernal); la ramilla carece de cicatrices de escamas en su base.",
-     b:"Expresión de fuerte vigor. Frecuente en el tronco de jóvenes y en el eje principal de suppléants ortótropos y plagiótropos.",
-     stages:["joven","resiliente"]},
-    {n:"Ejes rediferenciados", fr:"Axes dédifférenciés", c:"#1C8A99",
-     d:"Ejes que cambian de morfología y función (p. ej. una rama plagiótropa que se convierte en estructura ortótropa, o un braquiblasto en macroblasto).",
-     b:"En especies incapaces de producir suppléants (muchos pinos), la rediferenciación de ejes permite relevar las partes rotas, podadas o decadentes.",
-     stages:["resiliente","descenso"], physio:true},
-    {n:"Ejes en cordel (ficelles)", fr:"Axes en ficelles", c:"#5C6B7A",
-     d:"Ejes flexuosos y blandos, de diámetro pequeño y constante, sin ramificación ni fructificación, con brotes anuales muy cortos. Pueden ser muy viejos.",
-     b:"Típicos de las copas en meseta aplanada de los pinos senescentes. En frondosas maduras (plátano, castaño de Indias) las arcures tienden a evolucionar hacia ejes en cordel.",
-     stages:["maduro","senescente"]},
-  ]},
-];
-
-const PRINCIPLES = [
-  ["1","Los estados de un árbol siguen una dinámica cíclica","ARCHI estudia las posibilidades de reversibilidad de los decaimientos: las distintas estrategias de retorno a la normalidad. Lo irreversible aparece cuando el árbol sale del ciclo de resiliencias."],
-  ["2","La arquitectura se descompone en dos imágenes superpuestas","La imagen nº 1 (tronco, ramas, ramillas) explica cómo se construye y resiste; la imagen nº 2 (suppléants, rodetes, raíces internas) cómo reacciona y muestra resiliencia. De ahí el diagnóstico doble: ontogénico + fisiológico."],
-  ["3","El razonamiento sigue la lógica vegetal","Primero se buscan las desviaciones respecto a la arquitectura normal y, si las hay, se investigan los procesos de reacción y restauración. No se trata de puntuar y promediar singularidades."],
-  ["4","Tiene en cuenta las especificidades botánicas","Dos rejillas (una para frondosas, otra para coníferas) no bastan. Cada especie o grupo próximo presenta especificidades morfológicas y de resiliencia que ARCHI trata por separado."],
-  ["5","Se proponen claves de determinación","Las claves específicas guían a los observadores y homogeneízan los resultados de los diagnósticos."],
-];
-
-const REFS = [
-  "Drénou C., 2023 — Évaluer la vitalité des arbres. Guide d'utilisation de la méthode ARCHI. Éditions CNPF-IDF, Paris, 64 p.",
-  "Drénou C., 2021 — La taille des arbres d'ornement. Architecture, anatomie, techniques. 2ª ed. CNPF-IDF, Paris, 320 p.",
-  "Drénou C., 2019 — Face aux arbres, apprendre à les observer pour les comprendre. Ulmer, Paris, 184 p.",
-  "Drénou C., Restrepo D., Slater D., 2020 — Demystifying Tree Forks: Vices and Virtues of Forks in Arboriculture. Journal of Botanical Research 3(1), 100–113.",
-  "Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015 — Caractérisation de la croissance des chênaies pédonculées atlantiques dépérissantes : effets des sécheresses et relation avec l'architecture des houppiers. Revue Forestière Française LXVII(4), 333–351.",
-  "Larrieu L., Courbaud B., Drénou C. et al., 2022 — Key factors determining the presence of Tree-related Microhabitats. Forest Ecology and Management 515, 120235.",
-  "Bütler R., Lachat T., Krumm F., Kraus D., Larrieu L., 2020 — Guide de poche des dendromicrohabitats. WSL, Birmensdorf, 59 p.",
-  "Otto H.-J., 1998 — Écologie forestière. CNPF-IDF, Paris, 397 p.",
-];
-
-/* ============================================================
-   ESTADO
-   ============================================================ */
-const ANS = {};        // respuestas
-let lastResult = null; // último diagnóstico
-let fotoList = [];   // dataURLs de las fotos (máx. 4)
-let lastGeo = null;  // {lat, lon} de la última geolocalización
-let editingId = null; // id del registro reabierto (para corregir en vez de duplicar)
-const FOTO_MAX = 4;
-function reopenRecord(id){
-  const r=getStore().find(x=>x.id===id); if(!r) return;
-  editingId=id;
-  const sel=document.getElementById('f-especie');
-  // seleccionar la especie por nombre
-  [...sel.options].forEach(o=>{ if(o.textContent.trim().startsWith(r.especie)) sel.value=o.value; });
-  refreshContornoOpts(); refreshSpeciesContext();
-  document.getElementById('f-etiqueta').value=r.etiqueta||'';
-  document.getElementById('f-local').value=r.local||'';
-  document.getElementById('f-fecha').value=r.fecha||'';
-  fotoList=(r.fotos&&r.fotos.slice())||(r.foto?[r.foto]:[]); renderFotoGallery();
-  lastGeo=r.geo||null;
-  for(const k in ANS) delete ANS[k]; lastResult=null;
-  onAnswer(); go('eval');
-  toast(t('reopened'));
-}
-function renderFotoGallery(){
-  const g=document.getElementById('fotoGallery'); if(!g) return;
-  g.innerHTML = fotoList.map((f,i)=>`<div class="foto-thumb"><img src="${f}" alt=""><button type="button" class="foto-del" data-i="${i}" aria-label="Eliminar">×</button></div>`).join('');
-  g.querySelectorAll('.foto-del').forEach(b=>{ b.onclick=()=>{ fotoList.splice(+b.dataset.i,1); renderFotoGallery(); }; });
-}
-
-function currentSpecies(){
-  const sel = document.getElementById('f-especie').value;
-  for(const grp of SPECIES) for(const it of grp.items) if(it.sci+'|'+it.n===sel) return it;
-  return SPECIES[0].items[0];
-}
-
-/* ============================================================
-   LÓGICA DE DIAGNÓSTICO (doble imagen)
-   ============================================================ */
-function inferStage(){
-  const f=ANS.fourches, c=ANS.contorno, bv=ANS.branchesVert, ar=ANS.arcures;
-  if(!c && !f && !bv && !ar) return null;
-  if(ar==='generalizadas' || f==='>10' || c==='disloc') return 'senescente';
-  if(ar==='bajas' || f==='5-10' || c==='colif' || bv==='no') return 'maduro';
-  if(f==='1-4' || (bv==='si' && (!ar||ar==='ausentes')) || c==='redon') return 'adulto';
-  if(f==='0' || c==='piram') return 'joven';
-  return 'adulto';
-}
-
-function inferState(stage){
-  const dev=ANS.desviacion, ram=ANS.ramif, sup=ANS.suppl, est=ANS.estructura, comp=ANS.compartim;
-  const hasDev = (dev && dev!=='no') || (ram && ram!=='normal');
-  if(!hasDev){
-    return stage==='senescente' ? 'senescente' : 'sano';
-  }
-  if(sup==='ninguno' || !sup){
-    if(comp==='si') return 'repli';
-    if(ram==='generalizada') return 'irreversible';
-    return 'estresado';
-  }
-  if(sup==='ageotropos') return 'irreversible';
-  if(sup==='orto_plagio'){
-    if(est==='segundo') return 'descenso';
-    if(est==='reemplazo') return 'resiliente';
-    return 'estresado';
-  }
-  return 'estresado';
-}
-
-function computeDiagnosis(){
-  // vitalidad
-  if(ANS.vivo==='no'){
-    if(ANS.racines==='si') return mkResult('colonia', null);
-    return mkResult('muerto', null);
-  }
-  const stage = inferStage();
-  const state = inferState(stage);
-  return mkResult(state, stage);
-}
-
-function mkResult(stateKey, stageKey){
-  const st = STATES[stateKey];
-  let code, stageName;
-  if(stateKey==='muerto'||stateKey==='colonia'){
-    code = st.code; stageName = '—';
-  } else if(stateKey==='senescente'){
-    code = 'Sn'; stageName='Senescente';
-  } else {
-    const sg = STAGES[stageKey]||STAGES.adulto;
-    stageName = sg.name;
-    code = (sg.pref||'A') + st.code;
-  }
-  return {stateKey, stageKey, code, stageName, st};
-}
-
-/* ============================================================
-   RENDER — chips & formulario
-   ============================================================ */
-function renderChips(container, qkey, opts){
-  container.innerHTML='';
-  opts.forEach(o=>{
-    const b=document.createElement('button');
-    b.type='button'; b.className='chip'; b.setAttribute('aria-pressed', ANS[qkey]===o.v?'true':'false');
-    b.innerHTML = o.s ? `${o.l}<small>${o.s}</small>` : o.l;
-    b.onclick=()=>{
-      ANS[qkey]=o.v;
-      [...container.children].forEach(c=>c.setAttribute('aria-pressed','false'));
-      b.setAttribute('aria-pressed','true');
-      onAnswer();
-    };
-    container.appendChild(b);
-  });
-}
-
-function refreshContornoOpts(){
-  const sp=currentSpecies();
-  const c=document.querySelector('[data-q="contorno"]');
-  const qf=(typeof qoptsFor==='function')?qoptsFor:(k=>QOPTS[k]);
-  renderChips(c,'contorno', sp.t==='conifere'?qf('contorno_conifere'):qf('contorno_feuillu'));
-  // horquillas: ocultar para no-duplicantes
-  const qf2=document.getElementById('q-fourches');
-  if(sp.dup===false){ qf2.classList.add('hidden'); }
-  else { qf2.classList.remove('hidden'); }
-}
-
-function renderAllChips(){
-  const qf=(typeof qoptsFor==='function')?qoptsFor:(k=>QOPTS[k]);
-  document.querySelectorAll('[data-q]').forEach(el=>{
-    const key=el.dataset.q;
-    if(key==='contorno') return; // gestionado aparte
-    if(QOPTS[key]) renderChips(el,key,qf(key));
-  });
-  refreshContornoOpts();
-}
-
-function onAnswer(){
-  // dependencias visibles
-  document.getElementById('q-racines').classList.toggle('hidden', ANS.vivo!=='no');
-  const dead = ANS.vivo==='no';
-  document.getElementById('block-onto').classList.toggle('hidden', dead);
-  document.getElementById('block-fisio').classList.toggle('hidden', dead);
-  // estructura solo relevante si hay orto/plagio
-  document.getElementById('q-estructura').classList.toggle('hidden', ANS.suppl!=='orto_plagio');
-
-  // inferencia de estadio (texto)
-  const stEl=document.getElementById('stage-infer');
-  const stg=inferStage();
-  const _t=(typeof t==='function')?t:(k=>k);
-  const _sg=(typeof stageTr==='function')?stageTr:(x=>x);
-  if(stg){ stEl.innerHTML = `${_t('stage_inferred')} <b>${_sg(STAGES[stg].name)}</b>. ${_t('stage_adjust')}`; }
-  else { stEl.textContent=_t('stage_prompt'); }
-
-  updatePreview();
-}
-
-function updatePreview(){
-  const pv=document.getElementById('preview');
-  const ready = ANS.vivo==='no' || (ANS.contorno||ANS.fourches||ANS.branchesVert||ANS.arcures);
-  if(!ready){ pv.classList.add('hidden'); return; }
-  const r=computeDiagnosis();
-  pv.classList.remove('hidden');
-  pv.style.background=r.st.hex;
-  const _st=(typeof stTr==='function')?stTr(r.stateKey):r.st;
-  const _sg=(typeof stageTr==='function')?stageTr:(x=>x);
-  const _t=(typeof t==='function')?t:(k=>k);
-  document.getElementById('pvCode').textContent=r.code;
-  document.getElementById('pvName').textContent=_st.name;
-  document.getElementById('pvSub').textContent = r.stageName!=='—' ? _sg(r.stageName) : _t('filtro_inicial');
-}
-
-/* ============================================================
-   RENDER — resultado
-   ============================================================ */
-function trajectorySVG(recs){
-  // recs en orden cronológico (antiguo -> nuevo)
-  const order=['sano','estresado','resiliente','descenso','irreversible','repli'];
-  const lab={sano:'Sano',estresado:'Estres.',resiliente:'Resil.',descenso:'Descenso',irreversible:'Irrev.',repli:'Repli.'};
-  const cx=115,cy=98,R=66,n=order.length;
-  const rs=(typeof recState==='function')?recState:(r=>r.stateKey);
-  const P=k=>{ const i=order.indexOf(k); if(i<0) return null; const a=(-90+i*360/n)*Math.PI/180; return [cx+R*Math.cos(a), cy+R*Math.sin(a)]; };
-  let base='', path='', marks='', labels='';
-  order.forEach((k,i)=>{ const p=P(k); const col=STATES[k].hex;
-    base+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="9" fill="${col}" opacity=".22"/>`;
-    const a=(-90+i*360/n)*Math.PI/180;
-    const lx=cx+(R+16)*Math.cos(a), ly=cy+(R+16)*Math.sin(a);
-    const anc=Math.cos(a)>.3?'start':(Math.cos(a)<-.3?'end':'middle');
-    labels+=`<text x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="${anc}" font-size="8.5" fill="#7A856E" font-weight="600">${lab[k]}</text>`;
-  });
-  const pts=recs.map(rs).map(k=>P(k)).filter(Boolean);
-  if(pts.length>=2){ path=`<polyline points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')}" fill="none" stroke="#46543F" stroke-width="2" stroke-dasharray="1 0" marker-end="url(#tarr)"/>`; }
-  recs.forEach((r,idx)=>{ const k=rs(r); const p=P(k); if(!p) return; const col=STATES[k]?STATES[k].hex:'#46543F';
-    marks+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="8.5" fill="${col}"/><text x="${p[0].toFixed(1)}" y="${(p[1]+3).toFixed(1)}" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">${idx+1}</text>`;
-  });
-  const ring=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#CBD3BF" stroke-width="1.5" stroke-dasharray="3 5"/>`;
-  return `<svg viewBox="0 0 230 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Trayectoria en el ciclo ARCHI"><defs><marker id="tarr" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6z" fill="#46543F"/></marker></defs>${ring}${base}${labels}${path}${marks}</svg>`;
-}
-
-function cycleSVG(activeKey){
-  const order=[["sano","Sano"],["estresado","Estresado"],["resiliente","Resiliente"],["descenso","Descenso"],["irreversible","Irrevers."],["repli","Repliegue"]];
-  const cx=150,cy=130,R=92, n=order.length;
-  let segs='', labels='', dots='';
-  order.forEach(([k,lab],i)=>{
-    const a=(-90 + i*360/n)*Math.PI/180;
-    const x=cx+R*Math.cos(a), y=cy+R*Math.sin(a);
-    const active = k===activeKey;
-    const col=STATES[k].hex;
-    dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${active?17:11}" fill="${col}" opacity="${active?1:.32}"/>`;
-    if(active) dots+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="none" stroke="${col}" stroke-width="2" opacity=".5"/>`;
-    const lx=cx+(R+ (Math.abs(Math.cos(a))>.5? 30:24))*Math.cos(a);
-    const ly=cy+(R+22)*Math.sin(a);
-    const anchor = Math.cos(a)>.3?'start':(Math.cos(a)<-.3?'end':'middle');
-    labels+=`<text class="cyc-label" x="${lx.toFixed(1)}" y="${(ly+3).toFixed(1)}" text-anchor="${anchor}" fill="${active?col:'#7A856E'}" font-weight="${active?700:600}">${lab}</text>`;
-  });
-  // anillo del ciclo
-  const ring=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="#CBD3BF" stroke-width="2" stroke-dasharray="3 5"/>`;
-  // flecha ontogénica
-  return `<svg viewBox="0 0 300 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ciclo de estados ARCHI">
-    ${ring}${dots}${labels}
-    <text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#7A856E" letter-spacing="1">CICLO</text>
-    <text x="${cx}" y="${cy+11}" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#7A856E" letter-spacing="1">ARCHI</text>
-  </svg>`;
-}
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-
-function renderResult(){
-  const r=lastResult;
-  const c=document.getElementById('resultContent');
-  document.getElementById('resultEmpty').classList.toggle('hidden', !!r);
-  c.classList.toggle('hidden', !r);
-  if(!r) return;
-  const sp=currentSpecies();
-  const observed = collectObserved();
-  const st = stTr(r.stateKey);
-  const stg = stageTr(r.stageName);
-  const lkR=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
-  c.innerHTML = `
-    <div class="rcard">
-      <div class="rcard-top" style="background:linear-gradient(140deg, ${r.st.hex}, ${shade(r.st.hex,-18)})">
-        <div class="stage-tag">${r.stageName!=='—'? t('r_stage')+' · '+stg : t('r_diag')}</div>
-        <div class="rcode">${esc(r.code)}</div>
-        <div class="rname">${esc(st.name)}</div>
-        <div class="rsub">${esc(sp.n)}${sp.sci&&sp.sci!=='—'?' · <i>'+esc(sp.sci)+'</i>':''}</div>
-      </div>
-      <div class="rcard-body">
-        ${(r.stateKey!=='muerto'&&r.stateKey!=='colonia')?`<div class="cycle-wrap">${cycleSVG(r.stateKey==='senescente'?'sano':r.stateKey)}</div>`:''}
-        <div class="rblock"><h3>${t('r_def')}</h3><p>${lkR(esc(st.def))}</p></div>
-        <div class="rblock"><h3>${t('r_evol')}</h3><p>${lkR(esc(st.evol))}</p></div>
-        <div class="rblock"><h3>${t('r_rec')}</h3><ul>${st.rec.map(x=>`<li>${lkR(esc(x))}</li>`).join('')}</ul></div>
-        ${observed.length?`<div class="rblock"><h3>${t('r_obs')}</h3><dl class="kv">${observed.map(o=>`<dt>${esc(o[0])}</dt><dd>${esc(o[1])}</dd>`).join('')}</dl></div>`:''}
-        <div class="rblock"><h3>${t('r_via')}</h3><p>${r.viaKey? (t('via_key')+' — '+esc(r.viaKey)+(r.keyKind==='condensada'?' '+t('via_cond'):'')) : t('via_schema')}</p></div>
-      </div>
-    </div>
-
-    ${sp.nk?`<p class="note" style="border-left-color:var(--gold)"><b>${t('nonkey_warn')}</b> ${esc(sp.nkAnalog||'')}. ${t('nonkey_caution')}</p>`:''}
-    <div class="actions-row">
-      <button class="btn dark" id="pdfBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-        ${t('btn_pdf')}
-      </button>
-      <button class="btn ghost" id="wordBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13l1.5 5 1.5-4 1.5 4 1.5-5"/></svg>
-        ${t('btn_word')}
-      </button>
-      <button class="btn ghost" id="saveBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
-        ${t('btn_save')}
-      </button>
-    </div>
-    <p class="note warn">${t('safety_note')}</p>
-  `;
-  document.getElementById('pdfBtn').onclick=generatePDF;
-  document.getElementById('wordBtn').onclick=wordExport;
-  document.getElementById('saveBtn').onclick=saveAssessment;
-  c.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
-}
-
-function collectObserved(){
-  const map=[
-    ['forma','Forma', QOPTS.forma],
-    ['contorno','Contorno', currentSpecies().t==='conifere'?QOPTS.contorno_conifere:QOPTS.contorno_feuillu],
-    ['fourches','Horquillas maestras', QOPTS.fourches],
-    ['branchesVert','Ramas cima verticales', QOPTS.branchesVert],
-    ['arcures','Arcures', QOPTS.arcures],
-    ['desviacion','Desviación/mort. anormal', QOPTS.desviacion],
-    ['ramif','Ramificación', QOPTS.ramif],
-    ['suppl','Suppléants', QOPTS.suppl],
-    ['estructura','Organización suppléants', QOPTS.estructura],
-    ['compartim','Compartimentación', QOPTS.compartim],
-  ];
-  const out=[];
-  map.forEach(([k,lab,opts])=>{
-    if(ANS[k]!=null){
-      const o=opts.find(x=>x.v===ANS[k]);
-      if(o) out.push([lab, o.l + (o.s?' ('+o.s+')':'')]);
-    }
-  });
-  return out;
-}
-
-/* utilidad: oscurecer/aclarar hex */
-function shade(hex,p){
-  const n=parseInt(hex.slice(1),16);
-  let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
-  r=Math.max(0,Math.min(255,r+p)); g=Math.max(0,Math.min(255,g+p)); b=Math.max(0,Math.min(255,b+p));
-  return '#'+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
-}
-
-/* ============================================================
-   RENDER — biblioteca DMA, principios, refs
-   ============================================================ */
-function renderDMA(filter=''){
-  const cont=document.getElementById('dmaList'); cont.innerHTML='';
-  const f=filter.trim().toLowerCase();
-  const trIt=(typeof dmaTr==='function')?dmaTr:(x=>x);
-  const trZone=(typeof dmaZone==='function')?dmaZone:(z=>z);
-  const stg=(typeof stageTr==='function')?stageTr:(x=>x);
-  const stS=(typeof stTr==='function')?stTr:(k=>STATES[k]);
-  DMA.forEach(group=>{
-    const trItems=group.items.map(it=>({raw:it, tr:trIt(it)}));
-    const items=trItems.filter(o=> !f || ((o.tr.n+o.raw.fr+o.tr.d+o.raw.n).toLowerCase().includes(f)));
-    if(!items.length) return;
-    const h=document.createElement('div'); h.className='dma-group-h'; h.textContent=trZone(group.zone); cont.appendChild(h);
-    items.forEach(o=>{
-      const it=o.raw, tit=o.tr;
-      const tags = it.stages.map(s=>{
-        const isP = it.physio;
-        const col = isP ? (STATES[s]?STATES[s].hex:'#2E7D46') : '#2E7D46';
-        const name = isP ? (stS(s)?stS(s).name:s) : (STAGES[s]?stg(STAGES[s].name):s);
-        return `<span class="tag" style="background:${col}1f; color:${shade(col,-30)}">${name}</span>`;
-      }).join('');
-      const d=document.createElement('details'); d.className='dma';
-      const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
-      d.innerHTML=`
-        <summary>
-          <span class="dot" style="background:${it.c}"></span>
-          <span class="dma-t"><b>${tit.n}</b><span>${it.fr}</span></span>
-          <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
-        </summary>
-        <div class="dma-body">
-          <p>${lk(tit.d)}</p>
-          <div class="dma-bon">${lk(tit.b)}</div>
-          <div class="dma-tags">${tags}</div>
-        </div>`;
-      cont.appendChild(d);
-    });
-  });
-  cont.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); e.preventDefault(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
-  if(!cont.children.length) cont.innerHTML='<p class="muted" style="font-size:13px; text-align:center; padding:20px">'+((typeof t==='function')?t('no_match'):'Sin coincidencias.')+'</p>';
-}
-
-function renderStatic(){
-  const P = (typeof principleItems==='function')?principleItems():PRINCIPLES;
-  document.getElementById('principlesList').innerHTML = P.map(p=>
-    `<div class="principle"><div class="pn">${p[0]}</div><div><b>${p[1]}</b><span>${p[2]}</span></div></div>`).join('');
-  document.getElementById('refsList').innerHTML = REFS.map(r=>`<li>${r}</li>`).join('');
-}
-
-/* ============================================================
-   ESPECIES select
-   ============================================================ */
-function renderSpecies(){
-  const sel=document.getElementById('f-especie'); sel.innerHTML='';
-  SPECIES.forEach(grp=>{
-    const og=document.createElement('optgroup'); og.label=grp.g;
-    grp.items.forEach(it=>{
-      const o=document.createElement('option'); o.value=it.sci+'|'+it.n;
-      o.textContent= it.sci&&it.sci!=='—' ? `${it.n} · ${it.sci}` : it.n;
-      og.appendChild(o);
-    });
-    sel.appendChild(og);
-  });
-  sel.onchange=()=>{ refreshContornoOpts(); ANS.contorno=null; onAnswer(); refreshSpeciesContext(); };
-}
-
-/* ============================================================
-   NAVEGACIÓN
-   ============================================================ */
-function go(view){
-  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
-  const el=document.getElementById('view-'+view); if(el) el.classList.add('active');
-  const HUBVIEWS=['about','guide','gloss','models','nonkey'];
-  const activeTab = HUBVIEWS.indexOf(view)>=0 ? 'more' : view;
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t.dataset.view===activeTab));
-  if(typeof hideGloss==='function') hideGloss();
-  window.scrollTo({top:0,behavior:'instant'});
-}
-document.querySelectorAll('.tab').forEach(t=> t.onclick=()=>go(t.dataset.view));
-
-document.getElementById('diagBtn').onclick=()=>{
-  if(ANS.vivo==null){ toast('Indique al menos si el árbol está vivo'); return; }
-  lastResult=computeDiagnosis();
-  renderResult();
-  go('result');
-};
-document.getElementById('pvGo').onclick=()=>{
-  lastResult=computeDiagnosis(); renderResult(); go('result');
-};
-
-document.getElementById('newBtn').onclick=()=>{
-  if(!confirm('¿Iniciar una nueva evaluación? Se borrarán las respuestas actuales.')) return;
-  for(const k in ANS) delete ANS[k];
-  fotoList=[]; lastGeo=null; editingId=null; lastResult=null;
-  document.querySelectorAll('input,textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
-  renderFotoGallery();
-  setToday();
-  renderAllChips(); onAnswer(); renderResult();
-  go('eval'); toast('Nueva evaluación');
-};
-
-/* ============================================================
-   GPS, foto, fecha
-   ============================================================ */
-document.getElementById('gpsBtn').onclick=()=>{
-  if(!navigator.geolocation){ toast('Geolocalización no disponible'); return; }
-  toast('Obteniendo posición…');
-  navigator.geolocation.getCurrentPosition(pos=>{
-    const {latitude,longitude}=pos.coords;
-    lastGeo={lat:latitude, lon:longitude};
-    const f=document.getElementById('f-local');
-    const coords=`${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-    f.value = f.value ? f.value+' ('+coords+')' : coords;
-    toast('Coordenadas añadidas');
-  }, ()=> toast('No se pudo obtener la ubicación'), {enableHighAccuracy:true, timeout:8000});
-};
-
-document.getElementById('f-foto').onchange=e=>{
-  const files=Array.from(e.target.files||[]); if(!files.length) return;
-  files.forEach(file=>{
-    if(fotoList.length>=FOTO_MAX) return;
-    const reader=new FileReader();
-    reader.onload=ev=>{
-      const img=new Image();
-      img.onload=()=>{
-        if(fotoList.length>=FOTO_MAX){ toast('Máximo '+FOTO_MAX+' fotos'); return; }
-        const max=900, sc=Math.min(1,max/Math.max(img.width,img.height));
-        const cv=document.createElement('canvas');
-        cv.width=img.width*sc; cv.height=img.height*sc;
-        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
-        fotoList.push(cv.toDataURL('image/jpeg',0.72));
-        renderFotoGallery();
-      };
-      img.src=ev.target.result;
-    };
-    reader.readAsDataURL(file);
-  });
-  e.target.value=null;
-};
-
-function setToday(){
-  const d=new Date();
-  document.getElementById('f-fecha').value=d.toISOString().slice(0,10);
-}
-
-/* ============================================================
-   ALMACENAMIENTO (localStorage, con degradación segura)
-   ============================================================ */
-const LSKEY='archi_evals_v1';
-function getStore(){ try{ return JSON.parse(localStorage.getItem(LSKEY)||'[]'); }catch(e){ return []; } }
-function setStore(a){ try{ localStorage.setItem(LSKEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
-
-function saveAssessment(){
-  if(!lastResult){ return; }
-  const sp=currentSpecies();
-  const localTxt=document.getElementById('f-local').value||'';
-  let geo=lastGeo;
-  if(!geo){ const m=localTxt.match(/(-?\d{1,3}\.\d{3,})[,\s]+(-?\d{1,3}\.\d{3,})/); if(m) geo={lat:parseFloat(m[1]),lon:parseFloat(m[2])}; }
-  const rec={
-    id: editingId || Date.now(),
-    code:lastResult.code, hex:lastResult.st.hex, name:lastResult.st.name, stage:lastResult.stageName,
-    stateKey:lastResult.stateKey,
-    especie:sp.n, etiqueta:document.getElementById('f-etiqueta').value||'',
-    local:localTxt,
-    fecha:document.getElementById('f-fecha').value||'',
-    geo: geo||null,
-    fotos: fotoList.slice(), foto: fotoList[0]||'',
-  };
-  const write=(fotos)=>{
-    let arr=getStore().filter(x=>x.id!==rec.id);   // si es edición, sustituye
-    arr.unshift(fotos?rec:Object.assign({},rec,{fotos:[],foto:''}));
-    return setStore(arr.slice(0,50));
-  };
-  if(write(true)){ editingId=null; toast(t('t_saved')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder(); return; }
-  if(write(false)){ editingId=null; toast(t('t_nospace')); renderHistory(); if(typeof maybeBackupReminder==='function') maybeBackupReminder(); }
-  else toast(t('t_nosave'));
-}
-
-function generateBatchPDF(){
-  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
-  const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
-  if(!recs.length){ toast(t('batch_none')); return; }
-  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
-  const W=210, M=16; const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  recs.forEach((r,idx)=>{
-    if(idx>0) doc.addPage();
-    let y=16;
-    const stk=recState(r); const s=stTr(stk)||{name:r.name,hex:r.hex,def:'',evol:'',rec:[]};
-    const col=s.hex||r.hex||'#46543F'; const [cr,cg,cb]=hexToRgb(col);
-    doc.setFillColor(22,34,26); doc.rect(0,0,W,26,'F');
-    doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(15); doc.text('ARCHI · '+(r.code||''), M, 13);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(157,185,159);
-    doc.text((r.especie||'')+(r.etiqueta?' · '+r.etiqueta:''), M, 20);
-    doc.setFontSize(7.5); doc.setTextColor(150,158,140); doc.text((idx+1)+' / '+recs.length, W-M, 20, {align:'right'});
-    y=34;
-    doc.setFillColor(cr,cg,cb); doc.roundedRect(M,y,W-2*M,16,2,2,'F');
-    doc.setTextColor(255,255,255); doc.setFont('times','bold'); doc.setFontSize(14); doc.text(String(s.name||r.name||''), M+5, y+10);
-    doc.setFont('helvetica','normal'); doc.setFontSize(9);
-    if(r.stage&&r.stage!=='—') doc.text(t('r_stage')+': '+stageTr(r.stage), W-M-5, y+10, {align:'right'});
-    y+=22;
-    const para=(hh,txt)=>{ if(!txt)return; doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(hh.toUpperCase(),M,y); y+=4.5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40); doc.splitTextToSize(txt,W-2*M).forEach(l=>{doc.text(l,M,y);y+=4.8;}); y+=3; };
-    para(t('r_def'), s.def); para(t('r_evol'), s.evol);
-    if(s.rec&&s.rec.length){ doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text(t('r_rec').toUpperCase(),M,y); y+=4.5; doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40); s.rec.forEach(x=>{ doc.splitTextToSize('•  '+x, W-2*M).forEach(l=>{doc.text(l,M,y);y+=4.8;}); }); y+=3; }
-    doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
-    [['Localización',r.local],['Fecha',r.fecha]].filter(x=>x[1]).forEach(f=>{ doc.setFontSize(9.5); doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', M, y); doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40); doc.text(String(f[1]), M+35, y); y+=6; });
-    const fl=(r.fotos&&r.fotos.length)?r.fotos:(r.foto?[r.foto]:[]);
-    if(fl.length){ y+=2; const cw=(W-2*M-4)/2; let c2=0, rowH=0; fl.slice(0,4).forEach(f=>{ try{ const pr=doc.getImageProperties(f); const ih=Math.min(46,cw*pr.height/pr.width); const iw=ih*pr.width/pr.height; if(y+ih>272)return; const x=M+c2*(cw+4); doc.addImage(f,'JPEG',x,y,Math.min(cw,iw),ih); rowH=Math.max(rowH,ih); c2++; if(c2===2){c2=0;y+=rowH+4;rowH=0;} }catch(e){} }); if(c2===1)y+=rowH+4; }
-    doc.setFontSize(6.6); doc.setTextColor(150,158,140);
-    doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 292);
-  });
-  doc.save('ARCHI_informes_'+new Date().toISOString().slice(0,10)+'.pdf');
-  toast(t('t_word').replace('Word','PDF'));
-}
-function generateInventoryPDF(){
-  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
-  const {jsPDF}=window.jspdf; const doc=new jsPDF({unit:'mm',format:'a4'});
-  const W=210, M=16; let y=16;
-  const recs=(typeof filteredRecords==='function')?filteredRecords():getStore();
-  const st=inventoryStats(recs);
-  const fa=(typeof histFilterActive==='function')?histFilterActive():'';
-  const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  doc.setFillColor(22,34,26); doc.rect(0,0,W,30,'F');
-  doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(17);
-  doc.text('ARCHI · '+t('inv_pdf_title'), M, 14);
-  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(157,185,159);
-  doc.text('Sylvestris Environmental Solutions · '+new Date().toLocaleDateString(), M, 21);
-  doc.setFontSize(8); doc.text(t('inv_total_line').replace('{n}', st.total), M, 26.5);
-  y=42;
-  if(fa){ doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(120,133,110); doc.text('Filtros: '+fa, M, y); y+=7; }
-  const drawPie=(cx,cy,r,slices)=>{
-    const total=slices.reduce((s,x)=>s+x.value,0)||1;
-    let a0=-Math.PI/2;
-    slices.forEach(sl=>{
-      const a1=a0+(sl.value/total)*2*Math.PI;
-      const [rr,gg,bb]=sl.color; doc.setFillColor(rr,gg,bb);
-      const steps=Math.max(2,Math.ceil((a1-a0)/(Math.PI/24)));
-      for(let i=0;i<steps;i++){
-        const t0=a0+(a1-a0)*i/steps, t1=a0+(a1-a0)*(i+1)/steps;
-        doc.triangle(cx,cy, cx+r*Math.cos(t0),cy+r*Math.sin(t0), cx+r*Math.cos(t1),cy+r*Math.sin(t1), 'F');
-      }
-      a0=a1;
-    });
-    doc.setDrawColor(255,255,255); doc.setLineWidth(.4); doc.circle(cx,cy,r,'S'); doc.setLineWidth(.2);
-  };
-  const stateSlices=Object.keys(st.byState).sort((a,b)=>st.byState[b]-st.byState[a]).map(k=>{ const s=stTr(k); return {value:st.byState[k], color:s&&s.hex?hexToRgb(s.hex):[70,84,63]}; });
-  if(stateSlices.length){ drawPie(M+18, y+16, 15, stateSlices); y+=38; }
-
-  const table=(title, obj, nameFn, colorFn)=>{
-    doc.setFont('helvetica','bold'); doc.setFontSize(9); doc.setTextColor(120,133,110);
-    doc.text(title.toUpperCase(), M, y); y+=6;
-    const keys=Object.keys(obj).sort((a,b)=>obj[b]-obj[a]);
-    const max=Math.max(1,...keys.map(k=>obj[k]));
-    doc.setFont('helvetica','normal'); doc.setFontSize(10.5);
-    keys.forEach(k=>{
-      const col=colorFn?colorFn(k):[70,84,63]; const [r,g,b]=col;
-      doc.setFillColor(r,g,b); doc.roundedRect(M,y-3.4,4,4,.6,.6,'F');
-      doc.setTextColor(40,50,40); doc.text(nameFn(k), M+7, y);
-      const bw=90*(obj[k]/max);
-      doc.setFillColor(r,g,b); doc.roundedRect(M+80,y-3.2,bw,3.6,.8,.8,'F');
-      doc.setTextColor(40,50,40); doc.setFont('helvetica','bold'); doc.text(String(obj[k]), M+80+bw+3, y); doc.setFont('helvetica','normal');
-      y+=7.5;
-    });
-    y+=5;
-  };
-  table(t('inv_col_state'), st.byState, k=>{ const s=stTr(k); return (s&&s.name)||k; }, k=>{ const s=stTr(k); return s&&s.hex?hexToRgb(s.hex):[70,84,63]; });
-  table(t('inv_col_stage'), st.byStage, k=> (typeof stageTr==='function'?stageTr(k):k), null);
-  // nota de seguridad
-  const sn=t('safety_note'); const wl=doc.splitTextToSize(sn, W-2*M-8); const bh=wl.length*4.3+8;
-  doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
-  doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.6); doc.setTextColor(120,90,20);
-  let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.3; }); y+=bh+8;
-  doc.setFontSize(7); doc.setTextColor(150,158,140);
-  doc.text('App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.', M, 290);
-  doc.save('ARCHI_inventario_'+new Date().toISOString().slice(0,10)+'.pdf');
-  toast(t('t_word').replace('Word','PDF'));
-}
-
-function currentHistFilter(){
-  const g=id=>{ const e=document.getElementById(id); return e?e.value:''; };
-  return { q:(g('histSearch')||'').trim().toLowerCase(), state:g('histState'), from:g('histFrom'), to:g('histTo') };
-}
-function filteredRecords(){
-  const f=currentHistFilter();
-  return getStore().filter(r=>{
-    const okS = !f.state || recState(r)===f.state;
-    const okFrom = !f.from || (r.fecha && r.fecha>=f.from);
-    const okTo = !f.to || (r.fecha && r.fecha<=f.to);
-    const hay=(r.especie+' '+(r.etiqueta||'')+' '+(r.local||'')+' '+(r.name||'')+' '+(r.fecha||'')).toLowerCase();
-    return okS && okFrom && okTo && (!f.q || hay.indexOf(f.q)>=0);
-  });
-}
-function histFilterActive(){
-  const f=currentHistFilter(); const parts=[];
-  if(f.q) parts.push('«'+f.q+'»');
-  if(f.state){ const s=stTr(f.state); parts.push((s&&s.name)||f.state); }
-  if(f.from||f.to) parts.push((f.from||'…')+' → '+(f.to||'…'));
-  return parts.join(' · ');
-}
-
-/* ---- comparar dos árboles ---- */
-function treeGroups(){
-  const g={}, order=[];
-  getStore().forEach(r=>{ const k=(r.etiqueta||'').trim(); if(!k) return; if(!g[k]){g[k]=[];order.push(k);} g[k].push(r); });
-  return {g, order};
-}
-function openCompare(){ populateCompareSelects(); document.getElementById('cmpSheet').classList.remove('hidden'); document.body.style.overflow='hidden'; renderCompare(); }
-function closeCompare(){ document.getElementById('cmpSheet').classList.add('hidden'); document.body.style.overflow=''; }
-function populateCompareSelects(){
-  const {order}=treeGroups();
-  const opts='<option value="">—</option>'+order.map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('');
-  ['cmpA','cmpB'].forEach((id,i)=>{ const s=document.getElementById(id); if(!s) return; const cur=s.value; s.innerHTML=opts; s.value=cur||(order[i]||''); });
-}
-function cmpCard(etq){
-  if(!etq) return `<div class="cmp-col cmp-empty">—</div>`;
-  const {g}=treeGroups();
-  const recs=(g[etq]||[]).slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.id||0)-(b.id||0));
-  if(!recs.length) return `<div class="cmp-col cmp-empty">—</div>`;
-  const last=recs[recs.length-1]; const s=stTr(recState(last)); const col=(s&&s.hex)||last.hex||'#46543F';
-  const time=recs.map(r=>`<div class="ht-node"><span class="ht-date">${esc(r.fecha||'—')}</span><span class="ht-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span></div>`).join('<span class="ht-sep">→</span>');
-  const cyc=recs.filter(r=>['sano','estresado','resiliente','descenso','irreversible','repli'].indexOf(recState(r))>=0);
-  const traj=(cyc.length>=2 && typeof trajectorySVG==='function')?`<div class="hg-traj">${trajectorySVG(recs)}</div>`:'';
-  return `<div class="cmp-col">
-    <div class="cmp-head" style="background:${col}"><b>${esc(etq)}</b><span>${esc(recs[0].especie)}</span></div>
-    <div class="cmp-last"><span class="hist-code" style="background:${col}">${esc(last.code)}</span> <span>${esc((s&&s.name)||last.name)}${last.stage&&last.stage!=='—'?' · '+esc(stageTr(last.stage)):''}</span></div>
-    <div class="cmp-n">${recs.length} · ${esc(last.fecha||'')}</div>
-    <div class="hg-time">${time}</div>
-    ${traj}
-  </div>`;
-}
-function renderCompare(){
-  const gv=id=>{ const e=document.getElementById(id); return e?e.value:''; };
-  const out=document.getElementById('cmpResult'); if(!out) return;
-  const a=gv('cmpA'), b=gv('cmpB');
-  if(!a && !b){ out.innerHTML='<p class="muted" style="text-align:center;font-size:13px;padding:14px">'+t('compare_pick')+'</p>'; return; }
-  out.innerHTML=`<div class="cmp-grid">${cmpCard(a)}${cmpCard(b)}</div>`;
-}
-function renderInventory(){
-  const el=document.getElementById('invSummary'); if(!el||typeof inventoryStats!=='function') return;
-  const st=inventoryStats(filteredRecords());
-  if(!st.total){ el.innerHTML=''; return; }
-  const chips=Object.keys(st.byState).sort((a,b)=>st.byState[b]-st.byState[a]).map(k=>{
-    const s=stTr(k); const col=(s&&s.hex)||'#46543F'; const nm=(s&&s.name)||k;
-    return `<span class="inv-chip" style="background:${col}22;color:${shade(col,-34)};border:1px solid ${col}66"><b>${st.byState[k]}</b> ${nm}</span>`;
-  }).join('');
-  const fa=histFilterActive();
-  el.innerHTML=`<div class="inv-total"><b>${st.total}</b> ${t('inv_total')}${fa?` <span class="inv-filter">· ${esc(fa)}</span>`:''}</div><div class="inv-chips">${chips}</div>`;
-}
-function populateStateFilter(){
-  const sel=document.getElementById('histState'); if(!sel) return;
-  const cur=sel.value;
-  const states=['sano','estresado','resiliente','descenso','repli','irreversible','senescente','muerto','colonia'];
-  sel.innerHTML=`<option value="">${t('all_states')}</option>`+states.map(k=>{ const s=stTr(k); return `<option value="${k}">${(s&&s.name)||k}</option>`; }).join('');
-  sel.value=cur;
-}
-function renderHistory(){
-  const cont=document.getElementById('histList'); const all=getStore();
-  const T_=(typeof t==='function')?t:(k=>k);
-  const sgt=(typeof stageTr==='function')?stageTr:(x=>x);
-  renderInventory(); populateStateFilter();
-  if(!all.length){ cont.innerHTML='<p class="muted" style="font-size:13px">'+T_('hist_empty')+'</p>'; return; }
-  const arr=filteredRecords();
-  if(!arr.length){ cont.innerHTML='<p class="muted" style="font-size:13px; text-align:center; padding:16px">'+T_('no_match')+'</p>'; return; }
-  const groups={}, order=[];
-  arr.forEach(r=>{ const k=(r.etiqueta||'').trim()||'\u0000'; if(!groups[k]){groups[k]=[];order.push(k);} groups[k].push(r); });
-  const itemHTML=r=>{
-    const first=(r.fotos&&r.fotos[0])||r.foto;
-    const nfotos=(r.fotos&&r.fotos.length)||(r.foto?1:0);
-    const thumb = first ? `<div class="hist-thumb"><img src="${first}" alt="">${nfotos>1?`<span class="hist-nfoto">${nfotos}</span>`:''}</div>` : '';
-    return `<div class="hist-item">
-      ${thumb}
-      <span class="hist-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span>
-      <div class="hist-meta">
-        <b>${esc(r.especie)}</b>
-        <span>${esc(r.name)}${r.stage&&r.stage!=='—'?' · '+esc(sgt(r.stage)):''}${r.fecha?' · '+esc(r.fecha):''}${r.local?' · '+esc(r.local):''}</span>
-      </div>
-      <button class="hist-reopen" data-id="${r.id}" aria-label="Reabrir">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v5h5"/><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8"/></svg>
-      </button>
-      <button class="hist-del" data-id="${r.id}" aria-label="Eliminar">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-      </button>
-    </div>`;
-  };
-  let html='';
-  order.forEach(k=>{
-    const recs=groups[k].slice().sort((a,b)=>(b.id||0)-(a.id||0));
-    const tagged=k!=='\u0000';
-    const title = tagged ? esc(k) : T_('untagged');
-    html+=`<div class="hist-group"><div class="hg-h"><b>${title}</b><span>${esc(recs[0].especie)} · ${recs.length}</span></div>`;
-    if(tagged && recs.length>=2){
-      const chron=recs.slice().sort((a,b)=>(a.fecha||'').localeCompare(b.fecha||'')||(a.id||0)-(b.id||0));
-      html+=`<div class="hg-time"><span class="ht-lbl">${T_('timeline')}</span>`+chron.map(r=>
-        `<div class="ht-node"><span class="ht-date">${esc(r.fecha||'—')}</span><span class="ht-code" style="background:${r.hex||'#46543F'}">${esc(r.code)}</span></div>`
-      ).join('<span class="ht-sep">→</span>')+`</div>`;
-      const cyc=chron.filter(r=>['sano','estresado','resiliente','descenso','irreversible','repli'].indexOf(recState(r))>=0);
-      if(cyc.length>=2 && typeof trajectorySVG==='function'){
-        html+=`<div class="hg-traj">${trajectorySVG(chron)}</div>`;
-      }
-    }
-    recs.forEach(r=>{ html+=itemHTML(r); });
-    html+='</div>';
-  });
-  cont.innerHTML=html;
-  cont.querySelectorAll('.hist-del').forEach(b=>{ b.onclick=()=>{ const id=Number(b.dataset.id); setStore(getStore().filter(x=>x.id!==id)); renderHistory(); }; });
-  cont.querySelectorAll('.hist-reopen').forEach(b=>{ b.onclick=()=>reopenRecord(Number(b.dataset.id)); });
-}
-
-/* ============================================================
-   PDF
-   ============================================================ */
-function generatePDF(){
-  if(!window.jspdf){ toast('Generador PDF no disponible'); return; }
-  const {jsPDF}=window.jspdf;
-  const doc=new jsPDF({unit:'mm',format:'a4'});
-  const W=210, M=16; let y=0;
-  const r=lastResult, sp=currentSpecies();
-  const _pt={
-    es:{title:'Valoración de vitalidad arbórea',route_k:'clave dicotómica',route_s:'esquematización (imágenes nº 1 + nº 2)',sheet:'FICHA DEL ÁRBOL',obs:'Observaciones',dendro:'DENDROMARCADORES OBSERVADOS',via:'Diagnóstico obtenido mediante: ',lbl:['Etiqueta / nº','Localización','Perímetro (cm)','Altura (m)','Evaluador/a','Fecha']},
-    en:{title:'Tree vitality assessment',route_k:'dichotomous key',route_s:'schematisation (images no. 1 + no. 2)',sheet:'TREE RECORD',obs:'Field notes',dendro:'OBSERVED DENDROMARKERS',via:'Diagnosis obtained via: ',lbl:['Tag / no.','Location','Girth (cm)','Height (m)','Assessor','Date']},
-    fr:{title:"Évaluation de la vitalité de l'arbre",route_k:'clé dichotomique',route_s:'schématisation (images n° 1 + n° 2)',sheet:"FICHE DE L'ARBRE",obs:'Observations',dendro:'DENDROMARQUEURS OBSERVÉS',via:'Diagnostic obtenu par : ',lbl:['Étiquette / n°','Localisation','Circonférence (cm)','Hauteur (m)','Évaluateur','Date']},
-    de:{title:'Bewertung der Baumvitalität',route_k:'dichotomer Schlüssel',route_s:'Schematisierung (Bild Nr. 1 + Nr. 2)',sheet:'BAUMPROTOKOLL',obs:'Beobachtungen',dendro:'BEOBACHTETE DENDROMARKER',via:'Diagnose ermittelt über: ',lbl:['Etikett / Nr.','Standort','Umfang (cm)','Höhe (m)','Bearbeiter','Datum']},
-  };
-  const PT=_pt[(typeof LANG!=='undefined')?LANG:'es']||_pt.es;
-  const _st=(typeof stTr==='function')?stTr(r.stateKey):r.st;
-  const _stg=(typeof stageTr==='function')?stageTr(r.stageName):r.stageName;
-  const hexToRgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
-  const [cr,cg,cb]=hexToRgb(r.st.hex);
-
-  // cabecera
-  doc.setFillColor(22,34,26); doc.rect(0,0,W,30,'F');
-  doc.setTextColor(234,240,226); doc.setFont('times','bold'); doc.setFontSize(18);
-  doc.text(PT.title, M, 14);
-  doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor(157,185,159);
-  doc.text('Método ARCHI (Drénou, CNPF-IDF) · '+(r.viaKey?PT.route_k:PT.route_s), M, 21);
-  doc.setFontSize(8); doc.text('Sylvestris Environmental Solutions · módulo de campo', M, 26.5);
-  y=38;
-
-  // bloque resultado
-  doc.setFillColor(cr,cg,cb); doc.roundedRect(M,y,W-2*M,30,3,3,'F');
-  doc.setTextColor(255,255,255);
-  doc.setFont('courier','bold'); doc.setFontSize(30); doc.text(r.code, M+8, y+20);
-  doc.setFont('times','bold'); doc.setFontSize(17); doc.text(_st.name, M+42, y+15);
-  doc.setFont('helvetica','normal'); doc.setFontSize(10);
-  doc.text((r.stageName!=='—'?(t('r_stage')+': '+_stg+'  ·  '):'')+sp.n, M+42, y+22);
-  if(sp.sci&&sp.sci!=='—'){ doc.setFont('times','italic'); doc.setFontSize(9.5); doc.text(sp.sci, M+42, y+27.5); }
-  y+=38;
-
-  // vía de diagnóstico (clave) y aviso de especie no contemplada
-  if(r.viaKey){
-    doc.setFont('helvetica','italic'); doc.setFontSize(8.5); doc.setTextColor(90,103,80);
-    doc.text(PT.via+r.viaKey, M, y); y+=6;
-  }
-  if(sp.nk){
-    doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
-    const wtxt='AVISO — Especie no contemplada por una clave ARCHI específica. Diagnóstico realizado por esquematización general. Vía/especie-tipo orientativa: '+(sp.nkAnalog||'esquematización')+'. Interprétese con cautela.';
-    const wl=doc.splitTextToSize(wtxt, W-2*M-8);
-    const bh=wl.length*4.2+8;
-    doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.2); doc.setTextColor(120,90,20);
-    let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.2; });
-    y+=bh+5;
-  }
-
-  doc.setTextColor(30,40,30);
-  const para=(title,text)=>{
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-    doc.text(title.toUpperCase(), M, y); y+=4.5;
-    doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40);
-    const lines=doc.splitTextToSize(text, W-2*M);
-    lines.forEach(l=>{ checkY(40); doc.text(l,M,y); y+=5; });
-    y+=3.5;
-  };
-  function checkY(margin){ if(y>297-margin){ doc.addPage(); y=20; } }
-
-  para(t('r_def'), _st.def);
-  para(t('r_evol'), _st.evol);
-
-  // orientaciones (lista)
-  doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-  doc.text(t('r_rec').toUpperCase(), M, y); y+=4.5;
-  doc.setFont('helvetica','normal'); doc.setFontSize(10); doc.setTextColor(40,50,40);
-  _st.rec.forEach(rec=>{
-    const lines=doc.splitTextToSize('•  '+rec, W-2*M-2);
-    lines.forEach((l,i)=>{ checkY(40); doc.text(l, M+(i?3:0), y); y+=5; });
-  });
-  y+=4;
-
-  // ficha del árbol
-  checkY(60);
-  doc.setDrawColor(203,211,191); doc.setLineWidth(.3); doc.line(M,y,W-M,y); y+=6;
-  doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-  doc.text(PT.sheet, M, y); y+=5.5;
-  const val=id=>document.getElementById(id).value||'—';
-  const fields=[
-    [PT.lbl[0], val('f-etiqueta')],[PT.lbl[1], val('f-local')],
-    [PT.lbl[2], val('f-perim')],[PT.lbl[3], val('f-altura')],
-    [PT.lbl[4], val('f-evaluador')],[PT.lbl[5], val('f-fecha')],
-  ];
-  doc.setFontSize(9.5);
-  fields.forEach((f,i)=>{
-    const col = i%2; const x=M+col*((W-2*M)/2);
-    if(col===0 && i>0) {}
-    doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(f[0]+':', x, y);
-    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
-    const tw=doc.getTextWidth(f[0]+': ');
-    doc.text(String(f[1]).slice(0,32), x+tw+1, y);
-    if(col===1) y+=5.5;
-  });
-  if(fields.length%2) y+=5.5;
-  const obs=val('f-obs');
-  if(obs!=='—'){
-    y+=1; doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(PT.obs+':', M, y); y+=5;
-    doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
-    doc.splitTextToSize(obs, W-2*M).forEach(l=>{ checkY(30); doc.text(l,M,y); y+=5; });
-  }
-  y+=3;
-
-  // observaciones registradas (DMA)
-  const observed=collectObserved();
-  if(observed.length){
-    checkY(50);
-    doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-    doc.text(PT.dendro, M, y); y+=5.5;
-    doc.setFontSize(9.5);
-    observed.forEach(o=>{
-      checkY(30);
-      doc.setFont('helvetica','bold'); doc.setTextColor(90,103,80); doc.text(o[0]+':', M, y);
-      doc.setFont('helvetica','normal'); doc.setTextColor(40,50,40);
-      const tw=doc.getTextWidth(o[0]+': ');
-      const lines=doc.splitTextToSize(o[1], W-2*M-tw);
-      doc.text(lines[0]||'', M+tw+1, y); y+=5.2;
-      for(let i=1;i<lines.length;i++){ checkY(30); doc.text(lines[i], M+tw+1, y); y+=5.2; }
-    });
-    y+=3;
-  }
-
-  // fotos
-  const _fotos=(typeof fotoList!=='undefined'&&fotoList.length)?fotoList:[];
-  if(_fotos.length){
-    checkY(70);
-    doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
-    doc.setFont('helvetica','bold'); doc.setFontSize(8.5); doc.setTextColor(120,133,110);
-    doc.text((typeof PT!=='undefined'?'':'')+'FOTOGRAFÍAS ('+_fotos.length+')', M, y); y+=5;
-    const gap=4, cw=(W-2*M-gap)/2;
-    let col=0, rowH=0;
-    _fotos.forEach(f=>{
-      try{
-        const props=doc.getImageProperties(f);
-        const ih=Math.min(60, cw*props.height/props.width);
-        const iw=ih*props.width/props.height;
-        if(col===0) checkY(ih+8);
-        const x=M+col*(cw+gap);
-        doc.addImage(f,'JPEG', x, y, Math.min(cw,iw), ih);
-        rowH=Math.max(rowH,ih);
-        col++; if(col===2){ col=0; y+=rowH+gap; rowH=0; }
-      }catch(e){}
-    });
-    if(col===1){ y+=rowH+gap; }
-    y+=2;
-  }
-
-  // referencias
-  doc.addPage(); y=20;
-  // nota de seguridad (destacada, traducida)
-  checkY(30);
-  { const sn=(typeof t==='function')?t('safety_note'):'';
-    const wl=doc.splitTextToSize(sn, W-2*M-8);
-    const bh=wl.length*4.3+8;
-    doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
-    doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
-    doc.setFont('helvetica','normal'); doc.setFontSize(8.6); doc.setTextColor(120,90,20);
-    let yy=y+6; wl.forEach(l=>{ doc.text(l,M+4,yy); yy+=4.3; });
-    y+=bh+7;
-  }
-
-  doc.setFont('times','bold'); doc.setFontSize(14); doc.setTextColor(22,34,26);
-  doc.text('Referencias bibliográficas', M, y); y+=8;
-  doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor(50,60,48);
-  REFS.forEach(ref=>{
-    const lines=doc.splitTextToSize(ref, W-2*M-3);
-    lines.forEach((l,i)=>{ checkY(20); doc.text(l, M+(i?3:0), y); y+=4.6; });
-    y+=2;
-  });
-  y+=4;
-  doc.setDrawColor(203,211,191); doc.line(M,y,W-M,y); y+=6;
-  doc.setFont('helvetica','italic'); doc.setFontSize(8); doc.setTextColor(110,120,100);
-  const disc='Aviso: ARCHI es un método de diagnóstico visual de la vitalidad y de la reversibilidad del decaimiento; no determina las causas ni evalúa la estabilidad mecánica. Aplicable a sujetos dominantes o codominantes con buena visibilidad de la copa. Resultado dependiente de la lectura del observador; se recomienda formación ARCHI (CNPF-IDF). Método ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.';
-  doc.splitTextToSize(disc, W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4; });
-
-  // pie de página en todas
-  const pages=doc.getNumberOfPages();
-  for(let i=1;i<=pages;i++){
-    doc.setPage(i);
-    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor(150,158,140);
-    doc.text('Informe ARCHI · Sylvestris Environmental Solutions', M, 290);
-    doc.text(`${i} / ${pages}`, W-M, 290, {align:'right'});
-    doc.setFontSize(6.3); doc.setTextColor(170,176,160);
-    doc.text('App no oficial · trabaja con la metodología ARCHI (© C. Drénou / CNPF-IDF); todos los derechos reservados al autor.', M, 293.5);
-  }
-
-  const fname=`ARCHI_${r.code}_${(val('f-etiqueta')!=='—'?val('f-etiqueta'):sp.n).replace(/[^\w-]/g,'_')}.pdf`;
-  doc.save(fname);
-  toast('Informe PDF generado');
-}
-
-/* ============================================================
-   TOAST
-   ============================================================ */
-let toastT;
-function toast(msg){
-  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
-  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2200);
-}
-
-/* ============================================================
-   INIT
-   ============================================================ */
 function init(){
   injectNonKeySpecies();
   renderSpecies();
@@ -3031,4 +3121,135 @@ function init(){
   applyLang(LANG, true);
   try{ if(localStorage.getItem('archi_seen')!=='1') openWelcome(); }catch(e){}
 }
+
+
+/* =======================================================================
+   v16 — modo oscuro, centro de datos, recursos oficiales, import con vista previa
+   ======================================================================= */
+
+/* ---- Modo oscuro ---- */
+function setDark(on, persist){
+  document.body.classList.toggle('dark', !!on);
+  if(persist!==false){ try{ localStorage.setItem('archi_dark', on?'1':'0'); }catch(e){} }
+  const c=document.getElementById('darkToggle'); if(c) c.checked=!!on;
+  // color de la barra de estado del móvil
+  let m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', on?'#0B100D':'#16221A');
+}
+
+/* ---- Estadísticas del centro de datos ---- */
+function renderDataStats(){
+  try{
+    const arr=getStore();
+    const tags={}, set=s=>{ if(s) tags[s]=1; };
+    let photos=0;
+    arr.forEach(r=>{ set((r.etiqueta||'').trim()); photos += (r.fotos&&r.fotos.length)?r.fotos.length:(r.foto?1:0); });
+    const E=(id,v)=>{ const el=document.getElementById(id); if(el) el.textContent=v; };
+    E('dsTrees', arr.length); E('dsTags', Object.keys(tags).length); E('dsPhotos', photos);
+  }catch(e){}
+}
+
+/* ---- Importar copia con vista previa ---- */
+let _impPending=null;
+function previewImport(file){
+  const rd=new FileReader();
+  rd.onload=ev=>{
+    try{
+      const parsed=JSON.parse(ev.target.result);
+      const items=Array.isArray(parsed)?parsed:(parsed.items||[]);
+      if(!Array.isArray(items)) throw new Error('bad');
+      const cur=getStore(); const curIds={}; cur.forEach(r=>{ if(r&&r.id!=null) curIds[r.id]=1; });
+      let nuevos=0, repetidos=0;
+      items.forEach(r=>{ if(r&&r.id!=null){ if(curIds[r.id]) repetidos++; else nuevos++; } });
+      _impPending=items;
+      const box=document.getElementById('importPreview');
+      const txt=document.getElementById('importPreviewTxt');
+      if(txt) txt.innerHTML = t('imp_preview')
+        .replace('{file}', (items.length))
+        .replace('{new}', nuevos)
+        .replace('{dup}', repetidos)
+        .replace('{cur}', cur.length);
+      if(box){ box.classList.remove('hidden'); box.scrollIntoView({behavior:'smooth',block:'center'}); }
+    }catch(e){ toast(t('t_impfail')); }
+  };
+  rd.readAsText(file);
+}
+function confirmImport(){
+  if(!_impPending){ return; }
+  const cur=getStore(); const byId={};
+  cur.concat(_impPending).forEach(r=>{ if(r&&r.id!=null) byId[r.id]=r; });
+  const merged=Object.values(byId).sort((a,b)=>(b.id||0)-(a.id||0)).slice(0,50);
+  if(setStore(merged)){ toast(t('t_imported')); renderHistory(); renderDataStats(); }
+  else toast(t('t_nosave'));
+  cancelImport();
+}
+function cancelImport(){
+  _impPending=null;
+  const box=document.getElementById('importPreview'); if(box) box.classList.add('hidden');
+}
+
+/* ---- Recursos oficiales (enlaces reales verificados) ---- */
+const RES_LINKS = [
+  { ic:'CNPF', url:'https://www.cnpf.fr/archi',
+    t:{es:'CNPF — Página oficial de la método ARCHI',en:'CNPF — Official ARCHI method page',fr:'CNPF — Page officielle de la méthode ARCHI',de:'CNPF — Offizielle ARCHI-Methodenseite'},
+    m:{es:'Centre National de la Propriété Forestière. Punto de entrada oficial del método y sus claves.',en:'Centre National de la Propriété Forestière. Official entry point for the method and its keys.',fr:'Centre National de la Propriété Forestière. Point d\u0027entrée officiel de la méthode et de ses clés.',de:'Centre National de la Propriété Forestière. Offizieller Einstieg zur Methode und ihren Schlüsseln.'},
+    tag:{es:'Sitio oficial',en:'Official site',fr:'Site officiel',de:'Offizielle Seite'} },
+  { ic:'2023', url:'https://www.cnpf.fr/archi',
+    t:{es:'Guía oficial — Évaluer la vitalité des arbres (2023)',en:'Official guide — Évaluer la vitalité des arbres (2023)',fr:'Guide officiel — Évaluer la vitalité des arbres (2023)',de:'Offizieller Leitfaden — Évaluer la vitalité des arbres (2023)'},
+    m:{es:'Drénou, C. (2023). Guía de uso de la método ARCHI. CNPF-IDF, 64 p. Referencia principal de esta herramienta.',en:'Drénou, C. (2023). ARCHI method user guide. CNPF-IDF, 64 p. Main reference for this tool.',fr:'Drénou, C. (2023). Guide d\u0027utilisation de la méthode ARCHI. CNPF-IDF, 64 p. Référence principale de cet outil.',de:'Drénou, C. (2023). Anwenderleitfaden der ARCHI-Methode. CNPF-IDF, 64 S. Hauptreferenz dieses Werkzeugs.'},
+    tag:{es:'Guía · referencia',en:'Guide · reference',fr:'Guide · référence',de:'Leitfaden · Referenz'} },
+  { ic:'2024', url:'https://oppla.eu/resource/archi-method-tool-diagnosing-vitality-trees',
+    t:{es:'Ficha de difusión FOREST4EU (2024)',en:'FOREST4EU dissemination factsheet (2024)',fr:'Fiche de diffusion FOREST4EU (2024)',de:'FOREST4EU-Informationsblatt (2024)'},
+    m:{es:'B. Chapelet y B. Snoussi (CNPF). «The ARCHI method: a tool for diagnosing the vitality of trees», Oppla/NetworkNature, oct. 2024.',en:'B. Chapelet & B. Snoussi (CNPF). "The ARCHI method: a tool for diagnosing the vitality of trees", Oppla/NetworkNature, Oct. 2024.',fr:'B. Chapelet et B. Snoussi (CNPF). « The ARCHI method: a tool for diagnosing the vitality of trees », Oppla/NetworkNature, oct. 2024.',de:'B. Chapelet & B. Snoussi (CNPF). „The ARCHI method: a tool for diagnosing the vitality of trees", Oppla/NetworkNature, Okt. 2024.'},
+    tag:{es:'Novedad · difusión',en:'New · outreach',fr:'Nouveauté · diffusion',de:'Neu · Verbreitung'} },
+  { ic:'PDF', url:'https://oppla.eu/sites/default/files/uploads/factsheetithub33.pdf',
+    t:{es:'Ficha FOREST4EU (PDF descargable)',en:'FOREST4EU factsheet (downloadable PDF)',fr:'Fiche FOREST4EU (PDF téléchargeable)',de:'FOREST4EU-Infoblatt (PDF zum Download)'},
+    m:{es:'Documento PDF de la ficha anterior, alojado en Oppla.',en:'PDF of the factsheet above, hosted on Oppla.',fr:'PDF de la fiche ci-dessus, hébergé sur Oppla.',de:'PDF des obigen Infoblatts, auf Oppla gehostet.'},
+    tag:{es:'Descargable',en:'Download',fr:'Téléchargeable',de:'Download'} },
+  { ic:'INRAE', url:'https://in-sylva-france.hub.inrae.fr/media/files/flyer-archi',
+    t:{es:'Folleto de presentación ARCHI (IN-SYLVA / INRAE)',en:'ARCHI presentation flyer (IN-SYLVA / INRAE)',fr:'Dépliant de présentation ARCHI (IN-SYLVA / INRAE)',de:'ARCHI-Präsentationsflyer (IN-SYLVA / INRAE)'},
+    m:{es:'Síntesis divulgativa del método en la plataforma IN-SYLVA France (INRAE).',en:'Outreach summary of the method on the IN-SYLVA France platform (INRAE).',fr:'Synthèse de vulgarisation de la méthode sur la plateforme IN-SYLVA France (INRAE).',de:'Populärwissenschaftliche Zusammenfassung auf der Plattform IN-SYLVA France (INRAE).'},
+    tag:{es:'Folleto',en:'Flyer',fr:'Dépliant',de:'Flyer'} },
+  { ic:'Libro', url:'https://www.editions-ulmer.fr/',
+    t:{es:'Libro — Face aux arbres (Drénou, Ulmer)',en:'Book — Face aux arbres (Drénou, Ulmer)',fr:'Livre — Face aux arbres (Drénou, Ulmer)',de:'Buch — Face aux arbres (Drénou, Ulmer)'},
+    m:{es:'Drénou, C. (2019). Face aux arbres. Apprendre à les observer pour les comprendre. Éd. Ulmer. Fundamento de la lectura arquitectónica.',en:'Drénou, C. (2019). Face aux arbres. Éd. Ulmer. Foundation of the architectural reading of trees.',fr:'Drénou, C. (2019). Face aux arbres. Apprendre à les observer pour les comprendre. Éd. Ulmer. Fondement de la lecture architecturale.',de:'Drénou, C. (2019). Face aux arbres. Éd. Ulmer. Grundlage der architektonischen Lesart der Bäume.'},
+    tag:{es:'Libro',en:'Book',fr:'Livre',de:'Buch'} },
+  { ic:'Art.', url:'https://doi.org/10.1093/aob/mcl260',
+    t:{es:'Base científica — Barthélémy & Caraglio (2007)',en:'Scientific basis — Barthélémy & Caraglio (2007)',fr:'Base scientifique — Barthélémy & Caraglio (2007)',de:'Wissenschaftliche Basis — Barthélémy & Caraglio (2007)'},
+    m:{es:'«Plant architecture: a dynamic, multilevel and comprehensive approach…». Annals of Botany 99(3):375-407.',en:'"Plant architecture: a dynamic, multilevel and comprehensive approach…". Annals of Botany 99(3):375-407.',fr:'« Plant architecture: a dynamic, multilevel and comprehensive approach… ». Annals of Botany 99(3):375-407.',de:'„Plant architecture: a dynamic, multilevel and comprehensive approach…". Annals of Botany 99(3):375-407.'},
+    tag:{es:'Artículo · DOI',en:'Article · DOI',fr:'Article · DOI',de:'Artikel · DOI'} },
+];
+function renderResources(){
+  const el=document.getElementById('resList'); if(!el) return;
+  const L=LANG;
+  el.innerHTML = RES_LINKS.map(r=>`
+    <a class="res-card" href="${r.url}" target="_blank" rel="noopener noreferrer">
+      <span class="rc-ic">${r.ic}</span>
+      <span class="rc-tx">
+        <b>${(r.t[L]||r.t.es)}</b>
+        <span class="rc-meta">${(r.m[L]||r.m.es)}</span>
+        <span class="rc-tag">${(r.tag[L]||r.tag.es)}</span>
+      </span>
+      <span class="rc-ext"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></span>
+    </a>`).join('');
+  const note=document.getElementById('resNote');
+  if(note) note.innerHTML = t('res_note_html');
+}
+
+/* ---- arranque ---- */
 init();
+
+/* ---- Cableado v16 (tras init: el DOM ya existe) ---- */
+(function wireV16(){
+  try{ setDark(localStorage.getItem('archi_dark')==='1', false); }catch(e){}
+  const dt=document.getElementById('darkToggle'); if(dt) dt.onchange=e=>setDark(e.target.checked);
+  const gd=document.getElementById('goDataBtn'); if(gd) gd.onclick=()=>{ closeSettings(); go('data'); };
+  // importación con vista previa (reemplaza el flujo directo)
+  const ib=document.getElementById('impBtn'); const iff=document.getElementById('impFile');
+  if(ib && iff){
+    ib.onclick=()=>iff.click();
+    iff.onchange=e=>{ if(e.target.files[0]) previewImport(e.target.files[0]); e.target.value=''; };
+  }
+  const icf=document.getElementById('impConfirm'); if(icf) icf.onclick=confirmImport;
+  const icc=document.getElementById('impCancel'); if(icc) icc.onclick=cancelImport;
+})();
