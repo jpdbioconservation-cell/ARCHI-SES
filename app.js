@@ -149,11 +149,11 @@ const DMA = [
   {zone:"Copa", items:[
     {n:"Contorno de la copa", fr:"Contour du houppier", c:"#2E7D46",
      d:"El contorno evoluciona con la ontogénesis: piramidal (joven) → redondeado (adulto) → coliflor (maduro) → disgregado (senescente) en frondosas; piramidal → domo → meseta en cepillo → meseta aplanada en pinos y cedros.",
-     b:"En especies que no duplican su arquitectura (piceas, abetos, secuoyas) el contorno varía poco a lo largo de la vida.",
+     b:"En especies que no duplican su arquitectura (píceas, abetos, secuoyas) el contorno varía poco a lo largo de la vida.",
      stages:["joven","adulto","maduro","senescente"]},
     {n:"Nº de horquillas maestras sucesivas", fr:"Nombre de fourches maîtresses", c:"#2E7D46",
      d:"Las horquillas maestras endógenas se forman cuando la copa se construye por duplicación del tronco. Umbrales: 0 (joven), 1–4 (adulto), 5–10 (maduro), >10 (senescente).",
-     b:"Cuente a lo largo de varias ramas maestras y compare con árboles vecinos para descartar horquillas accidentales.",
+     b:"Cuenta a lo largo de varias ramas maestras y compara con árboles vecinos para descartar horquillas accidentales.",
      stages:["joven","adulto","maduro","senescente"]},
     {n:"Fructificación", fr:"Fructification", c:"#2E7D46",
      d:"Anecdótica en jóvenes, por detrás de la zona vegetativa en adultos, invade la copa en maduros y se vuelve escasa en senescentes. Precoz en suplentes ageótropos.",
@@ -472,16 +472,22 @@ function shade(hex,p){
 /* ============================================================
    RENDER — biblioteca DMA, principios, refs
    ============================================================ */
+const plain=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* otros nombres con los que se busca un marcador o un término */
+const ALIAS={"Suppléants orthotropes":"chupon chupones gourmand epicormic water sprout wasserreis","Suppléants plagiotropes":"chupon gourmand epicormic","Suppléants agéotropes":"chupon chupones gourmand epicormic water sprout wasserreis","Suppléant":"chupon chupones gourmand epicormic water sprout wasserreis","Arcures":"arcos arqueadas","Arcure":"arcos arqueadas","Chicot":"munon piton","Draperies":"draperias","Draperie":"draperias","Axes en ficelles":"cordel cuerda","Descente de cime":"atrincheramiento retrenchment","Deuxième houppier":"copa secundaria"};
+const dmaIndex=it=>it._ix||(it._ix=plain([it.n,it.fr,it.d,it.b,ALIAS[it.fr]].concat(...['en','fr','de'].map(l=>{const x=DMA_TR[l]&&DMA_TR[l][it.fr]; return x?[x.n,x.d,x.b]:[];})).join(' ')));
+const countLine=(n,tot,k)=>`<span>${t(n===tot?k:'n_of').replace('{n}',n).replace('{t}',tot)}</span>${n===tot?'':`<button type="button" class="ini-link" data-all>${t('see_all')}</button>`}`;
+function clearSearch(id,fn){ const i=document.getElementById(id); if(i){ i.value=''; fn(''); } }
 function renderDMA(filter=''){
   const cont=document.getElementById('dmaList'); cont.innerHTML='';
-  const f=filter.trim().toLowerCase();
+  const f=plain(filter.trim()); let shown=0, total=0;
   const trIt=(typeof dmaTr==='function')?dmaTr:(x=>x);
   const trZone=(typeof dmaZone==='function')?dmaZone:(z=>z);
   const stg=(typeof stageTr==='function')?stageTr:(x=>x);
   const stS=(typeof stTr==='function')?stTr:(k=>STATES[k]);
   DMA.forEach(group=>{
     const trItems=group.items.map(it=>({raw:it, tr:trIt(it)}));
-    const items=trItems.filter(o=> !f || ((o.tr.n+o.raw.fr+o.tr.d+o.raw.n+o.tr.b).toLowerCase().includes(f)));
+    const items=trItems.filter(o=> !f || dmaIndex(o.raw).includes(f)); total+=trItems.length; shown+=items.length;
     if(!items.length) return;
     const h=document.createElement('div'); h.className='dma-group-h'; h.textContent=trZone(group.zone); cont.appendChild(h);
     items.forEach(o=>{
@@ -492,7 +498,7 @@ function renderDMA(filter=''){
         const name = STAGES[s]&&!isP ? stg(STAGES[s].name) : stS(s).name;
         return `<span class="tag" style="background:${col}1f; color:${shade(col,-30)}">${name}</span>`;
       }).join('');
-      const d=document.createElement('details'); d.className='dma';
+      const d=document.createElement('details'); d.className='dma'; d.dataset.fr=it.fr;
       const lk=(typeof linkifyGloss==='function')?linkifyGloss:(x=>x);
       d.innerHTML=`
         <summary>
@@ -509,6 +515,7 @@ function renderDMA(filter=''){
     });
   });
   cont.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); e.preventDefault(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
+  const cl=document.getElementById('dmaCount'); if(cl){ cl.innerHTML=countLine(shown,total,'dma_n'); const b=cl.querySelector('[data-all]'); if(b) b.onclick=()=>clearSearch('dmaSearch',renderDMA); }
   if(!cont.children.length) cont.innerHTML='<p class="muted" style="font-size:13px; text-align:center; padding:20px">'+((typeof t==='function')?t('no_match'):'Sin coincidencias.')+'</p>';
 }
 
@@ -1076,7 +1083,7 @@ const T = {
     set_note:"El historial y la copia se guardan solo en este dispositivo.",
     set_scope:"Interfaz, resultados y guía disponibles en 4 idiomas. Las claves dicotómicas y el glosario DMA se muestran en su forma original (español + francés oficial).",
     result_empty:"Aún no hay diagnóstico.",
-    result_empty2:"Complete la evaluación y calcule el diagnóstico.",
+    result_empty2:"Completa la evaluación y calcula el diagnóstico.",
     r_diag:"Diagnóstico", r_stage:"Estadio",
     r_def:"Definición", r_evol:"Evolución previsible", r_rec:"Orientaciones de gestión",
     r_obs:"Observaciones registradas", r_via:"Vía de diagnóstico",
@@ -1402,7 +1409,7 @@ async function shareHistory(){
   try{
     if(navigator.canShare){
       const file=new File([json], 'ARCHI_historial_'+hoy()+'.json', {type:'application/json'});
-      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:'Copia ARCHI'}); markBackup(); return; }
+      if(navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:t('sh_title')}); markBackup(); return; }
     }
   }catch(e){ if(e && e.name==='AbortError') return; }
   exportHistory(); // reserva: descarga el archivo
@@ -1415,8 +1422,8 @@ function exportKML(){
   arr.forEach(r=>{
     const g=r.geo||geoFromText(r.local); if(!g) return;
     const s=stTr(recState(r));
-    const desc=(r.especie||'')+' · '+(r.code||'')+' · '+((s&&s.name)||'')+(r.stage&&r.stage!=='—'?' · '+r.stage:'')+(r.fecha?' · '+r.fecha:'');
-    pts.push(`<Placemark><name>${e2(r.etiqueta||r.especie||'árbol')}</name><description>${e2(desc)}</description><Point><coordinates>${g.lon},${g.lat},0</coordinates></Point></Placemark>`);
+    const desc=spName(r.especie||'')+' · '+(r.code||'')+' · '+((s&&s.name)||'')+(r.stage&&r.stage!=='—'?' · '+stageTr(r.stage):'')+(r.fecha?' · '+r.fecha:'');
+    pts.push(`<Placemark><name>${e2(r.etiqueta||spName(r.especie||'')||'ARCHI')}</name><description>${e2(desc)}</description><Point><coordinates>${g.lon},${g.lat},0</coordinates></Point></Placemark>`);
   });
   if(!pts.length){ toast(t('no_geo')); return; }
   const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>ARCHI</name>${pts.join('')}</Document></kml>`;
@@ -1430,8 +1437,8 @@ function exportGeoJSON(){
     const g=r.geo||geoFromText(r.local); if(!g) return;
     const s=stTr(recState(r));
     feats.push({type:'Feature', geometry:{type:'Point', coordinates:[g.lon, g.lat]},
-      properties:{etiqueta:r.etiqueta||'', especie:r.especie||'', codigo:r.code||'',
-        cientifico:r.sci, estado:(s&&s.name)||recState(r)||'', estadio:r.stage||'', fecha:r.fecha||'', perimetro_cm:r.perim, altura_m:r.altura, evaluador:r.evaluador, observaciones:r.obs, por_revisar:isOld(r)}});
+      properties:{etiqueta:r.etiqueta||'', especie:spName(r.especie||''), codigo:r.code||'',
+        cientifico:r.sci, estado:(s&&s.name)||recState(r)||'', estadio:r.stage&&r.stage!=='—'?stageTr(r.stage):'', fecha:r.fecha||'', perimetro_cm:r.perim, altura_m:r.altura, evaluador:r.evaluador, observaciones:r.obs, por_revisar:isOld(r)}});
   });
   if(!feats.length){ toast(t('no_geo')); return; }
   const fc={type:'FeatureCollection', name:'ARCHI', features:feats};
@@ -1460,10 +1467,10 @@ function exportInventoryCSV(){
 function exportHistoryCSV(){
   const rows=getStore();
   const head=['fecha','etiqueta','especie','nombre_cientifico','codigo','estado','estadio','localizacion','latitud','longitud','perimetro_cm','altura_m','evaluador','via','observaciones','respuestas','fotos','por_revisar'];
-  const lines=[head.join(';')];
+  const lines=[(LANG==='es'?head:t('csv_head').split('|')).join(';')];
   rows.forEach(r=>{ const g=r.geo||geoFromText(r.local)||{}, sp=spByName(r.especie);
     const resp=(r.clave?pathRows(r.clave):collectObserved(r.ans,sp)).map(x=>x[0]+' '+x[1]).join(' | ');
-    lines.push([r.fecha,r.etiqueta,spName(r.especie),r.sci,r.code,stTr(r.stateKey).name,stageTr(r.stage),r.local,g.lat,g.lon,r.perim,r.altura,r.evaluador,isOld(r)&&!r.clave?'':viaText(r.clave,r.especie),r.obs,resp,r.fotos.length,isOld(r)?'sí':'no'].map(csvCell).join(';')); });
+    lines.push([r.fecha,r.etiqueta,spName(r.especie),r.sci,r.code,stTr(r.stateKey).name,stageTr(r.stage),r.local,g.lat,g.lon,r.perim,r.altura,r.evaluador,isOld(r)&&!r.clave?'':viaText(r.clave,r.especie),r.obs,resp,r.fotos.length,t(isOld(r)?'c_yes':'c_no')].map(csvCell).join(';')); });
   const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   download(blob,'','ARCHI_historial_'+hoy()+'.csv');
   toast(t('t_exported'));
@@ -1556,11 +1563,11 @@ Object.assign(T.es,{
   roots_help:"Raíces nacidas por encima del suelo en microsuelos de la copa o cavidades. Pueden dar origen a una <b>colonia</b> de individuos.",
   sec_img1:"Imagen nº 1 · Estadio", sec_img1_sub:"Cómo se ha construido el árbol (diagnóstico ontogénico): tronco, horquillas y ramas de origen.",
   q_contour:"Contorno de la copa", q_fourches:"Nº de horquillas maestras sucesivas",
-  fourches_help:"Cuente las horquillas <b>endógenas</b> sucesivas a lo largo de varias ramas maestras (no las accidentales).",
+  fourches_help:"Cuenta las horquillas <b>endógenas</b> sucesivas a lo largo de varias ramas maestras (no las accidentales).",
   q_vert:"Ramas de la cima: ¿verticales y rectilíneas?",
   vert_help:"Verticales y rectas → dinámica de crecimiento en altura (adulto). Arqueadas → maduro o senescente.",
   q_arcures:"Arcadas (sistemas de ejes arqueados hacia abajo)",
-  stage_prompt:"Complete los campos para inferir el estadio.",
+  stage_prompt:"Completa los campos para inferir el estadio.",
   stage_inferred:"Estadio inferido:", stage_adjust:"Puede ajustar las observaciones si no coincide con su lectura de campo.",
   filtro_inicial:"Filtro inicial",
   sec_img2:"Imagen nº 2 · Estado", sec_img2_sub:"Cómo reacciona el árbol (diagnóstico fisiológico): desviaciones, ramificación y reiteraciones (suplentes).",
@@ -1568,7 +1575,7 @@ Object.assign(T.es,{
   desv_help:"En la <b>mitad superior de la copa de origen, sin competencia</b>. Excluya la mortalidad por sombreado o por vejez natural.",
   q_ramif:"Ramificación de las ramas de la cima",
   method_title:"El método ARCHI", dma_title:"Dendromarcadores (DMA)",
-  dma_sub:"Las firmas arquitectónicas de la guía ARCHI. Toque cada una para ver descripción y valor diagnóstico.",
+  dma_sub:"Las firmas arquitectónicas de la guía ARCHI. Toca cada una para ver descripción y valor diagnóstico.",
   saved_title:"Diagnósticos guardados",
   key_ov_title:"Clave dicotómica ARCHI", key_step:"Paso", key_close:"Cerrar", key_back:"Atrás",
   key_card_official:"Clave dicotómica oficial reconstruida de Drénou (2023).",
@@ -2135,7 +2142,7 @@ function onLangChange(){
   renderSpecies();
   if(typeof renderAllChips==='function') renderAllChips();
   if(typeof refreshSpeciesContext==='function') refreshSpeciesContext();
-  if(typeof renderDMA==='function') renderDMA(document.getElementById('dmaSearch')?document.getElementById('dmaSearch').value:'');
+  if(typeof renderDMA==='function') clearSearch('dmaSearch',renderDMA); clearSearch('glossSearch',renderGloss);
   renderModels(); renderForms(); renderAppHowto();
   if(typeof renderGloss==='function') renderGloss();
   if(typeof onAnswer==='function') onAnswer();
@@ -2170,7 +2177,7 @@ const DMA_TR = {
   "Arcures":{n:"Arches",d:"Systems of naturally downward-curved, superimposed axes. They appear first on low branches (mature) and become generalised up to the top (senescent).",b:"Arches are long-lived; they shade the trunk and, in some species, may layer when they reach the ground."},
   "Ramification normale et appauvrie":{n:"Normal / impoverished branching",d:"Impoverished: a main axis bearing short twigs directly without intermediate twigs, or long unbranched axes, or loss of apical dominance.",b:"It does not appear after a mild isolated disturbance: it reflects a deep physiological change of the meristems. In senescent trees branching is naturally impoverished."},
   "Duplication de branches":{n:"Branch duplication",d:"Like the trunk but in a horizontal/oblique plane, branches duplicate their architecture forming horizontal forks to densify the foliage.",b:"In young broadleaves, the closer to the trunk the duplications are, the more imminent a vertical main fork. Useful for formative pruning."},
-  "Draperies":{n:"Twig twig draperies",d:"Sets of successive generations of twigs renewed along a branch. Absent on the leader (too young) and on old low branches.",b:"In a healthy tree the density is such that the foliage hides almost the whole trunk. Present in Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
+  "Draperies":{n:"Twig draperies",d:"Sets of successive generations of twigs renewed along a branch. Absent on the leader (too young) and on old low branches.",b:"In a healthy tree the density is such that the foliage hides almost the whole trunk. Present in Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
   "Suppléants orthotropes":{n:"Orthotropic substitute shoots",d:"Reiterations with vertical growth and radial symmetry, large diameter and strong initial growth. Young bark, often thickened base.",b:"Physiological restoration, mechanical reinforcement, architectural reiteration: even if few, they are decisive for resilience and life expectancy."},
   "Suppléants plagiotropes":{n:"Plagiotropic substitute shoots",d:"Bilateral symmetry and horizontal-to-oblique growth direction. Their main role is to reiterate the architecture of branches or twigs.",b:"They can appear anywhere on the tree. In conifers with twig draperies they arise on the upper side of the branches."},
   "Suppléants agéotropes":{n:"Ageotropic substitute shoots",d:"No symmetry or privileged growth direction. Slender, sparsely branched axes, early flowering, arranged in tufts.",b:"Quality matters more than quantity: covered in ageotropes, a tree risks tipping into irreversible decline."},
@@ -2211,14 +2218,14 @@ const DMA_TR = {
   "Mortalité anormale":{n:"Abnorme Mortalität",d:"Mortalität, deren Ursache weder Lichtkonkurrenz noch natürliche Alterung ist, beobachtet in der Krone außer Konkurrenz.",b:"Starke abnorme Mortalität bedeutet nicht immer irreversiblen Verfall; dieser zeigt sich vor allem durch allgemein verarmte Verzweigung und ageotrope Ersatztriebe."},
   "Déviation horizontale du tronc":{n:"Horizontale Stammabweichung",d:"Durch ungünstige Bedingungen ausgelöst (Lichtmangel, schwierige Verpflanzung, Verdichtung, einseitiger Wind). Abwartende Lage, umkehrbar, wenn ein orthotroper Ersatztrieb oder eine dedifferenzierte Achse den Stamm ersetzt.",b:"Nicht mit einer vorübergehenden phototropen Neuausrichtung oder den Plateaukronen von Kiefern und Zedern verwechseln."},
   "Branches verticales et rectilignes":{n:"Senkrechte, gerade Äste",d:"Senkrechte, gerade Gipfeläste → Höhenwachstum (adult). Sonst → reif oder seneszent.",b:"Der Abgleich mit der Zahl der Hauptgabelungen bestätigt die ontogenetische Diagnose. Bei gekappten oder Architekturformen unwirksam."},
-  "Arcures":{n:"Bogenäste",d:"Systeme natürlich nach unten gebogener, übereinanderliegender Achsen. Sie erscheinen zuerst an unteren Ästen (reif) und breiten sich bis zum Gipfel aus (seneszent).",b:"Bogenäste leben lange; sie beschatten den Stamm und können bei manchen Arten beim Bodenkontakt absenken."},
+  "Arcures":{n:"Bogenäste",d:"Systeme natürlich nach unten gebogener, übereinanderliegender Achsen. Sie erscheinen zuerst an unteren Ästen (reif) und breiten sich bis zum Gipfel aus (seneszent).",b:"Bogenäste leben lange; sie beschatten den Stamm und können bei manchen Arten bei Bodenkontakt Wurzeln schlagen (Absenker)."},
   "Ramification normale et appauvrie":{n:"Normale / verarmte Verzweigung",d:"Verarmt: Hauptachse trägt direkt kurze Zweige ohne Zwischenzweige, oder lange unverzweigte Achsen, oder Verlust der Apikaldominanz.",b:"Sie tritt nicht nach einer leichten Einzelstörung auf: sie spiegelt eine tiefe physiologische Änderung der Meristeme wider. Bei seneszenten Bäumen ist die Verzweigung natürlich verarmt."},
-  "Duplication de branches":{n:"Astduplikation",d:"Wie der Stamm, aber in horizontaler/schräger Ebene duplizieren die Äste ihre Architektur und bilden horizontale Gabelungen, um das Laub zu verdichten.",b:"Bei jungen Laubbäumen: je näher die Duplikationen am Stamm, desto unmittelbarer bevorsteht eine senkrechte Hauptgabelung. Nützlich für den Erziehungsschnitt."},
+  "Duplication de branches":{n:"Astduplikation",d:"Wie der Stamm, aber in horizontaler/schräger Ebene duplizieren die Äste ihre Architektur und bilden horizontale Gabelungen, um das Laub zu verdichten.",b:"Bei jungen Laubbäumen: je näher die Duplikationen am Stamm, desto näher steht eine senkrechte Hauptgabelung bevor. Nützlich für den Erziehungsschnitt."},
   "Draperies":{n:"Zweigvorhänge",d:"Gruppen aufeinanderfolgender Zweiggenerationen, die entlang eines Astes erneuert werden. Fehlen am Leittrieb (zu jung) und an alten unteren Ästen.",b:"Bei einem gesunden Baum ist die Dichte so hoch, dass das Laub fast den ganzen Stamm verdeckt. Vorhanden bei Abies, Picea, Pseudotsuga, Sequoia, Taxus, Tsuga."},
   "Suppléants orthotropes":{n:"Orthotrope Ersatztriebe",d:"Reiterationen mit senkrechtem Wachstum und Radialsymmetrie, großem Durchmesser und starkem Anfangswachstum. Junge Rinde, oft verdickte Basis.",b:"Physiologische Erneuerung, mechanische Verstärkung, architektonische Reiteration: selbst wenige sind entscheidend für Resilienz und Lebenserwartung."},
   "Suppléants plagiotropes":{n:"Plagiotrope Ersatztriebe",d:"Bilaterale Symmetrie und horizontale bis schräge Wuchsrichtung. Ihre Hauptrolle ist die Reiteration der Ast- oder Zweigarchitektur.",b:"Sie können überall am Baum auftreten. Bei Nadelbäumen mit Zweigvorhängen entstehen sie an der Oberseite der Äste."},
   "Suppléants agéotropes":{n:"Ageotrope Ersatztriebe",d:"Ohne Symmetrie oder bevorzugte Wuchsrichtung. Dünne, kaum verzweigte Achsen, frühe Blüte, büschelig angeordnet.",b:"Qualität zählt mehr als Quantität: mit Ageotropen bedeckt, droht ein Baum in den irreversiblen Verfall zu kippen."},
-  "Deuxième houppier":{n:"Zweite Krone",d:"Aufbau einer neuen Krone unter oder eingebettet in die Ursprungskrone, die schließlich abstirbt. Häufig beim Übergang vom Wald ins Offene.",b:"Zur Entwicklung müssen sich die Ersatztriebe hierarchisieren. Führt meist zum Kronenabsenkung. Eine Form der Resilienz."},
+  "Deuxième houppier":{n:"Zweite Krone",d:"Aufbau einer neuen Krone unter oder eingebettet in die Ursprungskrone, die schließlich abstirbt. Häufig beim Übergang vom Wald ins Offene.",b:"Zur Entwicklung müssen sich die Ersatztriebe hierarchisieren. Führt meist zur Kronenabsenkung. Eine Form der Resilienz."},
   "Racines internes":{n:"Innere Wurzeln",d:"Wurzeln, die oberhalb des Bodens in Kronen-Mikroböden (Humus zwischen Gabelungen, Spalten) und Höhlungen entstehen. Oft an der Basis von Ersatztrieben.",b:"Sie können in einem hohlen Stamm anastomosieren und einen neuen „Stamm“ bilden: der Baum entwickelt sich zu einer potenziell unsterblichen Kolonie."},
   "Dominance apicale":{n:"Apikaldominanz",d:"Phänomen, bei dem eine Hauptachse ihre Seitenknospen hemmt oder stärker wächst als ihre Zweige; im weiteren Sinne zwischen benachbarten Achsen.",b:"Starke Apikaldominanzen entsprechen hierarchischen Organisationen. Stark über den Ersatztrieben bei resilienten Bäumen."},
   "Polycyclisme":{n:"Polyzyklismus",d:"Prozess, bei dem eine Achse mehrere Triebe im selben Jahr bildet. Meist nur ein Jahrring; Knospenschuppen-Narben zwischen Jahren zahlreicher als innerhalb einer Saison.",b:"Sein Verschwinden ist ein Alterungsmerkmal. Meist ist nur der Frühjahrstrieb geschlechtlich."},
@@ -2251,7 +2258,7 @@ const GLOSS = [
  {t:{es:"Arcada (eje arqueado)",en:"Arch",fr:"Arcure",de:"Bogenast"},
   d:{es:"Sistema de ejes naturalmente curvados hacia abajo y superpuestos, propio de árboles maduros y senescentes.",en:"System of naturally downward-curved, superimposed axes, typical of mature and senescent trees.",fr:"Système d'axes naturellement courbés vers le bas et superposés, propre aux arbres matures et sénescents.",de:"System natürlich nach unten gebogener, übereinanderliegender Achsen, typisch für reife und seneszente Bäume."}},
  {t:{es:"Tocón",en:"Stub",fr:"Chicot",de:"Stummel"},
-  d:{es:"Rama rota o cortada, de más de 3 cm de diámetro, con la herida sin cerrar. Los huecos que dejan cuentan como mortalidad en las claves.",en:"Dead branch or axis end; the 'gaps' they leave are quantified to assess abnormal mortality.",fr:"Extrémité de branche ou d'axe mort ; les « vides » qu'ils laissent se quantifient pour évaluer la mortalité anormale.",de:"Totes Ast- oder Achsenende; die „Lücken“, die sie hinterlassen, werden zur Bewertung der abnormen Mortalität quantifiziert."}},
+  d:{es:"Rama rota o cortada, de más de 3 cm de diámetro, con la herida sin cerrar. Los huecos que dejan cuentan como mortalidad en las claves.",en:"Broken or cut branch, over 3 cm in diameter, whose wound has not closed. The gaps they leave count as mortality in the keys.",fr:"Branche cassée ou coupée, de plus de 3 cm de diamètre, dont la plaie n'est pas refermée. Les vides qu'ils laissent comptent comme mortalité dans les clés.",de:"Gebrochener oder geschnittener Ast mit über 3 cm Durchmesser und nicht geschlossener Wunde. Die Lücken, die sie hinterlassen, zählen in den Schlüsseln als Mortalität."}},
  {t:{es:"Copa de origen",en:"Original crown",fr:"Houppier d'origine",de:"Ursprungskrone"},
   d:{es:"La copa construida por la arquitectura de origen del árbol, distinta de las copas secundarias formadas por reiteración.",en:"The crown built by the tree's original architecture, distinct from secondary crowns formed by reiteration.",fr:"Le houppier construit par l'architecture d'origine de l'arbre, distinct des houppiers secondaires formés par réitération.",de:"Die von der ursprünglichen Architektur gebildete Krone, verschieden von durch Reiteration gebildeten Sekundärkronen."}},
  {t:{es:"Dominancia apical",en:"Apical dominance",fr:"Dominance apicale",de:"Apikaldominanz"},
@@ -2285,10 +2292,31 @@ const GLOSS = [
  {t:{es:"Módulo",en:"Module",fr:"Module",de:"Modul"},
   d:{es:"Tramo de eje, con ramas o sin ellas, construido por una sola yema.",en:"Stretch of axis, branched or not, built by a single bud.",fr:"Portion d'axe, ramifiée ou non, construite par un seul bourgeon.",de:"Achsenabschnitt, verzweigt oder nicht, der von einer einzigen Knospe gebildet wird."}},
 ];
-function renderGloss(){
+/* términos del glosario que son a la vez dendromarcadores: índice en GLOSS → marcador */
+const GDMA={5:"Arcures",8:"Dominance apicale",10:"Axes dédifférenciés",17:"Mortalité anormale",18:"Ramification normale et appauvrie",19:"Axes en ficelles",20:"Draperies"};
+let glossOnly=false;
+function glossEntries(){
+  const L=LANG, o=L==='fr'?'es':'fr', used=new Set(Object.values(GDMA));
+  const a=GLOSS.map((x,i)=>({n:x.t[L]||x.t.es, sub:x.t[o], d:x.d[L]||x.d.es, dma:GDMA[i]||'', ix:plain(['es','en','fr','de'].map(l=>x.t[l]+' '+x.d[l]).join(' ')+' '+(ALIAS[x.t.fr]||''))}));
+  DMA.forEach(g=>g.items.forEach(it=>{ const x=dmaTr(it);
+    if(used.has(it.fr)){ const e=a.find(y=>y.dma===it.fr); e.ix+=' '+dmaIndex(it); return; }
+    a.push({n:x.n, sub:L==='fr'?it.n:it.fr, d:x.d, dma:it.fr, ix:dmaIndex(it)}); }));
+  return a.sort((p,q)=>p.n.localeCompare(q.n,L));
+}
+function openDMA(fr){
+  clearSearch('dmaSearch',renderDMA); go('dma');
+  const d=[...document.querySelectorAll('#dmaList .dma')].find(x=>x.dataset.fr===fr);
+  if(d){ d.open=true; d.scrollIntoView({block:'center'}); }
+}
+function renderGloss(filter){
   const el=document.getElementById('glossList'); if(!el) return;
-  const o=LANG==='fr'?'es':'fr', T1=x=>x.t[LANG]||x.t.es;
-  el.innerHTML=GLOSS.slice().sort((a,b)=>T1(a).localeCompare(T1(b),LANG)).map(x=>`<div class="principle"><div class="pn">·</div><div><b>${T1(x)}</b><span class="gl-sub"><i class="lg">${o.toUpperCase()}</i> ${x.t[o]}</span><span>${x.d[LANG]||x.d.es}</span></div></div>`).join('');
+  const inp=document.getElementById('glossSearch'); if(typeof filter!=='string') filter=inp?inp.value:'';
+  const f=plain(filter.trim()), all=glossEntries(), nd=all.filter(x=>x.dma).length, base=glossOnly?all.filter(x=>x.dma):all, l=base.filter(x=>!f||x.ix.includes(f)), o=LANG==='fr'?'ES':'FR';
+  document.getElementById('glossTabs').innerHTML=[[false,t('gl_all'),all.length],[true,t('gl_dma'),nd]].map(x=>`<button type="button" class="gl-tab${x[0]===glossOnly?' on':''}" aria-pressed="${x[0]===glossOnly}" data-o="${x[0]?1:0}">${x[1]} (${x[2]})</button>`).join('');
+  document.querySelectorAll('#glossTabs .gl-tab').forEach(b=>b.onclick=()=>{ glossOnly=b.dataset.o==='1'; renderGloss(); });
+  const cl=document.getElementById('glossCount'); cl.innerHTML=f?countLine(l.length,base.length,'gl_n'):''; const ab=cl.querySelector('[data-all]'); if(ab) ab.onclick=()=>clearSearch('glossSearch',renderGloss);
+  el.innerHTML=l.map(x=>`<div class="principle"><div class="pn">·</div><div><b>${x.n}</b><span class="gl-sub"><i class="lg">${o}</i> ${x.sub}</span><span>${x.d}</span>${x.dma?`<button type="button" class="gl-go" data-dma="${esc(x.dma)}">${t('gl_go')} ›</button>`:''}</div></div>`).join('')||`<p class="muted" style="font-size:13px; text-align:center; padding:20px">${t('no_match')}</p>`;
+  el.querySelectorAll('[data-dma]').forEach(b=>b.onclick=()=>openDMA(b.dataset.dma));
 }
 
 /* ---- enlaces a glosario dentro de las preguntas de la clave ---- */
@@ -2308,6 +2336,7 @@ const GLINK = [
   {re:/sin competencia|out of competition|hors concurrence|außer konkurrenz/i, g:16}, {re:/mortalidad anormal|abnormal mortality|mortalité anormale|abnorme[rn]? mortalität/i, g:17},
   {re:/ramificación (?:normal|empobrecida)|(?:normal|impoverished) branching|ramification (?:normale|appauvrie)|bien ramifiés?|(?:normale[rn]?|verarmte[rn]?) verzweigung/i, g:18},
   {re:/ejes en hilo|string-like axes|axes en ficelles|schnurartigen? achsen/i, g:19}, {re:/\bflecha\b|\bleader\b|\bflèche\b|\bleittrieb\b/i, g:21}, {re:/módulos?|modules?|modul(?:en?)?\b/i, g:22},
+  {re:/cortinas? de ramillas|twig draper(?:y|ies)|draperies?|zweigvorh[aä]nge?n?/i, g:20}, {re:/descenso de cima|crown retrenchment|descente de cime|kronenabsenkung/i, g:11},
 ];
 function linkifyGloss(text){
   if(!text) return text;
@@ -2319,7 +2348,7 @@ function linkifyGloss(text){
 function showGloss(g){
   const pop=document.getElementById('glossPop'); if(!pop||!GLOSS[g]) return;
   const it=GLOSS[g];
-  pop.innerHTML=`<div class="gp-card"><b>${it.t[LANG]||it.t.es}</b><p>${it.d[LANG]||it.d.es}</p><button class="gp-x" id="gpX">×</button></div>`;
+  pop.innerHTML=`<div class="gp-card"><b>${it.t[LANG]||it.t.es}</b><span class="gl-sub"><i class="lg">${LANG==='fr'?'ES':'FR'}</i> ${it.t[LANG==='fr'?'es':'fr']}</span><p>${it.d[LANG]||it.d.es}</p><button class="gp-x" id="gpX">×</button></div>`;
   pop.classList.remove('hidden');
   const x=document.getElementById('gpX'); if(x) x.onclick=(e)=>{ e.stopPropagation(); hideGloss(); };
 }
@@ -2658,7 +2687,7 @@ const NONKEY = [
    note:"Sin clave; copa densa perennifolia. Esquematizar con cautela."},
   {n:"Almez / Lironero", sci:"Celtis australis", fam:"Cannabaceae",
    analog:"Modelo de Troll — esquematización; «suplentes verticales» sustituye a «ortótropos»",
-   note:"La guía cita el almez como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Use el marcador «suplentes verticales»."},
+   note:"La guía cita el almez como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Usa el marcador «suplentes verticales»."},
   {n:"Olmo", sci:"Ulmus minor / U. pumila", fam:"Ulmaceae",
    analog:"Modelo de Troll — esquematización; «suplentes verticales»",
    note:"La guía cita el olmo como modelo de Troll. Esquematizar."},
@@ -2758,7 +2787,7 @@ const NONKEY = [
    ============================================================ */
 const HOWTO = [
   ["Solo dominantes o codominantes","La clave solo se aplica a sujetos dominantes o codominantes y con buena visibilidad de la copa. Inservible con lluvia, niebla, nieve sobre las ramas o mucho muérdago."],
-  ["Distancia ≈ altura del árbol","Sitúese a una distancia aproximadamente igual a la altura del árbol y rodéelo para elegir el mejor ángulo. En masas densas, sume observaciones parciales; en montaña, posición aguas arriba."],
+  ["Distancia ≈ altura del árbol","Sitúate a una distancia más o menos igual a la altura del árbol y rodéalo para elegir el mejor ángulo. En masas densas, suma observaciones parciales; en montaña, colócate ladera arriba."],
   ["Época","En cualquier estación; en caducifolios, el invierno evita el estorbo del follaje. Tras una perturbación reciente (clareo, fuego, retirada de liana…), espere 2-3 años antes de la primera notación."],
   ["Doble imagen","Imagen nº 1 (tronco, ramas maestras, arcadas, ramificación, mortalidad anormal) = cómo se construye. Imagen nº 2 (suplentes, rodetes, raíces internas) = cómo reacciona. ARCHI cruza ambas: estadio + estado."],
   ["Qué da y qué no da ARCHI","Orienta sobre la vitalidad y la reversibilidad del decaimiento. No determina las causas ni evalúa la estabilidad mecánica: cuando la seguridad esté en juego, combine con análisis de riesgos, biomecánica y diagnóstico de causas."],
@@ -2813,6 +2842,7 @@ function init(){
   onAnswer();
   refreshSpeciesContext();
   document.getElementById('dmaSearch').addEventListener('input', e=>renderDMA(e.target.value));
+  document.getElementById('glossSearch').addEventListener('input', e=>renderGloss(e.target.value));
   document.getElementById('keyStartBtn').onclick=startKey;
   document.getElementById('schemaToggle').onclick=()=>{ schemaOpen=!schemaOpen; onAnswer(); if(schemaOpen) document.getElementById('block-filtro').scrollIntoView({behavior:'smooth',block:'start'}); };
   document.getElementById('ebSave').onclick=saveFromUI;
@@ -2922,47 +2952,59 @@ function cancelImport(){
 const CNPF_F='https://www.cnpf.fr/sites/socle/files/';
 const IML_F='https://institutduliege.fr/wp-content/uploads/2023/07/';
 /* t / m / g: texto único o {es,en,fr,de}. Enlaces comprobados el 28-12-2026. */
+/* l: idioma del documento. ic: tipo. t / m: texto único o {es,en,fr,de}. */
 const RES_GROUPS = [
  { g:{es:'Lo esencial',en:'Essentials',fr:"L'essentiel",de:'Das Wichtigste'}, items:[
-  {ic:'CNPF',u:'https://www.cnpf.fr/archi',t:{es:'Página oficial del método ARCHI',en:'Official ARCHI method page',fr:'Page officielle de la méthode ARCHI',de:'Offizielle Seite der ARCHI-Methode'},m:{es:'CNPF. Guías, claves, vídeos y formación.',en:'CNPF. Guides, keys, videos and training.',fr:'CNPF. Guides, clés, vidéos et formations.',de:'CNPF. Leitfäden, Schlüssel, Videos und Kurse.'}},
-  {ic:'PDF',u:CNPF_F+'2025-02/Guide%20archi_bdef.pdf',t:{es:'Guía de bolsillo completa (gratis)',en:'Complete pocket guide (free)',fr:'Guide de poche complet (gratuit)',de:'Vollständiger Taschenleitfaden (kostenlos)'},m:"Drénou C., 2023. Évaluer la vitalité des arbres. CNPF-IDF, 64 p."},
-  {ic:'7 €',u:'https://librairie.cnpf.fr/produit/446/9782916525907/evaluer-la-vitalite-des-arbres',t:{es:'La misma guía, impresa',en:'The same guide, printed',fr:'Le même guide, imprimé',de:'Derselbe Leitfaden, gedruckt'},m:'librairie.cnpf.fr · 10,5 × 14,8 cm'},
-  {ic:'▶',u:'https://www.youtube.com/playlist?list=PLluS62exqjS4umkIjhDxvrprwKtcZ9szv',t:{es:'20 vídeos cortos sobre los DMA',en:'20 short videos on the DMA',fr:'20 courtes vidéos sur les DMA',de:'20 kurze Videos zu den DMA'},m:'Christophe Drénou / CNPF-IDF · Arnaud Keil / Ver de Terre Production'} ]},
+  {ic:'WEB',l:'FR',u:'https://www.cnpf.fr/archi',t:{es:'Página oficial del método ARCHI',en:'Official ARCHI method page',fr:'Page officielle de la méthode ARCHI',de:'Offizielle Seite der ARCHI-Methode'},m:{es:'CNPF. Reúne guías, claves, vídeos y formación.',en:'CNPF. Guides, keys, videos and training.',fr:'CNPF. Guides, clés, vidéos et formations.',de:'CNPF. Leitfäden, Schlüssel, Videos und Kurse.'}},
+  {ic:'PDF',l:'FR',u:CNPF_F+'2025-02/Guide%20archi_bdef.pdf',t:{es:'Guía de bolsillo completa (gratis)',en:'Complete pocket guide (free)',fr:'Guide de poche complet (gratuit)',de:'Vollständiger Taschenleitfaden (kostenlos)'},m:"Drénou C., 2023. Évaluer la vitalité des arbres. CNPF-IDF, 64 p."},
+  {ic:'7 €',l:'FR',u:'https://librairie.cnpf.fr/produit/446/9782916525907/evaluer-la-vitalite-des-arbres',t:{es:'La misma guía, impresa',en:'The same guide, printed',fr:'Le même guide, imprimé',de:'Derselbe Leitfaden, gedruckt'},m:'librairie.cnpf.fr · 10,5 × 14,8 cm'},
+  {ic:'PDF',l:'FR',u:CNPF_F+'2025-03/kakemono%20ARCHI.pdf',t:{es:'Cartel resumen del método',en:'Summary poster of the method',fr:'Kakémono : la méthode en une page',de:'Poster zur Methode'},m:'CNPF-IDF, 2021. 1 p.'} ]},
  { g:{es:'En español',en:'In Spanish',fr:'En espagnol',de:'Auf Spanisch'}, items:[
-  {ic:'2025',u:'https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles',t:'La metodología ARCHI, una clave para comprender los árboles',m:'Drénou C. (trad. E. Conde Pérez), diciembre de 2025. La Cultura del Árbol n.º 103, p. 14-25. Resumido en Más → Formas y vitalidad.'},
-  {ic:'2025',u:'https://aearboricultura.org/tienda/ante-los-arboles/',t:'Ante los árboles. Aprender a observarlos para comprenderlos',m:'Drénou C., 2025. Asociación Española de Arboricultura, 182 p. ISBN 978-84-09-73092-6.'},
-  {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque',en:'ARCHI guide: cork oak',fr:'Guide ARCHI : chêne-liège',de:'ARCHI-Leitfaden: Korkeiche'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
-  {ic:'PDF',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque en la dehesa',en:'ARCHI guide: cork oak in the dehesa',fr:'Guide ARCHI : chêne-liège de dehesa',de:'ARCHI-Leitfaden: Korkeiche in der Dehesa'},m:'Drénou C., Piazzetta R., 2022. Proyecto ForManRisk. Su clave está en la app.'},
-  {ic:'PDF',u:IML_F+'Guia-ARCHI_Pinus-pinaster_2022_ES.pdf',t:{es:'Guía ARCHI del pino marítimo',en:'ARCHI guide: maritime pine',fr:'Guide ARCHI : pin maritime',de:'ARCHI-Leitfaden: Seekiefer'},m:'CNPF-IDF / Institut Méditerranéen du Liège, 2022.'} ]},
- { g:{es:'Las 8 claves oficiales (PDF)',en:'The 8 official keys (PDF)',fr:'Les 8 clés officielles (PDF)',de:'Die 8 offiziellen Schlüssel (PDF)'}, items:[
-  {ic:'1',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PLATANE.pdf',t:{es:'Plátano',en:'Plane',fr:'Platane',de:'Platane'}},
-  {ic:'2',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHENES%20HETRE.pdf',t:{es:'Robles, encina, alcornoque y haya',en:'Oaks and beech',fr:'Chênes et hêtre',de:'Eichen und Buche'}},
-  {ic:'3',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHATAIGNIER.pdf',t:{es:'Castaño',en:'Sweet chestnut',fr:'Châtaignier',de:'Edelkastanie'}},
-  {ic:'4',u:CNPF_F+'2025-07/Clef%20ARCHI%20C%C3%A8dre-version%20guide%20de%20poche.pdf',t:{es:'Cedro del Atlas',en:'Atlas cedar',fr:"Cèdre de l'Atlas",de:'Atlaszeder'}},
-  {ic:'5',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PINS.pdf',t:{es:'Pinos',en:'Pines',fr:'Pins',de:'Kiefern'}},
-  {ic:'6',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20SAPIN%20PECTINE.pdf',t:{es:'Abeto blanco',en:'Silver fir',fr:'Sapin pectiné',de:'Weißtanne'}},
-  {ic:'7',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20DOUGLAS.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}},
-  {ic:'8',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20EPICEA.pdf',t:{es:'Pícea común',en:'Norway spruce',fr:'Épicéa commun',de:'Gemeine Fichte'}} ]},
+  {ic:'2025',l:'ES',u:'https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles',t:'La metodología ARCHI, una clave para comprender los árboles',m:{es:'Drénou C. (trad. E. Conde Pérez), diciembre de 2025. La Cultura del Árbol n.º 103, p. 14-25. Resumido en Más → Formas y vitalidad.',en:'Drénou C. (transl. E. Conde Pérez), December 2025. La Cultura del Árbol no. 103, p. 14-25. Summarised in More → Forms and vitality.',fr:'Drénou C. (trad. E. Conde Pérez), décembre 2025. La Cultura del Árbol n° 103, p. 14-25. Résumé dans Plus → Formes et vitalité.',de:'Drénou C. (Übers. E. Conde Pérez), Dezember 2025. La Cultura del Árbol Nr. 103, S. 14-25. Zusammenfassung unter Mehr → Formen und Vitalität.'}},
+  {ic:'PDF',l:'ES',u:IML_F+'Guia-ARCHI_Quercus-suber_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque',en:'ARCHI guide: cork oak',fr:'Guide ARCHI : chêne-liège',de:'ARCHI-Leitfaden: Korkeiche'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
+  {ic:'PDF',l:'ES',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque en la dehesa',en:'ARCHI guide: cork oak in the dehesa',fr:'Guide ARCHI : chêne-liège de dehesa',de:'ARCHI-Leitfaden: Korkeiche in der Dehesa'},m:{es:'Drénou C., Piazzetta R., 2022. Proyecto ForManRisk. Su clave está en la app.',en:'Drénou C., Piazzetta R., 2022. ForManRisk project. Its key is in the app.',fr:'Drénou C., Piazzetta R., 2022. Projet ForManRisk. Sa clé est dans l’app.',de:'Drénou C., Piazzetta R., 2022. Projekt ForManRisk. Der Schlüssel ist in der App.'}},
+  {ic:'PDF',l:'ES',u:IML_F+'Guia-ARCHI_Pinus-pinaster_2022_ES.pdf',t:{es:'Guía ARCHI del pino marítimo',en:'ARCHI guide: maritime pine',fr:'Guide ARCHI : pin maritime',de:'ARCHI-Leitfaden: Seekiefer'},m:'CNPF-IDF / Institut Méditerranéen du Liège, 2022.'},
+  {ic:'2011',l:'ES',u:'https://www.architetturadeglialberi.it/wp-content/uploads/2015/05/diagn_deperissem_chene_ESP.pdf',t:'El método de diagnóstico ARCHI. Aplicación en robles en proceso de decaimiento',m:{es:'El artículo que presentó el método. Drénou C., Bouvier M., Lemaire J., 2011. Forêt-entreprise n.º 200 (trad. E. Conde, S. Uribarrena). Alojado en architetturadeglialberi.it.',en:'The article that introduced the method. Drénou C., Bouvier M., Lemaire J., 2011. Forêt-entreprise no. 200 (transl. E. Conde, S. Uribarrena). Hosted at architetturadeglialberi.it.',fr:"L'article qui a présenté la méthode. Drénou C., Bouvier M., Lemaire J., 2011. Forêt-entreprise n° 200 (trad. E. Conde, S. Uribarrena). Hébergé sur architetturadeglialberi.it.",de:'Der Artikel, der die Methode vorstellte. Drénou C., Bouvier M., Lemaire J., 2011. Forêt-entreprise Nr. 200 (Übers. E. Conde, S. Uribarrena). Liegt auf architetturadeglialberi.it.'}},
+  {ic:{es:'LIBRO',en:'BOOK',fr:'LIVRE',de:'BUCH'},l:'ES',u:'https://aearboricultura.org/tienda/ante-los-arboles/',t:'Ante los árboles. Aprender a observarlos para comprenderlos',m:'Drénou C., 2025. Asociación Española de Arboricultura, 182 p. ISBN 978-84-09-73092-6.'} ]},
+ { g:{es:'Las claves oficiales (PDF)',en:'The official keys (PDF)',fr:'Les clés officielles (PDF)',de:'Die offiziellen Schlüssel (PDF)'}, items:[
+  {ic:'1',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PLATANE.pdf',t:{es:'Plátano',en:'Plane',fr:'Platane',de:'Platane'}},
+  {ic:'2',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHENES%20HETRE.pdf',t:{es:'Robles, encina, alcornoque y haya',en:'Oaks and beech',fr:'Chênes et hêtre',de:'Eichen und Buche'}},
+  {ic:'3',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20CHATAIGNIER.pdf',t:{es:'Castaño',en:'Sweet chestnut',fr:'Châtaignier',de:'Edelkastanie'}},
+  {ic:'4',l:'FR',u:CNPF_F+'2025-07/Clef%20ARCHI%20C%C3%A8dre-version%20guide%20de%20poche.pdf',t:{es:'Cedro del Atlas',en:'Atlas cedar',fr:"Cèdre de l'Atlas",de:'Atlaszeder'}},
+  {ic:'5',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20PINS.pdf',t:{es:'Pinos',en:'Pines',fr:'Pins',de:'Kiefern'}},
+  {ic:'6',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20SAPIN%20PECTINE.pdf',t:{es:'Abeto blanco',en:'Silver fir',fr:'Sapin pectiné',de:'Weißtanne'}},
+  {ic:'7',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20DOUGLAS.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}},
+  {ic:'8',l:'FR',u:CNPF_F+'2025-03/Clefs%20Guide%20ARCHI%20v10%20EPICEA.pdf',t:{es:'Pícea común',en:'Norway spruce',fr:'Épicéa commun',de:'Gemeine Fichte'}},
+  {ic:'9',l:'ES',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Alcornoque de dehesa',en:'Dehesa cork oak',fr:'Chêne-liège de dehesa',de:'Dehesa-Korkeiche'},m:{es:'Dentro de su guía, p. 33-34.',en:'Inside its guide, p. 33-34.',fr:'Dans son guide, p. 33-34.',de:'In ihrem Leitfaden, S. 33-34.'}} ]},
  { g:{es:'Guías de uso por especie (PDF)',en:'Species user guides (PDF)',fr:"Guides d'utilisation par essence (PDF)",de:'Leitfäden nach Baumart (PDF)'}, items:[
-  {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Chene%20Liege%20France.pdf',t:{es:'Alcornoque',en:'Cork oak',fr:'Chêne-liège',de:'Korkeiche'}},
-  {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-P%20Maritime.pdf',t:{es:'Pino marítimo',en:'Maritime pine',fr:'Pin maritime',de:'Seekiefer'}},
-  {ic:'PDF',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Douglas.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}} ]},
+  {ic:'PDF',l:'FR',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Chene%20Liege%20France.pdf',t:{es:'Alcornoque',en:'Cork oak',fr:'Chêne-liège',de:'Korkeiche'}},
+  {ic:'PDF',l:'FR',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-P%20Maritime.pdf',t:{es:'Pino marítimo',en:'Maritime pine',fr:'Pin maritime',de:'Seekiefer'}},
+  {ic:'PDF',l:'FR',u:CNPF_F+'2025-03/Guide%20utilisation%20ARCHI-Douglas.pdf',t:{es:'Abeto de Douglas',en:'Douglas fir',fr:'Douglas',de:'Douglasie'}},
+  {ic:'PDF',l:'FR',u:'https://www.parc-pyrenees-ariegeoises.fr/wp-content/uploads/2016/07/6_Diagnostic_deperissement_Sapin3.pdf',t:{es:'Abeto blanco (presentación)',en:'Silver fir (slides)',fr:'Sapin pectiné (diaporama)',de:'Weißtanne (Folien)'},m:'Drénou C., 2012. 17 p. Parc naturel régional des Pyrénées Ariégeoises.'} ]},
+ { g:{es:'Vídeos y formación',en:'Videos and training',fr:'Vidéos et formation',de:'Videos und Kurse'}, items:[
+  {ic:'▶',l:'FR',u:'https://www.youtube.com/playlist?list=PLluS62exqjS4umkIjhDxvrprwKtcZ9szv',t:{es:'Vídeos cortos sobre los dendromarcadores',en:'Short videos on the dendromarkers',fr:'Courtes vidéos sur les dendromarqueurs',de:'Kurze Videos zu den Dendromarkern'},m:'Christophe Drénou / CNPF-IDF · Arnaud Keil / Ver de Terre Production'},
+  {ic:'▶',l:'FR',u:'https://www.youtube.com/playlist?list=PLluS62exqjS4PJwMC80UZmhj_YqlZyTM-',t:{es:'Más vídeos ARCHI del CNPF',en:'More ARCHI videos from the CNPF',fr:'Plus de vidéos ARCHI du CNPF',de:'Weitere ARCHI-Videos des CNPF'}},
+  {ic:'WEB',l:'FR',u:'https://formation.cnpf.fr/formation/archi-methode-de-diagnostic',t:{es:'Cursos ARCHI del CNPF',en:'CNPF ARCHI courses',fr:'Stages ARCHI du CNPF',de:'ARCHI-Kurse des CNPF'},m:'formation.cnpf.fr'},
+  {ic:'WEB',l:'FR',u:'https://digistorm.app/p/7922120',t:{es:'Cuestionario ARCHI del CNPF',en:'CNPF ARCHI quiz',fr:'Quiz ARCHI du CNPF',de:'ARCHI-Quiz des CNPF'},m:'CNPF / Digistorm'},
+  {ic:'WEB',l:'FR',u:'https://institutduliege.fr/methode-archi/',t:{es:'ARCHI en el Instituto Mediterráneo del Corcho',en:'ARCHI at the Mediterranean Cork Institute',fr:"ARCHI à l'Institut Méditerranéen du Liège",de:'ARCHI am Mittelmeer-Korkinstitut'},m:'Institut Méditerranéen du Liège'} ]},
  { g:{es:'Artículos y libros',en:'Articles and books',fr:'Articles et livres',de:'Artikel und Bücher'}, items:[
-  {ic:'2025',u:CNPF_F+'2025-03/Article%20Archi%20EN_FI12_2025.pdf',t:'The ARCHI method, a key to understanding trees',m:'Drénou C., 2025. Forêt & Innovation n° 12, p. 10-24 (EN).'},
-  {ic:'2023',u:CNPF_F+'2025-03/2023-FI_n%C2%B01_p46-50.pdf',t:'La méthode ARCHI a 12 ans',m:'Drénou C., 2023. Forêt & Innovation n° 1, p. 46-50.'},
-  {ic:'2015',u:CNPF_F+'2025-03/2015-333_351_Lebourgeois.pdf',t:{es:'Validación del método ARCHI',en:'Validation of the ARCHI method',fr:'Validation de la méthode ARCHI',de:'Validierung der ARCHI-Methode'},m:'Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015. Revue Forestière Française, p. 333-351.'},
-  {ic:'2014',u:CNPF_F+'2022-06/garance_voyageuse_1_1.pdf',t:'Du gourmand au suppléant',m:'Drénou C., 2014. La Garance voyageuse n° 105.'},
-  {ic:'2024',u:'https://oppla.eu/sites/default/files/old_files/uploads/factsheetithub33.pdf',t:'The ARCHI method: a tool for diagnosing the vitality of trees',m:'Chapelet B., Snoussi B. (CNPF), 2024. FOREST4EU / Oppla.'},
-  {ic:'2019',u:'https://www.editions-ulmer.fr/',t:'Face aux arbres',m:'Drénou C., 2019. Ulmer, 184 p.'},
-  {ic:'2007',u:'https://doi.org/10.1093/aob/mcl260',t:'Plant architecture: a dynamic, multilevel and comprehensive approach…',m:'Barthélémy D., Caraglio Y., 2007. Annals of Botany 99(3):375-407.'} ]},
+  {ic:'2025',l:'EN',u:CNPF_F+'2025-03/Article%20Archi%20EN_FI12_2025.pdf',t:'The ARCHI method, a key to understanding trees',m:'Drénou C., 2025. Forêt & Innovation n° 12, p. 10-24.'},
+  {ic:'2025',l:'FR',u:'https://librairie.cnpf.fr/produit/669/9782385580919/foret-innovation-25-012',t:'La méthode ARCHI, une clé pour comprendre les arbres',m:{es:'El mismo artículo en francés. Revista Forêt & Innovation n.º 12, de pago.',en:'The same article in French. Forêt & Innovation magazine no. 12, paid.',fr:'Le même article en français. Revue Forêt & Innovation n° 12, payante.',de:'Derselbe Artikel auf Französisch. Zeitschrift Forêt & Innovation Nr. 12, kostenpflichtig.'}},
+  {ic:'2023',l:'FR',u:CNPF_F+'2025-03/2023-FI_n%C2%B01_p46-50.pdf',t:'La méthode ARCHI a 12 ans',m:'Drénou C., 2023. Forêt & Innovation n° 1, p. 46-50.'},
+  {ic:'2015',l:'FR',u:CNPF_F+'2025-03/2015-333_351_Lebourgeois.pdf',t:{es:'Validación del método ARCHI',en:'Validation of the ARCHI method',fr:'Validation de la méthode ARCHI',de:'Validierung der ARCHI-Methode'},m:'Lebourgeois F., Drénou C., Bouvier M., Lemaire J., 2015. Revue Forestière Française, p. 333-351.'},
+  {ic:'2014',l:'FR',u:CNPF_F+'2022-06/garance_voyageuse_1_1.pdf',t:'Du gourmand au suppléant',m:'Drénou C., 2014. La Garance voyageuse n° 105.'},
+  {ic:'2024',l:'EN',u:'https://oppla.eu/sites/default/files/old_files/uploads/factsheetithub33.pdf',t:'The ARCHI method: a tool for diagnosing the vitality of trees',m:'Chapelet B., Snoussi B. (CNPF), 2024. FOREST4EU / Oppla.'},
+  {ic:{es:'LIBRO',en:'BOOK',fr:'LIVRE',de:'BUCH'},l:'FR',u:'https://www.editions-ulmer.fr/editions-ulmer/face-aux-arbres-nouvelle-edition-revue-et-augmentee-apprendre-a-les-observer-pour-les-comprendre-661-cl.htm',t:'Face aux arbres. Apprendre à les observer pour les comprendre',m:'Drénou C., Feterman G., 2019. Ulmer, 184 p. ISBN 978-2-37922-029-6.'},
+  {ic:'2007',l:'EN',u:'https://doi.org/10.1093/aob/mcl260',t:'Plant architecture: a dynamic, multilevel and comprehensive approach…',m:'Barthélémy D., Caraglio Y., 2007. Annals of Botany 99(3):375-407.'},
+  {ic:'WEB',l:'FR',u:'https://www.researchgate.net/profile/Christophe-Drenou',t:{es:'Publicaciones de Christophe Drénou',en:"Christophe Drénou's publications",fr:'Publications de Christophe Drénou',de:'Veröffentlichungen von Christophe Drénou'},m:'ResearchGate'} ]},
 ];
 function renderResources(){
   const el=document.getElementById('resList'); if(!el) return;
   const L=x=>!x?'':(typeof x==='string'?x:(x[LANG]||x.es));
   el.innerHTML = RES_GROUPS.map(g=>`<div class="hub-sec-h">${L(g.g)}</div>`+g.items.map(r=>`
     <a class="res-card" href="${r.u}" target="_blank" rel="noopener noreferrer">
-      <span class="rc-ic">${r.ic}</span>
-      <span class="rc-tx"><b>${L(r.t)}</b>${r.m?`<span class="rc-meta">${L(r.m)}</span>`:''}</span>
+      <span class="rc-ic">${L(r.ic)}</span>
+      <span class="rc-tx"><b>${L(r.t)}</b><span class="rc-meta"><i class="rc-l">${r.l}</i>${L(r.m)}</span></span>
       <span class="rc-ext"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><path d="M15 3h6v6M10 14L21 3"/></svg></span>
     </a>`).join('')).join('');
   const note=document.getElementById('resNote');
@@ -3645,10 +3687,21 @@ const I21={
  m_max:["Máximo 4 fotos","Maximum 4 photos","4 photos maximum","Höchstens 4 Fotos"], m_nopdf:["Generador PDF no disponible","PDF generator not available","Générateur PDF indisponible","PDF-Erstellung nicht verfügbar"], m_pdf:["Informe PDF generado","PDF report generated","Rapport PDF créé","PDF-Bericht erstellt"],
  p_unoff:["App no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.","Unofficial app · ARCHI methodology (© C. Drénou / CNPF-IDF), all rights reserved to the author. Drénou C., 2023, CNPF-IDF, 64 p.","App non officielle · méthode ARCHI (© C. Drénou / CNPF-IDF), tous droits réservés à l'auteur. Drénou C., 2023, CNPF-IDF, 64 p.","Inoffizielle App · ARCHI-Methode (© C. Drénou / CNPF-IDF), alle Rechte beim Autor. Drénou C., 2023, CNPF-IDF, 64 S."],
  p_meth:["Método ARCHI (Drénou, CNPF-IDF)","ARCHI method (Drénou, CNPF-IDF)","Méthode ARCHI (Drénou, CNPF-IDF)","ARCHI-Methode (Drénou, CNPF-IDF)"], p_filt:["Filtros","Filters","Filtres","Filter"], p_refs:["Referencias bibliográficas","References","Références bibliographiques","Literatur"], p_rep:["Informe ARCHI","ARCHI report","Rapport ARCHI","ARCHI-Bericht"],
- p_nokey:["AVISO: especie sin clave ARCHI propia. Hipótesis por esquematización; interprétese con cautela.","NOTICE: species without its own ARCHI key. Hypothesis by schematisation; interpret with caution.","AVIS : espèce sans clé ARCHI propre. Hypothèse par schématisation ; à interpréter avec prudence.","HINWEIS: Art ohne eigenen ARCHI-Schlüssel. Hypothese per Schematisierung; mit Vorsicht auslegen."],
+ p_nokey:["AVISO: especie sin clave ARCHI propia. Hipótesis por esquematización; interprétala con cautela.","NOTICE: species without its own ARCHI key. Hypothesis by schematisation; interpret with caution.","AVIS : espèce sans clé ARCHI propre. Hypothèse par schématisation ; à interpréter avec prudence.","HINWEIS: Art ohne eigenen ARCHI-Schlüssel. Hypothese per Schematisierung; mit Vorsicht auslegen."],
  p_disc:["Aviso: ARCHI es un método de diagnóstico visual de la vitalidad y de la reversibilidad del decaimiento; no determina las causas ni evalúa la estabilidad mecánica. Aplicable a árboles dominantes o codominantes con buena visibilidad de la copa. El resultado depende de la lectura del observador; se recomienda formación ARCHI (CNPF-IDF). Método ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.","Notice: ARCHI is a visual diagnosis of vitality and of the reversibility of decline; it does not determine causes or assess mechanical stability. It applies to dominant or co-dominant trees with a clearly visible crown. The result depends on the observer's reading; ARCHI training (CNPF-IDF) is recommended. ARCHI method © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.","Avis : ARCHI est un diagnostic visuel de la vitalité et de la réversibilité du dépérissement ; il ne détermine pas les causes et n'évalue pas la stabilité mécanique. Applicable aux arbres dominants ou co-dominants au houppier bien visible. Le résultat dépend de la lecture de l'observateur ; une formation ARCHI (CNPF-IDF) est recommandée. Méthode ARCHI © Christophe Drénou / CNPF-IDF — cnpf.fr/archi.","Hinweis: ARCHI ist eine visuelle Diagnose der Vitalität und der Umkehrbarkeit des Verfalls; sie bestimmt keine Ursachen und bewertet keine mechanische Stabilität. Anwendbar auf herrschende oder mitherrschende Bäume mit gut sichtbarer Krone. Das Ergebnis hängt vom Beobachter ab; ARCHI-Schulung (CNPF-IDF) empfohlen. ARCHI-Methode © Christophe Drénou / CNPF-IDF — cnpf.fr/archi."],
  c_inv:["Resumen de inventario","Inventory summary","Résumé d'inventaire","Bestandsübersicht"], c_state:["Estado","State","État","Zustand"], c_stage:["Estadio","Stage","Stade","Stadium"],
 };
+/* v22 */
+Object.assign(I21,{
+ dma_n:["{n} dendromarcadores","{n} dendromarkers","{n} dendromarqueurs","{n} Dendromarker"], gl_n:["{n} términos","{n} terms","{n} termes","{n} Begriffe"], n_of:["Se muestran {n} de {t}","Showing {n} of {t}","{n} sur {t} affichés","{n} von {t} angezeigt"], see_all:["Ver todos","Show all","Tout afficher","Alle anzeigen"],
+ ph_gloss:["Buscar término…","Search term…","Rechercher un terme…","Begriff suchen…"], gl_all:["Todos","All","Tous","Alle"], gl_dma:["Dendromarcadores","Dendromarkers","Dendromarqueurs","Dendromarker"], gl_go:["Ver ficha del marcador","See the marker","Voir le marqueur","Marker ansehen"],
+ gloss_sub:["Términos del método y los 20 dendromarcadores, con su nombre en francés.","Terms of the method and the 20 dendromarkers, with their French names.","Termes de la méthode et les 20 dendromarqueurs, avec leur nom en espagnol.","Begriffe der Methode und die 20 Dendromarker, mit französischem Namen."],
+ res_title:["Documentación oficial","Official documents","Documents officiels","Offizielle Dokumente"], res_sub:["Guías, claves, artículos, vídeos y libros","Guides, keys, articles, videos and books","Guides, clés, articles, vidéos et livres","Leitfäden, Schlüssel, Artikel, Videos und Bücher"],
+ res_intro:["Documentos de Christophe Drénou, del CNPF y de sus colaboradores, en su sitio original. Se abren fuera de la app y necesitan conexión. El recuadro indica el idioma. Esta app no es oficial.","Documents by Christophe Drénou, the CNPF and their partners, at their original location. They open outside the app and need a connection. The box shows the language. This app is unofficial.","Documents de Christophe Drénou, du CNPF et de leurs partenaires, sur leur site d'origine. Ils s'ouvrent hors de l'app et nécessitent une connexion. L'encadré indique la langue. Cette app n'est pas officielle.","Dokumente von Christophe Drénou, dem CNPF und Partnern am Originalort. Sie öffnen sich außerhalb der App und brauchen eine Verbindung. Das Kästchen zeigt die Sprache. Diese App ist inoffiziell."],
+ c_yes:["sí","yes","oui","ja"], c_no:["no","no","non","nein"], sh_title:["Copia ARCHI","ARCHI backup","Sauvegarde ARCHI","ARCHI-Sicherung"],
+ csv_head:["fecha|etiqueta|especie|nombre_cientifico|codigo|estado|estadio|localizacion|latitud|longitud|perimetro_cm|altura_m|evaluador|via|observaciones|respuestas|fotos|por_revisar","date|tag|species|scientific_name|code|state|stage|location|latitude|longitude|girth_cm|height_m|assessor|route|notes|answers|photos|to_review","date|etiquette|espece|nom_scientifique|code|etat|stade|lieu|latitude|longitude|circonference_cm|hauteur_m|evaluateur|voie|observations|reponses|photos|a_revoir","datum|etikett|art|wissenschaftlicher_name|code|zustand|stadium|ort|breite|laenge|umfang_cm|hoehe_m|bewerter|weg|notizen|antworten|fotos|zu_pruefen"],
+});
+
 for(const k in I21) for(const l in LX) T[l][k]=I21[k][LX[l]];
 
 /* nombres comunes de las especies: castellano → [inglés, francés, alemán] */
@@ -3703,6 +3756,7 @@ if(location.protocol.slice(0,4)==='http' && 'serviceWorker' in navigator && docu
   // Inicio: acciones
   on('iniNew','onclick',()=>{ closeInicio(); resetEvalForm(); go('eval'); });
   on('iniHist','onclick',()=>{ closeInicio(); go('history'); });
+  on('iniDocs','onclick',()=>{ closeInicio(); go('resources'); });
   on('iniData','onclick',()=>{ closeInicio(); go('data'); });
   on('iniMethod','onclick',()=>{ closeInicio(); go('about'); });
   on('iniSeeAll','onclick',()=>{ closeInicio(); go('history'); });
@@ -3750,7 +3804,7 @@ function saveProfile(){
   if(typeof renderInicio==='function') renderInicio();
   if(typeof toast==='function') toast(t('prof_saved'));
 }
-const APP_VERSION='v21';
+const APP_VERSION='v22';
 (function wireV18(){
   document.querySelectorAll('.app-ver').forEach(e=>{ e.textContent='ARCHI '+APP_VERSION; });
   const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
