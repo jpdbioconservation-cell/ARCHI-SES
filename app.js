@@ -1943,7 +1943,8 @@ function qoptsFor(qkey){
    (ritmo de crecimiento, ramificación, orientación de los ejes y posición
    de la flor). No calcan ni reproducen ilustraciones de otros autores.
    Defs.: Hallé y Oldeman 1970; Hallé, Oldeman y Tomlinson 1978;
-   Barthélémy, Edelin y Hallé 1989; Barthélémy y Caraglio 2007.
+   Barthélémy, Edelin y Hallé 1989; Vester 2002; Barthélémy y Caraglio 2007;
+   Chomicki, Coiro y Renner 2017.
    ============================================================ */
 const MSVG=(()=>{
   const f=n=>Math.round(n*10)/10;
@@ -1957,6 +1958,10 @@ const MSVG=(()=>{
   const ground='<path class="m-g" d="M52 206H188"/>';
   const wrap=(b,al)=>`<svg class="msvg" viewBox="0 0 240 214" role="img" aria-label="${al}">${ground}${b}</svg>`;
   const both=fn=>fn(1)+fn(-1);
+  /* penacho de hojas (palmeras, cicas) */
+  const crown=(x,y,k)=>[[52,16,-20],[46,-14,-30],[26,-34,-26]].map(([dx,dy,c])=>both(d=>Q('h',1.4+k*.8,x,y,x+d*dx*.55*k,y+c*k,x+d*dx*k,y+dy*k))).join('');
+  /* tronco por relevos: cada tramo acaba en un piso y el siguiente nace por debajo */
+  const relays=tier=>{ let s='', x=120, y=206, d=1; [58,52,46].forEach((l,i)=>{ const Y=y-l, w=6-i*1.1; s+=(i?C('o',w,x,y,x+d*9,y-4,x+d*9,y-14,x+d*9,Y):L('o',w,x,y,x,Y)); const X=i?x+d*9:x; s+=tier(X,Y,i); if(i<2) s+=N(X,Y+13); x=X; y=Y+13; d=-d; }); return s+C('o',2.4,x,y,x+d*8,y-3,x+d*8,y-12,x+d*8,y-34)+N(x,y)+A(x+d*8,y-38,-90); };
   const M={
     corner(){ // un solo eje, flores laterales
       let s=L('o',6,120,206,120,62)+A(120,58,-90);
@@ -2027,6 +2032,65 @@ const MSVG=(()=>{
         s.push(N(bx,by)); x=bx; y=by; });
       return s.join('');
     },
+    /* ---- los 12 que completan los 23 ---- */
+    holttum(){ // un solo eje que acaba en una gran inflorescencia
+      let s=L('o',6,120,206,120,84); for(let i=0;i<8;i++) s+=`<path class="m-s" d="M116 ${196-i*13}h8"/>`;
+      s+=crown(120,84,1)+L('o',3,120,84,120,30)+F(120,25,4);
+      for(const [y,w] of [[66,24],[54,18],[43,12]]) s+=both(d=>L('o',1.6,120,y,120+d*w,y-11)+F(120+d*(w+2),y-13,3.2)+F(120+d*(w*.5),y-8,2.4));
+      return s;
+    },
+    tomlinson(){ // ramifica en la base: varios troncos iguales
+      let s=''; for(const [dx,h] of [[-62,66],[62,72],[-32,100],[32,106],[0,142]]){ const x=120+dx, y=206-h; s+=(dx?C('o',4.4,120,205,120+dx*.55,205,x,200,x,y):L('o',5,120,206,120,y))+crown(x,y,.52)+A(x,y-4,-90)+Q('o',1.2,x,y+12,x+7,y+10,x+9,y+17)+F(x+9.5,y+20,2.6); }
+      return s+N(120,204);
+    },
+    chamberlain(){ // cadena de tramos, un solo relevo cada vez
+      let s='', x=120, y=206, d=1; [40,36,32,28].forEach((l,i)=>{ const X=x+d*5, Y=y-l, w=6-i*.7; s+=(i?C('o',w,x,y,x+d*6,y-5,X,y-14,X,Y):L('o',w,x,y,X,Y));
+        if(i<3) s+=Q('o',1.8,X,Y,X+d*3,Y-9,X+d*13,Y-11)+F(X+d*17,Y-12,3.4); if(i) s+=N(x,y); x=X; y=Y; d=-d; });
+      return s+crown(x,y,.9)+L('o',2,x,y,x,y-13)+F(x,y-17);
+    },
+    schoute(){ // dicotomía: la punta se parte en dos iguales
+      let s=''; const go=(x,y,a,l,n)=>{ const r=a*Math.PI/180, X=x+l*Math.cos(r), Y=y+l*Math.sin(r); s+=L('o',2.4+n*1.2,x,y,X,Y);
+        if(!n){ s+=both(d=>Q('h',1.5,X,Y,X+d*8,Y-9,X+d*13,Y+1))+A(X+3*Math.cos(r),Y+3*Math.sin(r),a); const fx=x+l*.55*Math.cos(r), fy=y+l*.55*Math.sin(r), g=a>-90?1:-1; s+=L('o',1.1,fx,fy,fx+g*7,fy+3)+F(fx+g*9,fy+4,2.2); return; }
+        const sp=[0,17,21,27][n]; go(X,Y,a-sp,l*.8,n-1); go(X,Y,a+sp,l*.8,n-1); };
+      go(120,206,-90,54,3); return s;
+    },
+    mcclure(){ // cañas desde un rizoma, con ramas planas
+      let s=Q('o',4,58,209,120,212,184,209);
+      for(const [x,h,t] of [[66,92,-1],[93,132,-1],[122,156,1],[151,118,1]]){ const y=206-h; s+=N(x,208)+C('o',3.6,x,208,x,y+h*.4,x,y+16,x+t*13,y); for(let i=1;i<7;i++) s+=`<path class="m-s" d="M${x-3} ${f(206-h*i*.105)}h6"/>`;
+        for(let i=0;i<4;i++){ const yy=206-h*(.46+i*.13), e=(i%2?1:-1); s+=Q('p',1.7,x,yy,x+e*8,yy-3,x+e*(16-i*1.5),yy-2)+L('p',1,x+e*9,yy-2,x+e*13,yy-6); } }
+      return s+N(180,208)+L('o',5,180,208,180,190)+A(180,186,-90);
+    },
+    prevost(){ // tronco por relevos; ramas por tramos con flor
+      return relays((x,y,i)=>{ const m=[25,22,18][i]; return both(d=>{ let b='', q=x; for(let j=0;j<2+(i<1);j++){ const X=q+d*m, e=13-j*2; b+=C('p',3.2-j*.6-i*.3,q,y,q+d*m*.7,y+1,X,y,X,y-e)+F(X,y-e-3,3); q=X-d*3; } return b; })+L('o',1.8,x,y,x,y-9)+F(x,y-12.5,3); });
+    },
+    nozeran(){ // el tronco se detiene en cada piso; ramas planas continuas
+      return relays((x,y,i)=>{ const w=[70,56,40][i]; return both(d=>{ const X=x+d*w; let b=Q('p',3.2-i*.4,x,y,x+d*w*.5,y+2,X,y-3)+A(X+d*2,y-3.4,d>0?0:180,'p'); for(let j=1;j<4;j++){ const px=x+d*w*j/4; b+=L('p',1.3,px,y,px+d*8,y-6)+L('p',1.3,px,y,px+d*8,y+5); } return b; }); });
+    },
+    aubreville(){ // pisos; cada tramo endereza la punta y sigue vivo
+      let s=L('o',6,120,206,120,34)+A(120,30,-90);
+      [[166,29,3],[120,25,3],[76,21,2]].forEach(([y,m,n],i)=>{ s+=both(d=>{ let b='', x=120; for(let j=0;j<n;j++){ const X=x+d*m, w=3.6-j*.7-i*.3, e=13; b+=C('p',w,x,y,x+d*m*.75,y+1,X,y,X,y-e)+Q('h',1.4,X,y-e,X-5,y-e-6,X-9,y-e-1)+Q('h',1.4,X,y-e,X+5,y-e-6,X+9,y-e-1)+A(X,y-e-3,-90)+F(X+d*5,y-6,2.2); if(j<n-1) b+=N(X-d*3,y-2); x=X-d*3; } return b; }); });
+      return s;
+    },
+    petit(){ // como Fagerlind, sin pisos
+      let s=L('o',6,120,206,120,34)+A(120,30,-90);
+      for(let i=0;i<8;i++){ const y=182-i*17.5, d=i%2?1:-1, m=26-i*1.4, n=i<6?3:2; let x=120; for(let j=0;j<n;j++){ const X=x+d*m, e=12-j*1.5; s+=C('p',3.2-j*.6-i*.1,x,y,x+d*m*.7,y+2,X,y,X,y-e)+F(X,y-e-3,2.8); if(j<n-1) s+=N(X-d*3,y-3); x=X-d*3; } }
+      return s;
+    },
+    cook(){ // como Roux, con ramas que parecen hojas compuestas y caen
+      let s=L('o',6,120,206,120,32)+A(120,28,-90); for(let i=0;i<4;i++) s+=`<path class="m-s" d="M116 ${196-i*13}h8"/>`;
+      for(let i=0;i<9;i++){ const y=148-i*12.6, d=i%2?1:-1, w=56-i*4, X=120+d*w; s+=Q('p',1.9,120,y,120+d*w*.5,y-7,X,y+3); for(let j=1;j<7;j++){ const u=j/7, v=1-u, px=v*v*120+2*v*u*(120+d*w*.5)+u*u*X, py=v*v*y+2*v*u*(y-7)+u*u*(y+3); s+=L('h',2.2,px,py,px+d*3,py-4.6)+L('h',2.2,px,py,px+d*3,py+4.6); } }
+      return s;
+    },
+    stone(){ // como Scarrone, sin pisos
+      let s=L('o',6,120,206,120,34)+A(120,30,-90);
+      for(let i=0;i<6;i++){ const y=168-i*21, d=i%2?1:-1, w=60-i*6, h=34-i*2.6, x1=120+d*w*.62, y1=y-h*.55; s+=C('o',3.4-i*.25,120,y,120+d*w*.32,y+1,x1,y,x1,y1)+N(x1,y1); for(const [u,v] of [[-.22,.55],[.4,.45]]) s+=Q('o',2.1,x1,y1,x1+d*w*u,y1-h*.1,x1+d*w*u,y1-h*v)+F(x1+d*w*u,y1-h*v-3,2.8); }
+      return s;
+    },
+    mangenot(){ // cada eje sube y luego se tumba; el relevo sale en la curva
+      let s='', x=120, y=206, d=1; [[50,76],[44,66],[38,54],[30,38]].forEach(([h,w],i)=>{ const Y=y-h, X=x+d*w; s+=L('o',6-i*1.1,x,y,x,Y+9)+Q('p',3.8-i*.5,x,Y+9,x,Y,x+d*13,Y-1)+L('p',3.4-i*.5,x+d*13,Y-1,X,Y-3)+A(X+d*2,Y-3.2,d>0?0:180,'p');
+        for(let j=1;j<4;j++){ const px=x+d*(13+(w-13)*j/4), py=Y-1-j*.5; s+=L('p',1.3,px,py,px+d*8,py-6)+L('p',1.3,px,py,px+d*8,py+6); } if(i<3) s+=N(x,Y+9); y=Y+9; d=-d; });
+      return s;
+    },
   };
   return (id,al)=>M[id]?wrap(M[id](),al):'';
 })();
@@ -2043,27 +2107,24 @@ const MODEL_AUTH={
   fr:"<b>Auteur des schémas.</b> Ce sont des dessins propres à cette application, fondés sur les modèles architecturaux de <b>Francis Hallé et Roelof Oldeman</b> et sur les travaux de <b>Christophe Drénou</b>. Ils sont tracés à partir des définitions et ne reproduisent pas leurs illustrations.",
   de:"<b>Urheberschaft der Schemata.</b> Es sind eigene Zeichnungen dieser App, basierend auf den Architekturmodellen von <b>Francis Hallé und Roelof Oldeman</b> und den Arbeiten von <b>Christophe Drénou</b>. Sie wurden nach den Definitionen gezeichnet und geben deren Abbildungen nicht wieder.",
 };
+/* g:1 = palmeras, bambúes y tropicales; sin g = habituales en nuestros árboles y jardines */
 const MODELS = [
   {id:"rauh", name:"Rauh", leg:"oaf", seen:{es:"El más común en nuestros árboles",en:"The most common in temperate trees",fr:"Le plus courant chez nos arbres",de:"Bei unseren Bäumen am häufigsten"},
    tag:{es:"Pisos de ramas iguales al tronco",en:"Tiers of branches like the trunk",fr:"Étages de branches semblables au tronc",de:"Stockwerke stammgleicher Äste"},
    desc:{es:"El tronco crece a impulsos y en cada parada forma un piso de ramas. Esas ramas suben y se organizan como el propio tronco. Las flores salen a los lados, así que ningún eje se detiene.",en:"The trunk grows in flushes and forms a tier of branches at each pause. Those branches grow upwards and are organised like the trunk itself. Flowers are lateral, so no axis stops.",fr:"Le tronc croît par à-coups et forme un étage de branches à chaque arrêt. Ces branches montent et s'organisent comme le tronc. Les fleurs sont latérales : aucun axe ne s'arrête.",de:"Der Stamm wächst in Schüben und bildet bei jeder Pause ein Aststockwerk. Diese Äste wachsen aufwärts und sind wie der Stamm organisiert. Die Blüten stehen seitlich, keine Achse stoppt."},
    ex:{es:"Robles y encina, pinos, arces, chopos, nogal, serbales",en:"Oaks, pines, maples, poplars, walnut, rowans",fr:"Chênes, pins, érables, peupliers, noyer, sorbiers",de:"Eichen, Kiefern, Ahorne, Pappeln, Walnuss, Ebereschen"}},
-  {id:"attims", name:"Attims", leg:"oaf",
-   tag:{es:"Como Rauh, pero sin pisos",en:"Like Rauh, but without tiers",fr:"Comme Rauh, mais sans étages",de:"Wie Rauh, aber ohne Stockwerke"},
-   desc:{es:"El tronco crece de forma continua y las ramas se reparten a lo largo, sin agruparse. Suben como el tronco y florecen a los lados.",en:"The trunk grows continuously and branches are spread along it, not grouped. They grow upwards like the trunk and flower laterally.",fr:"Le tronc croît en continu et les branches se répartissent tout du long, sans se grouper. Elles montent comme le tronc et fleurissent latéralement.",de:"Der Stamm wächst kontinuierlich, die Äste verteilen sich entlang des Stamms ohne Gruppierung. Sie wachsen aufwärts wie der Stamm und blühen seitlich."},
-   ex:{es:"Cipreses y otras cupresáceas",en:"Cypresses and other Cupressaceae",fr:"Cyprès et autres Cupressacées",de:"Zypressen und andere Cupressaceae"}},
   {id:"massart", name:"Massart", leg:"opa",
    tag:{es:"Pisos de ramas horizontales",en:"Tiers of horizontal branches",fr:"Étages de branches horizontales",de:"Stockwerke waagerechter Äste"},
    desc:{es:"Tronco recto que crece a impulsos, con pisos regulares de ramas planas. Tronco y ramas son muy distintos: por eso la silueta es cónica.",en:"Straight trunk growing in flushes, with regular tiers of flat branches. Trunk and branches are very different, hence the conical outline.",fr:"Tronc droit à croissance rythmée, avec des étages réguliers de branches planes. Tronc et branches sont très différents, d'où la silhouette conique.",de:"Gerader, schubweise wachsender Stamm mit regelmäßigen Stockwerken flacher Äste. Stamm und Äste sind sehr verschieden, daher der kegelförmige Umriss."},
    ex:{es:"Abetos y pinsapo, píceas, cedros, araucarias, tejo, ginkgo, acebo",en:"Firs, spruces, cedars, araucarias, yew, ginkgo, holly",fr:"Sapins, épicéas, cèdres, araucarias, if, ginkgo, houx",de:"Tannen, Fichten, Zedern, Araukarien, Eibe, Ginkgo, Stechpalme"}},
-  {id:"roux", name:"Roux", leg:"opaf",
-   tag:{es:"Como Massart, pero sin pisos",en:"Like Massart, but without tiers",fr:"Comme Massart, mais sans étages",de:"Wie Massart, aber ohne Stockwerke"},
-   desc:{es:"Tronco vertical de crecimiento continuo, con ramas horizontales repartidas a lo largo y flores laterales.",en:"Upright, continuously growing trunk with horizontal branches spread along it and lateral flowers.",fr:"Tronc vertical à croissance continue, avec des branches horizontales réparties tout du long et des fleurs latérales.",de:"Aufrechter, kontinuierlich wachsender Stamm mit verteilten waagerechten Ästen und seitlichen Blüten."},
-   ex:{es:"Cafeto (tropical; raro en nuestras calles)",en:"Coffee tree (tropical; rare in our streets)",fr:"Caféier (tropical ; rare dans nos rues)",de:"Kaffeestrauch (tropisch; bei uns selten)"}},
+  {id:"troll", name:"Troll", leg:"opan", seen:{es:"Clave en arbolado urbano",en:"Key in urban trees",fr:"Essentiel en arbre urbain",de:"Wichtig bei Stadtbäumen"},
+   tag:{es:"Ejes horizontales apilados",en:"Stacked horizontal axes",fr:"Axes horizontaux empilés",de:"Gestapelte waagerechte Achsen"},
+   desc:{es:"Todos los ejes nacen planos y tumbados. Uno se apoya sobre otro y las bases se enderezan después: así se levanta el tronco. Por eso en ARCHI se habla de «suplentes verticales» en estas especies.",en:"All axes are born flat and leaning. One stacks on another and the bases straighten later: that is how the trunk rises. That is why ARCHI speaks of 'vertical substitute shoots' in these species.",fr:"Tous les axes naissent plans et couchés. L'un s'empile sur l'autre et les bases se redressent ensuite : ainsi s'élève le tronc. D'où l'expression « suppléants verticaux » dans ARCHI pour ces espèces.",de:"Alle Achsen entstehen flach und geneigt. Eine stapelt sich auf die andere und die Basen richten sich später auf: so entsteht der Stamm. Deshalb spricht ARCHI bei diesen Arten von „senkrechten Ersatztrieben“."},
+   ex:{es:"Haya, olmos, tilos, almez, carpe, sófora, flamboyán",en:"Beech, elms, limes, hackberry, hornbeam, pagoda tree, flame tree",fr:"Hêtre, ormes, tilleuls, micocoulier, charme, sophora, flamboyant",de:"Buche, Ulmen, Linden, Zürgelbaum, Hainbuche, Schnurbaum, Flammenbaum"}},
   {id:"scarrone", name:"Scarrone", leg:"oafn",
    tag:{es:"Tronco continuo y copa que se ahorquilla",en:"Continuous trunk, forking crown",fr:"Tronc continu et houppier qui fourche",de:"Durchgehender Stamm, gabelnde Krone"},
    desc:{es:"El tronco sigue creciendo por pisos, como en Rauh. La diferencia está en las ramas: cada una acaba en flor y se ahorquilla para continuar.",en:"The trunk keeps growing in tiers, as in Rauh. The difference lies in the branches: each ends in a flower and forks to continue.",fr:"Le tronc continue de croître par étages, comme chez Rauh. La différence tient aux branches : chacune finit en fleur et fourche pour continuer.",de:"Der Stamm wächst in Stockwerken weiter wie bei Rauh. Der Unterschied liegt in den Ästen: jeder endet in einer Blüte und gabelt sich, um weiterzuwachsen."},
-   ex:{es:"Castaño de Indias, tulipero de Virginia",en:"Horse chestnut, tulip tree",fr:"Marronnier d'Inde, tulipier de Virginie",de:"Rosskastanie, Tulpenbaum"}},
+   ex:{es:"Castaño de Indias, tulipero de Virginia, mango",en:"Horse chestnut, tulip tree, mango",fr:"Marronnier d'Inde, tulipier de Virginie, manguier",de:"Rosskastanie, Tulpenbaum, Mangobaum"}},
   {id:"leeuwenberg", name:"Leeuwenberg", leg:"of",
    tag:{es:"Candelabro de módulos iguales",en:"Candelabra of equal modules",fr:"Candélabre de modules égaux",de:"Kandelaber gleicher Module"},
    desc:{es:"Cada eje termina en flor y lo relevan dos o más ejes iguales entre sí. No hay un tronco que domine: el árbol es una suma de módulos.",en:"Each axis ends in a flower and is relayed by two or more equal axes. No trunk dominates: the tree is a sum of modules.",fr:"Chaque axe finit en fleur et est relayé par deux axes égaux ou plus. Aucun tronc ne domine : l'arbre est une somme de modules.",de:"Jede Achse endet in einer Blüte und wird durch zwei oder mehr gleiche Achsen abgelöst. Kein Stamm dominiert: der Baum ist eine Summe von Modulen."},
@@ -2076,24 +2137,80 @@ const MODELS = [
    tag:{es:"Pisos de ramas por tramos, con flor en cada punta",en:"Tiers of stepwise branches, a flower at each tip",fr:"Étages de branches par segments, une fleur à chaque bout",de:"Stockwerke abschnittsweiser Äste mit Blüte an jeder Spitze"},
    desc:{es:"Tronco vertical por pisos. Las ramas avanzan en horizontal a tramos: cada tramo se endereza en la punta, acaba en flor y el siguiente nace justo por debajo.",en:"Upright trunk with tiers. Branches advance horizontally in steps: each step turns up at the tip, ends in a flower, and the next one starts just below.",fr:"Tronc vertical à étages. Les branches avancent à l'horizontale par segments : chacun se redresse au bout, finit en fleur, et le suivant naît juste dessous.",de:"Aufrechter Stamm mit Stockwerken. Die Äste wachsen waagerecht in Abschnitten: jeder richtet sich an der Spitze auf, endet in einer Blüte, und der nächste beginnt knapp darunter."},
    ex:{es:"Magnolio, madroños, algunos cornejos",en:"Southern magnolia, strawberry trees, some dogwoods",fr:"Magnolia à grandes fleurs, arbousiers, certains cornouillers",de:"Immergrüne Magnolie, Erdbeerbäume, einige Hartriegel"}},
-  {id:"troll", name:"Troll", leg:"opan", seen:{es:"Clave en arbolado urbano",en:"Key in urban trees",fr:"Essentiel en arbre urbain",de:"Wichtig bei Stadtbäumen"},
-   tag:{es:"Ejes horizontales apilados",en:"Stacked horizontal axes",fr:"Axes horizontaux empilés",de:"Gestapelte waagerechte Achsen"},
-   desc:{es:"Todos los ejes nacen planos y tumbados. Uno se apoya sobre otro y las bases se enderezan después: así se levanta el tronco. Por eso en ARCHI se habla de «suplentes verticales» en estas especies.",en:"All axes are born flat and leaning. One stacks on another and the bases straighten later: that is how the trunk rises. That is why ARCHI speaks of 'vertical substitute shoots' in these species.",fr:"Tous les axes naissent plans et couchés. L'un s'empile sur l'autre et les bases se redressent ensuite : ainsi s'élève le tronc. D'où l'expression « suppléants verticaux » dans ARCHI pour ces espèces.",de:"Alle Achsen entstehen flach und geneigt. Eine stapelt sich auf die andere und die Basen richten sich später auf: so entsteht der Stamm. Deshalb spricht ARCHI bei diesen Arten von „senkrechten Ersatztrieben“."},
-   ex:{es:"Haya, olmos, tilos, almez, carpe, sófora",en:"Beech, elms, limes, hackberry, hornbeam, pagoda tree",fr:"Hêtre, ormes, tilleuls, micocoulier, charme, sophora",de:"Buche, Ulmen, Linden, Zürgelbaum, Hainbuche, Schnurbaum"}},
+  {id:"attims", name:"Attims", leg:"oaf",
+   tag:{es:"Como Rauh, pero sin pisos",en:"Like Rauh, but without tiers",fr:"Comme Rauh, mais sans étages",de:"Wie Rauh, aber ohne Stockwerke"},
+   desc:{es:"El tronco crece de forma continua y las ramas se reparten a lo largo, sin agruparse. Suben como el tronco y florecen a los lados.",en:"The trunk grows continuously and branches are spread along it, not grouped. They grow upwards like the trunk and flower laterally.",fr:"Le tronc croît en continu et les branches se répartissent tout du long, sans se grouper. Elles montent comme le tronc et fleurissent latéralement.",de:"Der Stamm wächst kontinuierlich, die Äste verteilen sich entlang des Stamms ohne Gruppierung. Sie wachsen aufwärts wie der Stamm und blühen seitlich."},
+   ex:{es:"Cipreses y otras cupresáceas",en:"Cypresses and other Cupressaceae",fr:"Cyprès et autres Cupressacées",de:"Zypressen und andere Cupressaceae"}},
   {id:"champagnat", name:"Champagnat", leg:"ofn",
    tag:{es:"Ejes que se doblan por su peso",en:"Axes bending under their weight",fr:"Axes qui ploient sous leur poids",de:"Achsen, die sich unter ihrem Gewicht biegen"},
    desc:{es:"Cada eje sube recto y luego se arquea por su propio peso. En lo alto de la curva nace el relevo, que repite el proceso. Ayuda a entender las arcadas de los árboles maduros.",en:"Each axis rises straight and then arches under its own weight. The relay is born at the top of the curve and repeats the process. It helps to understand the arches of mature trees.",fr:"Chaque axe monte droit puis s'arque sous son propre poids. Le relais naît en haut de la courbe et recommence. Il aide à comprendre les arcures des arbres matures.",de:"Jede Achse steigt gerade auf und biegt sich dann unter ihrem Gewicht. Der Folgetrieb entsteht am Scheitel und wiederholt den Vorgang. Hilft, die Bogenäste reifer Bäume zu verstehen."},
-   ex:{es:"Saúco, tarajes, espireas, celindo",en:"Elder, tamarisks, spiraeas, mock orange",fr:"Sureau, tamaris, spirées, seringat",de:"Holunder, Tamarisken, Spiersträucher, Pfeifenstrauch"}},
-  {id:"corner", name:"Corner", leg:"oaf",
+   ex:{es:"Saúco, buganvilla, tarajes, espireas, celindo",en:"Elder, bougainvillea, tamarisks, spiraeas, mock orange",fr:"Sureau, bougainvillée, tamaris, spirées, seringat",de:"Holunder, Bougainvillea, Tamarisken, Spiersträucher, Pfeifenstrauch"}},
+  {id:"corner", g:1, name:"Corner", leg:"oaf",
    tag:{es:"Un solo eje, sin ramas",en:"A single axis, no branches",fr:"Un seul axe, sans branches",de:"Eine einzige Achse, keine Äste"},
    desc:{es:"Un único tronco que no se ramifica, con un penacho de hojas y flores laterales. Como no ramifica, el método ARCHI no se aplica a las palmeras.",en:"A single unbranched trunk with a tuft of leaves and lateral flowers. As it does not branch, the ARCHI method does not apply to palms.",fr:"Un tronc unique non ramifié, avec un bouquet de feuilles et des fleurs latérales. Faute de ramification, ARCHI ne s'applique pas aux palmiers.",de:"Ein einziger unverzweigter Stamm mit Blattschopf und seitlichen Blüten. Ohne Verzweigung ist ARCHI auf Palmen nicht anwendbar."},
    ex:{es:"Cocotero y muchas palmeras, papayo, helechos arbóreos",en:"Coconut and many palms, papaya, tree ferns",fr:"Cocotier et nombreux palmiers, papayer, fougères arborescentes",de:"Kokospalme und viele Palmen, Papaya, Baumfarne"}},
+  {id:"holttum", g:1, name:"Holttum", leg:"of",
+   tag:{es:"Un solo eje que florece una vez y muere",en:"A single axis that flowers once and dies",fr:"Un seul axe qui fleurit une fois et meurt",de:"Eine einzige Achse, die einmal blüht und stirbt"},
+   desc:{es:"Un único tronco sin ramas. Crece hasta que la punta se convierte en una gran inflorescencia. Cuando maduran los frutos, la planta muere.",en:"A single unbranched trunk. It grows until the tip turns into a large inflorescence. Once the fruits ripen, the plant dies.",fr:"Un tronc unique, sans branches. Il croît jusqu'à ce que son extrémité devienne une grande inflorescence. Une fois les fruits mûrs, la plante meurt.",de:"Ein einziger unverzweigter Stamm. Er wächst, bis die Spitze zu einem großen Blütenstand wird. Nach der Fruchtreife stirbt die Pflanze."},
+   ex:{es:"Pitas (Agave), palma talipot (Corypha umbraculifera)",en:"Agaves, talipot palm (Corypha umbraculifera)",fr:"Agaves, palmier talipot (Corypha umbraculifera)",de:"Agaven, Talipotpalme (Corypha umbraculifera)"}},
+  {id:"tomlinson", g:1, name:"Tomlinson", leg:"oafn",
+   tag:{es:"Varios troncos iguales desde la base",en:"Several equal trunks from the base",fr:"Plusieurs troncs égaux depuis la base",de:"Mehrere gleiche Stämme aus der Basis"},
+   desc:{es:"Solo ramifica en la base, a menudo bajo tierra. Cada brote forma un tronco igual al primero, y el conjunto es una mata. La flor puede salir en la punta o a los lados.",en:"It branches only at the base, often underground. Each shoot forms a trunk like the first one, and the whole is a clump. Flowers may be terminal or lateral.",fr:"Il ne se ramifie qu'à la base, souvent sous terre. Chaque pousse forme un tronc semblable au premier et l'ensemble est une touffe. La fleur peut être terminale ou latérale.",de:"Verzweigt sich nur an der Basis, oft unterirdisch. Jeder Trieb bildet einen Stamm wie der erste, das Ganze ist ein Horst. Die Blüte kann end- oder seitenständig sein."},
+   ex:{es:"Palmera datilera, platanera",en:"Date palm, banana",fr:"Palmier dattier, bananier",de:"Dattelpalme, Banane"}},
+  {id:"chamberlain", g:1, name:"Chamberlain", leg:"ofn",
+   tag:{es:"Parece un solo tronco, pero es una cadena",en:"Looks like one trunk, but it is a chain",fr:"On dirait un seul tronc, mais c'est une chaîne",de:"Wirkt wie ein Stamm, ist aber eine Kette"},
+   desc:{es:"Cada tramo acaba en flor y lo releva uno solo. Los relevos se alinean, así que el tronco parece continuo y sin ramas.",en:"Each segment ends in a flower and is relayed by just one other. The relays line up, so the trunk looks continuous and unbranched.",fr:"Chaque segment finit en fleur et un seul autre le relaie. Les relais s'alignent : le tronc paraît continu et sans branches.",de:"Jeder Abschnitt endet in einer Blüte und wird von nur einem weiteren abgelöst. Die Folgetriebe reihen sich auf, der Stamm wirkt durchgehend und unverzweigt."},
+   ex:{es:"Cicas macho (Cycas), Cordyline indivisa",en:"Male cycads (Cycas), Cordyline indivisa",fr:"Cycas mâles, Cordyline indivisa",de:"Männliche Palmfarne (Cycas), Cordyline indivisa"}},
+  {id:"schoute", g:1, name:"Schoute", leg:"oaf",
+   tag:{es:"La punta se divide en dos mitades iguales",en:"The tip splits into two equal halves",fr:"L'extrémité se divise en deux moitiés égales",de:"Die Spitze teilt sich in zwei gleiche Hälften"},
+   desc:{es:"El ápice se parte en dos y cada mitad sigue creciendo por su cuenta. Es una horquilla verdadera, muy rara en la naturaleza. Las flores salen a los lados.",en:"The apex splits in two and each half keeps growing on its own. It is a true fork, very rare in nature. Flowers are lateral.",fr:"L'apex se partage en deux et chaque moitié continue de croître. C'est une vraie fourche, très rare dans la nature. Les fleurs sont latérales.",de:"Der Apex teilt sich in zwei, und jede Hälfte wächst für sich weiter. Eine echte Gabelung, in der Natur sehr selten. Die Blüten stehen seitlich."},
+   ex:{es:"Palmera dum (Hyphaene thebaica), palma nipa",en:"Doum palm (Hyphaene thebaica), nipa palm",fr:"Palmier doum (Hyphaene thebaica), palmier nipa",de:"Dumpalme (Hyphaene thebaica), Nipapalme"}},
+  {id:"mcclure", g:1, name:"McClure", leg:"opan",
+   tag:{es:"Cañas que brotan de la base, con ramas planas",en:"Culms sprouting from the base, with flat branches",fr:"Chaumes partant de la base, à branches planes",de:"Halme aus der Basis mit flachen Ästen"},
+   desc:{es:"De la base, a menudo bajo tierra, salen troncos nuevos. Cada caña crece en vertical y lleva ramas horizontales mucho más finas.",en:"New trunks arise from the base, often underground. Each culm grows upright and bears much thinner horizontal branches.",fr:"De nouveaux troncs partent de la base, souvent sous terre. Chaque chaume pousse à la verticale et porte des branches horizontales bien plus fines.",de:"Aus der Basis, oft unterirdisch, entstehen neue Stämme. Jeder Halm wächst aufrecht und trägt viel dünnere waagerechte Äste."},
+   ex:{es:"Bambúes, hierba nudosa japonesa",en:"Bamboos, Japanese knotweed",fr:"Bambous, renouée du Japon",de:"Bambus, Japanischer Staudenknöterich"}},
+  {id:"roux", g:1, name:"Roux", leg:"opaf",
+   tag:{es:"Como Massart, pero sin pisos",en:"Like Massart, but without tiers",fr:"Comme Massart, mais sans étages",de:"Wie Massart, aber ohne Stockwerke"},
+   desc:{es:"Tronco vertical de crecimiento continuo, con ramas horizontales repartidas a lo largo y flores laterales.",en:"Upright, continuously growing trunk with horizontal branches spread along it and lateral flowers.",fr:"Tronc vertical à croissance continue, avec des branches horizontales réparties tout du long et des fleurs latérales.",de:"Aufrechter, kontinuierlich wachsender Stamm mit verteilten waagerechten Ästen und seitlichen Blüten."},
+   ex:{es:"Cafeto (tropical; raro en nuestras calles)",en:"Coffee tree (tropical; rare in our streets)",fr:"Caféier (tropical ; rare dans nos rues)",de:"Kaffeestrauch (tropisch; bei uns selten)"}},
+  {id:"cook", g:1, name:"Cook", leg:"opa",
+   tag:{es:"Como Roux, con ramas que parecen hojas",en:"Like Roux, with leaf-like branches",fr:"Comme Roux, avec des branches semblables à des feuilles",de:"Wie Roux, mit blattähnlichen Ästen"},
+   desc:{es:"Tronco vertical de crecimiento continuo. Las ramas viven poco y parecen una hoja compuesta; al caer dejan limpia la parte baja del tronco.",en:"Upright trunk growing continuously. The branches are short-lived and look like a compound leaf; when they fall, the lower trunk is left bare.",fr:"Tronc vertical à croissance continue. Les branches vivent peu et ressemblent à une feuille composée ; en tombant, elles laissent nu le bas du tronc.",de:"Aufrechter, kontinuierlich wachsender Stamm. Die Äste sind kurzlebig und sehen aus wie ein Fiederblatt; fallen sie ab, bleibt der untere Stamm kahl."},
+   ex:{es:"Caucho de Panamá (Castilla elastica)",en:"Panama rubber tree (Castilla elastica)",fr:"Caoutchouc de Panama (Castilla elastica)",de:"Panama-Kautschukbaum (Castilla elastica)"}},
+  {id:"stone", g:1, name:"Stone", leg:"oafn",
+   tag:{es:"Como Scarrone, pero sin pisos",en:"Like Scarrone, but without tiers",fr:"Comme Scarrone, mais sans étages",de:"Wie Scarrone, aber ohne Stockwerke"},
+   desc:{es:"El tronco crece de forma continua y las ramas se reparten a lo largo. Cada rama sube, acaba en flor y se ahorquilla para continuar.",en:"The trunk grows continuously and branches are spread along it. Each branch rises, ends in a flower and forks to continue.",fr:"Le tronc croît en continu et les branches se répartissent tout du long. Chaque branche monte, finit en fleur et fourche pour continuer.",de:"Der Stamm wächst kontinuierlich, die Äste verteilen sich entlang des Stamms. Jeder Ast steigt auf, endet in einer Blüte und gabelt sich, um weiterzuwachsen."},
+   ex:{es:"Algunos pandanos (Pandanus)",en:"Some screw pines (Pandanus)",fr:"Certains pandanus (Pandanus)",de:"Einige Schraubenbäume (Pandanus)"}},
+  {id:"petit", g:1, name:"Petit", leg:"opafn",
+   tag:{es:"Como Fagerlind, pero sin pisos",en:"Like Fagerlind, but without tiers",fr:"Comme Fagerlind, mais sans étages",de:"Wie Fagerlind, aber ohne Stockwerke"},
+   desc:{es:"Tronco vertical de crecimiento continuo. Las ramas salen repartidas y avanzan en horizontal por tramos, cada uno terminado en flor.",en:"Upright trunk growing continuously. Branches are spread along it and advance horizontally in steps, each ending in a flower.",fr:"Tronc vertical à croissance continue. Les branches, réparties, avancent à l'horizontale par segments, chacun terminé par une fleur.",de:"Aufrechter, kontinuierlich wachsender Stamm. Die verteilten Äste wachsen waagerecht in Abschnitten, jeder endet in einer Blüte."},
+   ex:{es:"Algodonero (Gossypium)",en:"Cotton (Gossypium)",fr:"Cotonnier (Gossypium)",de:"Baumwolle (Gossypium)"}},
+  {id:"aubreville", g:1, name:"Aubréville", leg:"opafn",
+   tag:{es:"Pisos planos con las puntas hacia arriba",en:"Flat tiers with upturned tips",fr:"Étages plans aux extrémités redressées",de:"Flache Stockwerke mit aufgerichteten Spitzen"},
+   desc:{es:"Tronco vertical por pisos. Cada tramo de rama avanza tumbado y endereza la punta, que sigue viva con un ramillete de hojas. El tramo siguiente sale por debajo. La copa queda en bandejas.",en:"Upright trunk with tiers. Each branch segment lies flat and turns up its tip, which stays alive with a tuft of leaves. The next segment starts below it. The crown ends up in trays.",fr:"Tronc vertical à étages. Chaque segment de branche avance couché puis redresse son extrémité, qui reste vivante avec un bouquet de feuilles. Le segment suivant part juste dessous. Le houppier forme des plateaux.",de:"Aufrechter Stamm mit Stockwerken. Jeder Astabschnitt wächst flach und richtet die Spitze auf, die mit einem Blattschopf weiterlebt. Der nächste Abschnitt beginnt darunter. Die Krone bildet Etagen."},
+   ex:{es:"Almendro malabar (Terminalia catappa), castaño de Guayana (Pachira aquatica)",en:"Tropical almond (Terminalia catappa), Guiana chestnut (Pachira aquatica)",fr:"Badamier (Terminalia catappa), pachira (Pachira aquatica)",de:"Katappenbaum (Terminalia catappa), Glückskastanie (Pachira aquatica)"}},
+  {id:"nozeran", g:1, name:"Nozeran", leg:"opan",
+   tag:{es:"El tronco se detiene en cada piso y otro lo releva",en:"The trunk stops at each tier and another takes over",fr:"Le tronc s'arrête à chaque étage et un autre le relaie",de:"Der Stamm stoppt an jedem Stockwerk, ein neuer löst ihn ab"},
+   desc:{es:"La punta del tronco deja de crecer y forma un piso de ramas horizontales. Por debajo nace un brote vertical que continúa el tronco. Tronco y ramas son muy distintos.",en:"The trunk tip stops growing and forms a tier of horizontal branches. An upright shoot arises below it and continues the trunk. Trunk and branches are very different.",fr:"L'extrémité du tronc cesse de croître et forme un étage de branches horizontales. Une pousse verticale naît dessous et prolonge le tronc. Tronc et branches sont très différents.",de:"Die Stammspitze stellt das Wachstum ein und bildet ein Stockwerk waagerechter Äste. Darunter entsteht ein aufrechter Trieb, der den Stamm fortsetzt. Stamm und Äste sind sehr verschieden."},
+   ex:{es:"Cacao (Theobroma cacao)",en:"Cocoa (Theobroma cacao)",fr:"Cacaoyer (Theobroma cacao)",de:"Kakaobaum (Theobroma cacao)"}},
+  {id:"prevost", g:1, name:"Prévost", leg:"opafn",
+   tag:{es:"Tronco por relevos y ramas por tramos",en:"Relayed trunk and stepwise branches",fr:"Tronc par relais et branches par segments",de:"Stamm aus Folgetrieben, Äste in Abschnitten"},
+   desc:{es:"Cada tramo del tronco acaba en flor y forma un piso de ramas, que también avanzan por tramos con flor. El relevo del tronco nace más tarde, por debajo del piso.",en:"Each trunk segment ends in a flower and forms a tier of branches, which also advance in flowering steps. The trunk's relay arises later, below the tier.",fr:"Chaque segment du tronc finit en fleur et forme un étage de branches, qui avancent elles aussi par segments fleuris. Le relais du tronc naît plus tard, sous l'étage.",de:"Jeder Stammabschnitt endet in einer Blüte und bildet ein Stockwerk von Ästen, die ebenfalls in blühenden Abschnitten wachsen. Der Folgetrieb des Stamms entsteht später, unterhalb des Stockwerks."},
+   ex:{es:"Flor de Pascua (Euphorbia pulcherrima), Alstonia",en:"Poinsettia (Euphorbia pulcherrima), Alstonia",fr:"Poinsettia (Euphorbia pulcherrima), Alstonia",de:"Weihnachtsstern (Euphorbia pulcherrima), Alstonia"}},
+  {id:"mangenot", g:1, name:"Mangenot", leg:"opan",
+   tag:{es:"Cada eje sube y luego se tumba",en:"Each axis rises and then turns horizontal",fr:"Chaque axe monte puis devient horizontal",de:"Jede Achse steigt auf und wird dann waagerecht"},
+   desc:{es:"Cada eje nace vertical y cambia a horizontal en la punta. El relevo sale en la curva y repite el proceso: las partes verticales forman el tronco, y las horizontales, las ramas. No se dobla por el peso, como en Champagnat: cambia su forma de crecer.",en:"Each axis starts upright and becomes horizontal at the tip. The relay arises at the bend and repeats the process: the upright parts form the trunk and the horizontal ones the branches. It does not bend under its weight, as in Champagnat: its way of growing changes.",fr:"Chaque axe naît vertical et devient horizontal au bout. Le relais part de la courbure et recommence : les parties verticales forment le tronc, les horizontales les branches. Il ne ploie pas sous son poids, comme chez Champagnat : c'est sa façon de croître qui change.",de:"Jede Achse beginnt aufrecht und wird an der Spitze waagerecht. Der Folgetrieb entsteht an der Biegung und wiederholt den Vorgang: die aufrechten Teile bilden den Stamm, die waagerechten die Äste. Sie biegt sich nicht unter ihrem Gewicht wie bei Champagnat: ihre Wuchsweise ändert sich."},
+   ex:{es:"Arándano americano (Vaccinium corymbosum), Eurya japonica",en:"Highbush blueberry (Vaccinium corymbosum), Eurya japonica",fr:"Bleuetier en corymbe (Vaccinium corymbosum), Eurya japonica",de:"Kulturheidelbeere (Vaccinium corymbosum), Eurya japonica"}},
 ];
 function mLang(o,k){ return typeof o[k]==='string'?o[k]:(o[k]&&(o[k][LANG]||o[k].es))||''; }
+let modGrp=-1;   // -1 todos · 0 habituales · 1 palmeras y tropicales
 function renderModels(){
   const el=document.getElementById('modelsList'); if(!el) return;
+  const tabs=document.getElementById('modelTabs'), cnt=k=>MODELS.filter(x=>k<0||(x.g||0)===k).length;
+  tabs.innerHTML=[[-1,'gl_all'],[0,'mod_ta'],[1,'mod_tb']].map(x=>`<button type="button" class="gl-tab${x[0]===modGrp?' on':''}" aria-pressed="${x[0]===modGrp}" data-g="${x[0]}">${t(x[1])} (${cnt(x[0])})</button>`).join('');
+  tabs.querySelectorAll('button').forEach(b=>b.onclick=()=>{ modGrp=+b.dataset.g; renderModels(); });
   const lblEx={es:'Ejemplos',en:'Examples',fr:'Exemples',de:'Beispiele'}[LANG], mk={o:'<svg viewBox="0 0 22 12"><path class="m-o" stroke-width="3.4" d="M2 6h18"/></svg>',p:'<svg viewBox="0 0 22 12"><path class="m-p" stroke-width="3.4" d="M2 6h18"/></svg>',f:'<svg viewBox="0 0 22 12"><circle class="m-f" cx="11" cy="6" r="4"/></svg>',a:'<svg viewBox="0 0 22 12"><path class="m-a m-ao" d="M17 6L7 1.5V10.5z"/></svg>',n:'<svg viewBox="0 0 22 12"><circle class="m-n" cx="11" cy="6" r="3.4"/></svg>'};
-  el.innerHTML=MODELS.map(m=>`
+  const card=m=>`
     <article class="mcard">
       <div class="mfig">${MSVG(m.id,esc(m.name+': '+mLang(m,'tag')))}</div>
       <div class="mtx">
@@ -2103,7 +2220,8 @@ function renderModels(){
         <p class="mex"><b>${lblEx}:</b> ${mLang(m,'ex')}</p>
         <ul class="mleg">${[...m.leg].map(k=>`<li>${mk[k]}<span>${kTx(MODEL_LEG[k])}</span></li>`).join('')}</ul>
       </div>
-    </article>`).join('')+`<p class="note mauth">${MODEL_AUTH[LANG]||MODEL_AUTH.es}</p>`;
+    </article>`;
+  el.innerHTML=[0,1].filter(k=>modGrp<0||modGrp===k).map(k=>`<div class="hub-sec-h">${t(k?'mod_b':'mod_a')} (${cnt(k)})</div>${k?`<p class="sec-sub">${t('mod_b_sub')}</p>`:''}`+MODELS.filter(x=>(x.g||0)===k).map(card).join('')).join('')+`<p class="note mauth">${MODEL_AUTH[LANG]||MODEL_AUTH.es}</p>`;
 }
 
 
@@ -3702,6 +3820,14 @@ Object.assign(I21,{
  csv_head:["fecha|etiqueta|especie|nombre_cientifico|codigo|estado|estadio|localizacion|latitud|longitud|perimetro_cm|altura_m|evaluador|via|observaciones|respuestas|fotos|por_revisar","date|tag|species|scientific_name|code|state|stage|location|latitude|longitude|girth_cm|height_m|assessor|route|notes|answers|photos|to_review","date|etiquette|espece|nom_scientifique|code|etat|stade|lieu|latitude|longitude|circonference_cm|hauteur_m|evaluateur|voie|observations|reponses|photos|a_revoir","datum|etikett|art|wissenschaftlicher_name|code|zustand|stadium|ort|breite|laenge|umfang_cm|hoehe_m|bewerter|weg|notizen|antworten|fotos|zu_pruefen"],
 });
 
+/* v23 */
+Object.assign(I21,{
+ mod_ta:["Habituales","Common","Courants","Häufige"], mod_tb:["Otros","Others","Autres","Andere"],
+ mod_a:["En nuestros árboles y jardines","In our trees and gardens","Chez nos arbres et jardins","In unseren Bäumen und Gärten"], mod_b:["Palmeras, bambúes y tropicales","Palms, bamboos and tropical","Palmiers, bambous et tropicaux","Palmen, Bambus und Tropen"],
+ mod_b_sub:["Completan la clasificación. Rara vez los verás en un árbol que se pueda evaluar con ARCHI.","They complete the classification. You will rarely see them in a tree that ARCHI can assess.","Ils complètent la classification. On les voit rarement chez un arbre évaluable avec ARCHI.","Sie vervollständigen die Klassifikation. Bei mit ARCHI bewertbaren Bäumen kommen sie selten vor."],
+ models_sub:["Los 23 modelos de Hallé, Oldeman y Tomlinson (1978), con esquemas propios. Clasifican al árbol joven.","The 23 models of Hallé, Oldeman and Tomlinson (1978), with our own diagrams. They classify the young tree.","Les 23 modèles de Hallé, Oldeman et Tomlinson (1978), avec des schémas propres. Ils classent l'arbre jeune.","Die 23 Modelle von Hallé, Oldeman und Tomlinson (1978) mit eigenen Schemata. Sie klassifizieren den jungen Baum."],
+ hub_models:["Los 23 modelos, con esquema","The 23 models, with diagrams","Les 23 modèles, avec schéma","Die 23 Modelle mit Schema"],
+});
 for(const k in I21) for(const l in LX) T[l][k]=I21[k][LX[l]];
 
 /* nombres comunes de las especies: castellano → [inglés, francés, alemán] */
@@ -3804,7 +3930,7 @@ function saveProfile(){
   if(typeof renderInicio==='function') renderInicio();
   if(typeof toast==='function') toast(t('prof_saved'));
 }
-const APP_VERSION='v22';
+const APP_VERSION='v23';
 (function wireV18(){
   document.querySelectorAll('.app-ver').forEach(e=>{ e.textContent='ARCHI '+APP_VERSION; });
   const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
