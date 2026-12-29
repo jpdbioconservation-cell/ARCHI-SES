@@ -33,8 +33,8 @@ const SPECIES = [
     {n:"Melojo / rebollo", sci:"Quercus pyrenaica", t:"feuillu", dup:true, key:"chenes", prox:true},
     {n:"Quejigo", sci:"Quercus faginea", t:"feuillu", dup:true, key:"chenes", prox:true},
     {n:"Roble americano", sci:"Quercus rubra", t:"feuillu", dup:true, key:"chenes", prox:true},
-    {n:"Pino carrasco", sci:"Pinus halepensis", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
-    {n:"Pino piñonero", sci:"Pinus pinea", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
+    {n:"Pino carrasco", sci:"Pinus halepensis", t:"conifere", dup:false, ded:true, key:"pins", prox:true, caut:"pinea"},
+    {n:"Pino piñonero", sci:"Pinus pinea", t:"conifere", dup:false, ded:true, key:"pins", prox:true, caut:"pinea"},
     {n:"Pino canario", sci:"Pinus canariensis", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
     {n:"Pino (otro)", sci:"Pinus spp.", t:"conifere", dup:false, ded:true, key:"pins", prox:true},
     {n:"Cedro del Líbano", sci:"Cedrus libani", t:"conifere", dup:true, key:"cedre", prox:true},
@@ -42,8 +42,8 @@ const SPECIES = [
     {n:"Pinsapo", sci:"Abies pinsapo", t:"conifere", dup:false, key:"sapin", prox:true},
   ]},
   {g:"Otras, sin clave", items:[
-    {n:"Otra frondosa (modelo de Troll: tilo, almez, olmo…)", sci:"varias", t:"feuillu", dup:true, troll:true},
-    {n:"Otra frondosa", sci:"—", t:"feuillu", dup:true},
+    {n:"Otra frondosa (modelo de Troll: tilo, almez, olmo…)", sci:"varias", t:"feuillu", dup:true, troll:true, nk:true, chk:true, w:["otra"]},
+    {n:"Otra frondosa", sci:"—", t:"feuillu", dup:true, nk:true, chk:true, w:["otra"]},
     {n:"Otra conífera", sci:"—", t:"conifere", dup:false},
   ]}
 ];
@@ -427,7 +427,7 @@ function renderResult(){
     ${isOld(r)?`<p class="note warn">${esc(t('old_note'))}</p>`:''}
     ${!r.clave&&!isOld(r)&&keyForSpecies(sp)?`<p class="note">${esc(t('has_key_note'))}</p>`:''}
 
-    ${sp.nk?`<p class="note"><b>${t('analog_nokey')}</b> ${t('nonkey_caution')}</p>`:''}
+    ${sp.nk?`<p class="note">${nkMsg(r.clave)}</p>`:''}
     <div class="actions-row">
       <button class="btn dark" id="pdfBtn">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
@@ -507,6 +507,7 @@ function renderDMA(filter=''){
           <svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
         </summary>
         <div class="dma-body">
+          <div class="dma-fig">${GSVG.dma(it.fr,tit.n)}</div>
           <p>${lk(tit.d)}</p>
           <div class="dma-bon">${lk(tit.b)}</div>
           <div class="dma-tags">${tags}</div>
@@ -543,8 +544,8 @@ function renderSpecies(){
   });
   sel.value=was;
   sel.onchange=()=>{
-    const sp=currentSpecies();
-    if(lastResult&&(sp.na||sp.none||(lastResult.clave&&lastResult.clave.k!==sp.key)||(!lastResult.clave&&!isOld(lastResult)))){ lastResult=null; renderResult(); toast(t('sp_changed')); }
+    ARC=[0,0,0,0]; const sp=currentSpecies();
+    if(lastResult&&(sp.na||sp.none||(lastResult.clave&&lastResult.clave.k!==spKey(sp))||(!lastResult.clave&&!isOld(lastResult)))){ lastResult=null; renderResult(); toast(t('sp_changed')); }
     schemaOpen=false; delete ANS.contorno; refreshContornoOpts(); onAnswer(); refreshSpeciesContext();
   };
 }
@@ -923,7 +924,7 @@ function generatePDF(){
   if(isOld(r)){ doc.setTextColor(150,50,40); doc.splitTextToSize(t('old_note'),W-2*M).forEach(l=>{ doc.text(l,M,y); y+=4.4; }); y+=3; }
   if(sp.nk){
     doc.setFillColor(251,243,227); doc.setDrawColor(226,201,138); doc.setLineWidth(.3);
-    const wtxt=t('p_nokey');
+    const wtxt=r.clave?t('arch_caution'):t('p_nokey');
     const wl=doc.splitTextToSize(wtxt, W-2*M-8);
     const bh=wl.length*4.2+8;
     doc.roundedRect(M,y,W-2*M,bh,2,2,'FD');
@@ -1500,7 +1501,7 @@ ${foto}
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_evol')}</h3><p>${esc2(st.evol)}</p>
 <h3 style="color:#2b3a2b;margin:10px 0 3px">${t('r_rec')}</h3><ul>${(st.rec||[]).map(x=>`<li>${esc2(x)}</li>`).join('')}</ul>
 ${obs.length?`<h3 style="color:#2b3a2b;margin:10px 0 3px">${t(r.clave?'r_path':'r_obs')}</h3><ol>${obs.map(x=>`<li>${esc2(x[0])} <b>${esc2(x[1])}</b></li>`).join('')}</ol>`:''}
-${sp.nk?`<p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${t('analog_nokey')} ${t('nonkey_caution')}</p>`:''}
+${sp.nk?`<p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${nkMsg(r.clave)}</p>`:''}
 <p style="background:#fbf3e3;border:1px solid #e2c98a;padding:8px"><b>⚠ </b>${esc2(t('safety_note'))}</p>
 <hr><p style="font-size:9pt;color:#8a917f">Sylvestris Environmental Solutions · ${t('legal_title')}: app no oficial · metodología ARCHI (© C. Drénou / CNPF-IDF), todos los derechos reservados al autor. Drénou C., 2023, CNPF-IDF, 64 p.</p>
 </body></html>`;
@@ -2370,9 +2371,9 @@ const GLOSS = [
  {t:{es:"Ageótropo",en:"Ageotropic",fr:"Agéotrope",de:"Ageotrop"},
   d:{es:"Eje sin simetría ni dirección de crecimiento definida; fino, poco ramificado, de floración precoz. Signo de decaimiento avanzado.",en:"Axis without symmetry or defined growth direction; slender, sparsely branched, early-flowering. A sign of advanced decline.",fr:"Axe sans symétrie ni direction de croissance définie ; grêle, peu ramifié, à floraison précoce. Signe de dépérissement avancé.",de:"Achse ohne Symmetrie oder definierte Wuchsrichtung; dünn, kaum verzweigt, früh blühend. Zeichen fortgeschrittenen Verfalls."}},
  {t:{es:"Suplente",en:"Substitute shoot",fr:"Suppléant",de:"Ersatztrieb"},
-  d:{es:"Nuevo eje (reiteración) que releva o refuerza la arquitectura tras una perturbación. Su tipo (ortótropo, plagiótropo, ageótropo) informa del estado del árbol.",en:"New axis (reiteration) that relays or reinforces the architecture after a disturbance. Its type (orthotropic, plagiotropic, ageotropic) reveals the tree's state.",fr:"Nouvel axe (réitération) qui relaie ou renforce l'architecture après une perturbation. Son type (orthotrope, plagiotrope, agéotrope) renseigne sur l'état de l'arbre.",de:"Neue Achse (Reiteration), die die Architektur nach einer Störung ersetzt oder verstärkt. Ihr Typ (orthotrop, plagiotrop, ageotrop) zeigt den Zustand des Baumes."}},
+  d:{es:"Nuevo eje (reiteración) que releva o refuerza la arquitectura tras una perturbación. Su tipo (ortótropo, plagiótropo, ageótropo) informa del estado del árbol. Antes se llamaba chupón, rebrote o brote epicórmico.",en:"New axis (reiteration) that relays or reinforces the architecture after a disturbance. Its type (orthotropic, plagiotropic, ageotropic) reveals the tree's state. Formerly called water sprout or epicormic shoot.",fr:"Nouvel axe (réitération) qui relaie ou renforce l'architecture après une perturbation. Son type (orthotrope, plagiotrope, agéotrope) renseigne sur l'état de l'arbre. On l'appelait gourmand, rejet ou pousse épicormique.",de:"Neue Achse (Reiteration), die die Architektur nach einer Störung ersetzt oder verstärkt. Ihr Typ (orthotrop, plagiotrop, ageotrop) zeigt den Zustand des Baumes. Früher Wasserreis oder epikormischer Trieb genannt."}},
  {t:{es:"Reiteración",en:"Reiteration",fr:"Réitération",de:"Reiteration"},
-  d:{es:"Repetición total o parcial de la arquitectura elemental de la especie. Puede ser adaptativa (crecimiento) o traumática (reparación).",en:"Total or partial repetition of the species' elementary architecture. It may be adaptive (growth) or traumatic (repair).",fr:"Répétition totale ou partielle de l'architecture élémentaire de l'espèce. Elle peut être adaptative (croissance) ou traumatique (réparation).",de:"Vollständige oder teilweise Wiederholung der elementaren Architektur der Art. Sie kann adaptiv (Wachstum) oder traumatisch (Reparatur) sein."}},
+  d:{es:"Repetición total o parcial de la arquitectura elemental de la especie. Puede ser adaptativa (crecimiento) o traumática (reparación). Drénou (2025) reserva la palabra para la segunda, la que da suplentes; a la primera la llama duplicación.",en:"Total or partial repetition of the species' elementary architecture. It may be adaptive (growth) or traumatic (repair). Drénou (2025) keeps the word for the second, which gives substitute shoots; he calls the first duplication.",fr:"Répétition totale ou partielle de l'architecture élémentaire de l'espèce. Elle peut être adaptative (croissance) ou traumatique (réparation). Drénou (2025) réserve le mot à la seconde, celle des suppléants ; il appelle la première duplication.",de:"Vollständige oder teilweise Wiederholung der elementaren Architektur der Art. Sie kann adaptiv (Wachstum) oder traumatisch (Reparatur) sein. Drénou (2025) behält das Wort der zweiten vor, die Ersatztriebe bildet; die erste nennt er Duplikation."}},
  {t:{es:"Arcada (eje arqueado)",en:"Arch",fr:"Arcure",de:"Bogenast"},
   d:{es:"Sistema de ejes naturalmente curvados hacia abajo y superpuestos, propio de árboles maduros y senescentes.",en:"System of naturally downward-curved, superimposed axes, typical of mature and senescent trees.",fr:"Système d'axes naturellement courbés vers le bas et superposés, propre aux arbres matures et sénescents.",de:"System natürlich nach unten gebogener, übereinanderliegender Achsen, typisch für reife und seneszente Bäume."}},
  {t:{es:"Tocón",en:"Stub",fr:"Chicot",de:"Stummel"},
@@ -2415,10 +2416,10 @@ const GDMA={5:"Arcures",8:"Dominance apicale",10:"Axes dédifférenciés",17:"Mo
 let glossOnly=false;
 function glossEntries(){
   const L=LANG, o=L==='fr'?'es':'fr', used=new Set(Object.values(GDMA));
-  const a=GLOSS.map((x,i)=>({n:x.t[L]||x.t.es, sub:x.t[o], d:x.d[L]||x.d.es, dma:GDMA[i]||'', ix:plain(['es','en','fr','de'].map(l=>x.t[l]+' '+x.d[l]).join(' ')+' '+(ALIAS[x.t.fr]||''))}));
+  const a=GLOSS.map((x,i)=>({n:x.t[L]||x.t.es, sub:x.t[o], d:x.d[L]||x.d.es, dma:GDMA[i]||'', fig:GSVG.gloss(i,x.t[L]||x.t.es), ix:plain(['es','en','fr','de'].map(l=>x.t[l]+' '+x.d[l]).join(' ')+' '+(ALIAS[x.t.fr]||''))}));
   DMA.forEach(g=>g.items.forEach(it=>{ const x=dmaTr(it);
     if(used.has(it.fr)){ const e=a.find(y=>y.dma===it.fr); e.ix+=' '+dmaIndex(it); return; }
-    a.push({n:x.n, sub:L==='fr'?it.n:it.fr, d:x.d, dma:it.fr, ix:dmaIndex(it)}); }));
+    a.push({n:x.n, sub:L==='fr'?it.n:it.fr, d:x.d, dma:it.fr, fig:GSVG.dma(it.fr,x.n), ix:dmaIndex(it)}); }));
   return a.sort((p,q)=>p.n.localeCompare(q.n,L));
 }
 function openDMA(fr){
@@ -2433,7 +2434,8 @@ function renderGloss(filter){
   document.getElementById('glossTabs').innerHTML=[[false,t('gl_all'),all.length],[true,t('gl_dma'),nd]].map(x=>`<button type="button" class="gl-tab${x[0]===glossOnly?' on':''}" aria-pressed="${x[0]===glossOnly}" data-o="${x[0]?1:0}">${x[1]} (${x[2]})</button>`).join('');
   document.querySelectorAll('#glossTabs .gl-tab').forEach(b=>b.onclick=()=>{ glossOnly=b.dataset.o==='1'; renderGloss(); });
   const cl=document.getElementById('glossCount'); cl.innerHTML=f?countLine(l.length,base.length,'gl_n'):''; const ab=cl.querySelector('[data-all]'); if(ab) ab.onclick=()=>clearSearch('glossSearch',renderGloss);
-  el.innerHTML=l.map(x=>`<div class="principle"><div class="pn">·</div><div><b>${x.n}</b><span class="gl-sub"><i class="lg">${o}</i> ${x.sub}</span><span>${x.d}</span>${x.dma?`<button type="button" class="gl-go" data-dma="${esc(x.dma)}">${t('gl_go')} ›</button>`:''}</div></div>`).join('')||`<p class="muted" style="font-size:13px; text-align:center; padding:20px">${t('no_match')}</p>`;
+  document.getElementById('glossLeg').innerHTML=[['a','dl_k'],['b','dl_r'],['c','dl_x'],['d','dl_y']].map(x=>`<li><i class="${x[0]}"></i>${t(x[1])}</li>`).join(''); document.getElementById('glossAuth').textContent=t('dl_auth');
+  el.innerHTML=l.map(x=>`<div class="principle gl-item"><div class="gl-top"><div class="gl-fig">${x.fig}</div><div><b>${x.n}</b><span class="gl-sub"><i class="lg">${o}</i> ${x.sub}</span></div></div><p>${x.d}</p>${x.dma?`<button type="button" class="gl-go" data-dma="${esc(x.dma)}">${t('gl_go')} ›</button>`:''}</div>`).join('')||`<p class="muted" style="font-size:13px; text-align:center; padding:20px">${t('no_match')}</p>`;
   el.querySelectorAll('[data-dma]').forEach(b=>b.onclick=()=>openDMA(b.dataset.dma));
 }
 
@@ -2466,7 +2468,7 @@ function linkifyGloss(text){
 function showGloss(g){
   const pop=document.getElementById('glossPop'); if(!pop||!GLOSS[g]) return;
   const it=GLOSS[g];
-  pop.innerHTML=`<div class="gp-card"><b>${it.t[LANG]||it.t.es}</b><span class="gl-sub"><i class="lg">${LANG==='fr'?'ES':'FR'}</i> ${it.t[LANG==='fr'?'es':'fr']}</span><p>${it.d[LANG]||it.d.es}</p><button class="gp-x" id="gpX">×</button></div>`;
+  pop.innerHTML=`<div class="gp-card"><b>${it.t[LANG]||it.t.es}</b><span class="gl-sub"><i class="lg">${LANG==='fr'?'ES':'FR'}</i> ${it.t[LANG==='fr'?'es':'fr']}</span><div class="gl-fig">${GSVG.gloss(g,it.t[LANG]||it.t.es)}</div><p>${it.d[LANG]||it.d.es}</p><button class="gp-x" id="gpX">×</button></div>`;
   pop.classList.remove('hidden');
   const x=document.getElementById('gpX'); if(x) x.onclick=(e)=>{ e.stopPropagation(); hideGloss(); };
 }
@@ -2796,109 +2798,78 @@ function pathRows(clave){
    usar la clave de una especie próxima por género/familia/arquitectura;
    en su defecto, esquematizar). 'na' = ARCHI no aplicable.
    ============================================================ */
+/* lv: key = Drénou (2025, p. 16) la nombra con la misma forma adulta que el roble · chk = sin fuente: se comprueba en el árbol · sch = esquematizar · na = no aplica
+   w: motivos (NKW). La guía (p. 5) admite la clave de una especie próxima por género, familia o arquitectura, pero no da una lista: la asignación es de esta app. */
 const NONKEY = [
-  {n:"Jacarandá", sci:"Jacaranda mimosifolia", fam:"Bignoniaceae",
-   analog:"Frondosa decurrente — esquematización; orientación: clave de Plátano/Robles",
-   note:"Sin clave ARCHI ni especie próxima por género/familia. Vía oficial: esquematización (imágenes nº 1 + nº 2)."},
-  {n:"Naranjo amargo", sci:"Citrus aurantium", fam:"Rutaceae",
-   analog:"Frondosa perennifolia — esquematización; orientación: Encina (Quercus ilex)",
-   note:"Sin clave; copa densa perennifolia. Esquematizar con cautela."},
-  {n:"Almez / Lironero", sci:"Celtis australis", fam:"Cannabaceae",
-   analog:"Modelo de Troll — esquematización; «suplentes verticales» sustituye a «ortótropos»",
-   note:"La guía cita el almez como modelo de Troll: el tronco se edifica por apilamiento de módulos plagiótropos. Usa el marcador «suplentes verticales»."},
-  {n:"Olmo", sci:"Ulmus minor / U. pumila", fam:"Ulmaceae",
-   analog:"Modelo de Troll — esquematización; «suplentes verticales»",
-   note:"La guía cita el olmo como modelo de Troll. Esquematizar."},
-  {n:"Tilo", sci:"Tilia spp.", fam:"Malvaceae",
-   analog:"Modelo de Troll — esquematización; «suplentes verticales»",
-   note:"La guía cita el tilo como modelo de Troll. Esquematizar."},
-  {n:"Sófora / Acacia del Japón", sci:"Styphnolobium japonicum", fam:"Fabaceae",
-   analog:"Modelo de Troll — esquematización; «suplentes verticales»",
-   note:"La guía cita la sófora como modelo de Troll. Esquematizar."},
-  {n:"Castaño de Indias", sci:"Aesculus hippocastanum", fam:"Sapindaceae",
-   analog:"Frondosa decurrente — esquematización; orientación: Castaño/Plátano",
-   note:"La guía cita el castaño de Indias: las arcadas tienden a evolucionar hacia ejes en hilo. Esquematizar."},
-  {n:"Tipuana / Palo rosa", sci:"Tipuana tipu", fam:"Fabaceae",
-   analog:"Frondosa decurrente — esquematización; orientación: Plátano/Robles",
-   note:"Sin clave. Frondosa decurrente con fuerte reiteración. Esquematizar."},
-  {n:"Braquiquito", sci:"Brachychiton populneus", fam:"Malvaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Melia / Cinamomo", sci:"Melia azedarach", fam:"Meliaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Catalpa", sci:"Catalpa bignonioides", fam:"Bignoniaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Falsa acacia / Robinia", sci:"Robinia pseudoacacia", fam:"Fabaceae",
-   analog:"Frondosa con reiteración fuerte — esquematización; orientación: Plátano",
-   note:"Sin clave. Gran capacidad de reiteración (suplentes). Esquematizar; tendencia a colonia."},
-  {n:"Acacia de tres espinas", sci:"Gleditsia triacanthos", fam:"Fabaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Fresno", sci:"Fraxinus angustifolia / excelsior", fam:"Oleaceae",
-   analog:"Frondosa decurrente — esquematización; orientación: Robles",
-   note:"Sin clave. Esquematizar."},
-  {n:"Arce", sci:"Acer spp.", fam:"Sapindaceae",
-   analog:"Frondosa decurrente — esquematización; orientación: Robles",
-   note:"Sin clave. Esquematizar."},
-  {n:"Álamo / Chopo", sci:"Populus spp.", fam:"Salicaceae",
-   analog:"Frondosa con reiteración fuerte — esquematización; orientación: Plátano",
-   note:"Sin clave. Esquematizar."},
-  {n:"Sauce", sci:"Salix spp.", fam:"Salicaceae",
-   analog:"Frondosa con reiteración fuerte — esquematización; orientación: Plátano",
-   note:"Sin clave. Esquematizar."},
-  {n:"Morera", sci:"Morus spp.", fam:"Moraceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Ficus / Higuera de Bahía", sci:"Ficus macrophylla / F. microcarpa", fam:"Moraceae",
-   analog:"Frondosa — esquematización; vigilar raíces internas/aéreas (colonia)",
-   note:"Sin clave. Las raíces internas/aéreas pueden derivar en colonia. Esquematizar."},
-  {n:"Olivo (ornamental)", sci:"Olea europaea", fam:"Oleaceae",
-   analog:"Frondosa perennifolia — esquematización; orientación: Encina",
-   note:"Sin clave. Gran longevidad y reiteración. Esquematizar."},
-  {n:"Ginkgo", sci:"Ginkgo biloba", fam:"Ginkgoaceae",
-   analog:"Decurrente caducifolia — esquematización; orientación: frondosa",
-   note:"Gimnosperma de porte decurrente. Sin clave. Esquematizar."},
-  {n:"Liquidámbar", sci:"Liquidambar styraciflua", fam:"Altingiaceae",
-   analog:"Frondosa decurrente — esquematización; orientación: Robles",
-   note:"Sin clave. Esquematizar."},
-  {n:"Árbol del amor", sci:"Cercis siliquastrum", fam:"Fabaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Porte tortuoso; esquematizar."},
-  {n:"Júpiter / crespón", sci:"Lagerstroemia indica", fam:"Lythraceae",
-   analog:"Arbolillo — esquematización", note:"Sin clave. Frecuente su desmochado; esquematizar."},
-  {n:"Jabonero de China", sci:"Koelreuteria paniculata", fam:"Sapindaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Paulonia", sci:"Paulownia tomentosa", fam:"Paulowniaceae",
-   analog:"Frondosa con reiteración fuerte — esquematización; orientación: Plátano",
-   note:"Sin clave. Crecimiento muy rápido y reiteración fuerte. Esquematizar."},
-  {n:"Acacia de Constantinopla", sci:"Albizia julibrissin", fam:"Fabaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Copa aparasolada; esquematizar."},
-  {n:"Falso pimentero", sci:"Schinus molle", fam:"Anacardiaceae",
-   analog:"Frondosa perennifolia llorona — esquematización", note:"Sin clave. Porte péndulo; esquematizar."},
-  {n:"Aligustre del Japón", sci:"Ligustrum lucidum", fam:"Oleaceae",
-   analog:"Frondosa perennifolia — esquematización; orientación: Encina",
-   note:"Sin clave. Esquematizar."},
-  {n:"Magnolio", sci:"Magnolia grandiflora", fam:"Magnoliaceae",
-   analog:"Frondosa perennifolia — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Algarrobo", sci:"Ceratonia siliqua", fam:"Fabaceae",
-   analog:"Frondosa perennifolia — esquematización; orientación: Encina",
-   note:"Sin clave. Esquematizar."},
-  {n:"Ailanto", sci:"Ailanthus altissima", fam:"Simaroubaceae",
-   analog:"Frondosa con reiteración fuerte — esquematización; orientación: Plátano",
-   note:"Sin clave (especie invasora). Gran capacidad de rebrote/colonia. Esquematizar."},
-  {n:"Eucalipto", sci:"Eucalyptus spp.", fam:"Myrtaceae",
-   analog:"Frondosa perennifolia con reiteración fuerte — esquematización",
-   note:"Sin clave. Lignotúber y reiteración marcada; vigilar tendencia a colonia. Esquematizar."},
-  {n:"Grevillea", sci:"Grevillea robusta", fam:"Proteaceae",
-   analog:"Frondosa — esquematización", note:"Sin clave. Esquematizar."},
-  {n:"Ombú / bella sombra", sci:"Phytolacca dioica", fam:"Phytolaccaceae",
-   analog:"Porte arbóreo atípico — esquematización con cautela",
-   note:"Crecimiento secundario anómalo (madera blanda, no verdadera). Aplicar ARCHI con mucha cautela; interpretar solo como orientación."},
-  {n:"Cipreses / Tuyas", sci:"Cupressus, Thuja, Chamaecyparis", fam:"Cupressaceae",
-   analog:"Conífera monopódica — esquematización (términos de conífera); orientación: Cedro/Pinos",
-   note:"Sin clave. Esquematizar con la terminología de coníferas."},
-  /* No evaluables con ARCHI */
-  {n:"Palmeras (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)", sci:"Arecaceae",
-   na:true, note:"ARCHI NO es aplicable: las palmeras son monocotiledóneas sin crecimiento secundario ni arquitectura ramificada en el sentido del método (no hay duplicación, horquillas, suplentes ni reiteración valorables)."},
-  {n:"Drago, Yuca, Cica", sci:"Dracaena, Yucca, Cycas", na:true,
-   note:"ARCHI NO es aplicable: porte arborescente sin la arquitectura ramificada (duplicación/reiteración) que el método analiza."},
+  {n:"Almez / Lironero", sci:"Celtis australis", lv:"key", troll:true, w:["f_almez"]},
+  {n:"Tilo", sci:"Tilia spp.", lv:"key", troll:true, w:["f_tabla"]},
+  {n:"Nogal", sci:"Juglans regia", lv:"key", w:["f_tabla"]},
+  {n:"Castaño de Indias", sci:"Aesculus hippocastanum", lv:"key", w:["f_castano"]},
+  {n:"Magnolio", sci:"Magnolia grandiflora", lv:"key", w:["f_magnolio","perenne"]},
+  {n:"Álamo negro / chopo", sci:"Populus nigra", lv:"key", w:["f_alamo","colonia"]},
+  {n:"Jacarandá", sci:"Jacaranda mimosifolia", lv:"chk", w:["jac"]},
+  {n:"Olmo", sci:"Ulmus minor / U. pumila", lv:"chk", troll:true, w:["troll"]},
+  {n:"Sófora / Acacia del Japón", sci:"Styphnolobium japonicum", lv:"chk", troll:true, w:["troll"]},
+  {n:"Naranjo amargo", sci:"Citrus aurantium", lv:"chk", w:["none","perenne"]},
+  {n:"Tipuana / Palo rosa", sci:"Tipuana tipu", lv:"chk", w:["none"]},
+  {n:"Braquiquito", sci:"Brachychiton populneus", lv:"chk", w:["none"]},
+  {n:"Melia / Cinamomo", sci:"Melia azedarach", lv:"chk", w:["none"]},
+  {n:"Catalpa", sci:"Catalpa bignonioides", lv:"chk", w:["none"]},
+  {n:"Falsa acacia / Robinia", sci:"Robinia pseudoacacia", lv:"chk", w:["none","colonia"]},
+  {n:"Acacia de tres espinas", sci:"Gleditsia triacanthos", lv:"chk", w:["none"]},
+  {n:"Fresno", sci:"Fraxinus angustifolia / excelsior", lv:"chk", w:["none"]},
+  {n:"Arce", sci:"Acer spp.", lv:"chk", w:["none"]},
+  {n:"Álamo blanco y otros chopos", sci:"Populus spp.", lv:"chk", w:["none","colonia"]},
+  {n:"Sauce", sci:"Salix spp.", lv:"chk", w:["none","colonia"]},
+  {n:"Morera", sci:"Morus spp.", lv:"chk", w:["none"]},
+  {n:"Ficus / Higuera de Bahía", sci:"Ficus macrophylla / F. microcarpa", lv:"chk", w:["none","ficus"]},
+  {n:"Olivo (ornamental)", sci:"Olea europaea", lv:"chk", w:["none","perenne"]},
+  {n:"Liquidámbar", sci:"Liquidambar styraciflua", lv:"chk", w:["none"]},
+  {n:"Árbol del amor", sci:"Cercis siliquastrum", lv:"chk", w:["none"]},
+  {n:"Júpiter / crespón", sci:"Lagerstroemia indica", lv:"chk", w:["none"]},
+  {n:"Jabonero de China", sci:"Koelreuteria paniculata", lv:"chk", w:["none"]},
+  {n:"Paulonia", sci:"Paulownia tomentosa", lv:"chk", w:["none","colonia"]},
+  {n:"Falso pimentero", sci:"Schinus molle", lv:"chk", w:["none","perenne"]},
+  {n:"Aligustre del Japón", sci:"Ligustrum lucidum", lv:"chk", w:["none","perenne"]},
+  {n:"Algarrobo", sci:"Ceratonia siliqua", lv:"chk", w:["none","perenne"]},
+  {n:"Ailanto", sci:"Ailanthus altissima", lv:"chk", w:["none","colonia"]},
+  {n:"Eucalipto", sci:"Eucalyptus spp.", lv:"chk", w:["none","colonia"]},
+  {n:"Grevillea", sci:"Grevillea robusta", lv:"chk", w:["none"]},
+  {n:"Chopo lombardo", sci:"Populus nigra 'Italica'", lv:"sch", w:["italia"]},
+  {n:"Cerezo silvestre", sci:"Prunus avium", lv:"sch", w:["italia"]},
+  {n:"Tejo", sci:"Taxus baccata", lv:"sch", con:true, w:["italia"]},
+  {n:"Acacia de Constantinopla", sci:"Albizia julibrissin", lv:"sch", w:["cedro"]},
+  {n:"Flamboyán", sci:"Delonix regia", lv:"sch", w:["cedro"]},
+  {n:"Araucaria", sci:"Araucaria spp.", lv:"sch", con:true, mono:true, w:["gig"]},
+  {n:"Secuoya gigante", sci:"Sequoiadendron giganteum", lv:"sch", con:true, mono:true, w:["gig"]},
+  {n:"Cipreses / Tuyas", sci:"Cupressus, Thuja, Chamaecyparis", lv:"sch", con:true, w:["calo"]},
+  {n:"Ginkgo", sci:"Ginkgo biloba", lv:"sch", w:["none"]},
+  {n:"Ombú / bella sombra", sci:"Phytolacca dioica", lv:"sch", w:["ombu"]},
+  {n:"Palmeras (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)", sci:"Arecaceae", lv:"na", w:["palm"]},
+  {n:"Drago, Yuca, Cica", sci:"Dracaena, Yucca, Cycas", lv:"na", w:["drago"]},
 ];
+const NKW={
+ f_almez:{es:"De joven sigue el modelo de Troll y de adulto acaba con la forma del roble (Drénou, 2025).",en:"It follows Troll's model when young and ends up with the oak form as an adult (Drénou, 2025).",fr:"Jeune, il suit le modèle de Troll ; adulte, il prend la forme du chêne (Drénou, 2025).",de:"Jung folgt er dem Troll-Modell, adult nimmt er die Form der Eiche an (Drénou, 2025)."},
+ f_tabla:{es:"Drénou (2025) lo pone en la misma forma adulta que el roble, el plátano y el castaño.",en:"Drénou (2025) places it in the same adult form as oak, plane and sweet chestnut.",fr:"Drénou (2025) le place dans la même forme adulte que le chêne, le platane et le châtaignier.",de:"Drénou (2025) ordnet ihn derselben adulten Form zu wie Eiche, Platane und Edelkastanie."},
+ f_castano:{es:"De joven sigue el modelo de Scarrone y de adulto acaba con la forma del roble (Drénou, 2025). En los maduros, las arcadas tienden a volverse ejes en hilo (guía).",en:"It follows Scarrone's model when young and ends up with the oak form as an adult (Drénou, 2025). In mature trees, arches tend to become string-like axes (guide).",fr:"Jeune, il suit le modèle de Scarrone ; adulte, il prend la forme du chêne (Drénou, 2025). Chez les matures, les arcures tendent à devenir des axes en ficelles (guide).",de:"Jung folgt sie dem Scarrone-Modell, adult nimmt sie die Form der Eiche an (Drénou, 2025). Bei reifen Bäumen werden Bogenäste oft zu schnurartigen Achsen (Leitfaden)."},
+ f_magnolio:{es:"De joven sigue el modelo de Fagerlind y de adulto acaba con la forma del roble (Drénou, 2025).",en:"It follows Fagerlind's model when young and ends up with the oak form as an adult (Drénou, 2025).",fr:"Jeune, il suit le modèle de Fagerlind ; adulte, il prend la forme du chêne (Drénou, 2025).",de:"Jung folgt sie dem Fagerlind-Modell, adult nimmt sie die Form der Eiche an (Drénou, 2025)."},
+ f_alamo:{es:"De joven sigue el modelo de Rauh y de adulto acaba con la forma del roble (Drénou, 2025). No vale para el chopo lombardo, que tiene otra forma.",en:"It follows Rauh's model when young and ends up with the oak form as an adult (Drénou, 2025). Not valid for the Lombardy poplar, which has another form.",fr:"Jeune, il suit le modèle de Rauh ; adulte, il prend la forme du chêne (Drénou, 2025). Ne vaut pas pour le peuplier d'Italie, d'une autre forme.",de:"Jung folgt sie dem Rauh-Modell, adult nimmt sie die Form der Eiche an (Drénou, 2025). Gilt nicht für die Pyramidenpappel, die eine andere Form hat."},
+ jac:{es:"No la citan ni la guía ni el artículo de 2025, y ninguna especie de su familia tiene clave. De joven sigue el modelo de Scarrone (Simpson, 2019), como el castaño de Indias, que sí acaba con forma de roble. Es un indicio, no una prueba.",en:"Neither the guide nor the 2025 article mentions it, and no species of its family has a key. When young it follows Scarrone's model (Simpson, 2019), like the horse chestnut, which does end up with the oak form. That is a hint, not proof.",fr:"Ni le guide ni l'article de 2025 ne le citent, et aucune espèce de sa famille n'a de clé. Jeune, il suit le modèle de Scarrone (Simpson, 2019), comme le marronnier d'Inde, qui prend bien la forme du chêne. C'est un indice, pas une preuve.",de:"Weder der Leitfaden noch der Artikel von 2025 nennen ihn, und keine Art seiner Familie hat einen Schlüssel. Jung folgt er dem Scarrone-Modell (Simpson, 2019) wie die Rosskastanie, die tatsächlich die Form der Eiche annimmt. Ein Hinweis, kein Beweis."},
+ troll:{es:"La guía lo cita en el modelo de Troll, como el almez y el tilo, que sí acaban con forma de roble. Es un indicio, no una prueba.",en:"The guide lists it under Troll's model, like hackberry and lime, which do end up with the oak form. That is a hint, not proof.",fr:"Le guide le cite dans le modèle de Troll, comme le micocoulier et le tilleul, qui prennent bien la forme du chêne. C'est un indice, pas une preuve.",de:"Der Leitfaden führt ihn beim Troll-Modell auf, wie Zürgelbaum und Linde, die tatsächlich die Form der Eiche annehmen. Ein Hinweis, kein Beweis."},
+ none:{es:"Ni la guía ni el artículo de 2025 lo citan.",en:"Neither the guide nor the 2025 article mentions it.",fr:"Ni le guide ni l'article de 2025 ne le citent.",de:"Weder der Leitfaden noch der Artikel von 2025 nennen ihn."},
+ otra:{es:"Si tu árbol es de un género con clave (Quercus, Fagus, Castanea, Platanus), elige esa especie.",en:"If your tree belongs to a genus with a key (Quercus, Fagus, Castanea, Platanus), choose that species.",fr:"Si votre arbre appartient à un genre avec clé (Quercus, Fagus, Castanea, Platanus), choisissez cette espèce.",de:"Gehört der Baum zu einer Gattung mit Schlüssel (Quercus, Fagus, Castanea, Platanus), diese Art wählen."},
+ italia:{es:"Drénou (2025) lo pone en la forma del chopo lombardo, que no tiene clave.",en:"Drénou (2025) places it in the Lombardy poplar form, which has no key.",fr:"Drénou (2025) le place dans la forme du peuplier d'Italie, qui n'a pas de clé.",de:"Drénou (2025) ordnet ihn der Form der Pyramidenpappel zu, für die es keinen Schlüssel gibt."},
+ cedro:{es:"Drénou (2025) lo pone en la forma del cedro del Atlas. Pero la clave del cedro se basa en sus cuatro tipos de brote, que aquí no existen.",en:"Drénou (2025) places it in the Atlas cedar form. But the cedar key relies on its four shoot types, which do not exist here.",fr:"Drénou (2025) le place dans la forme du cèdre de l'Atlas. Mais la clé du cèdre repose sur ses quatre types de pousse, absents ici.",de:"Drénou (2025) ordnet ihn der Form der Atlaszeder zu. Deren Schlüssel beruht jedoch auf vier Triebtypen, die es hier nicht gibt."},
+ gig:{es:"Crece sin duplicar el tronco, como el abeto blanco y el Douglas (Drénou, 2025). Pero sus claves se basan en las cortinas de ramillas, que la guía no cita en este género.",en:"It grows without duplicating the trunk, like silver fir and Douglas fir (Drénou, 2025). But their keys rely on twig draperies, which the guide does not mention for this genus.",fr:"Il croît sans dupliquer le tronc, comme le sapin et le douglas (Drénou, 2025). Mais leurs clés reposent sur les draperies, que le guide ne cite pas pour ce genre.",de:"Wächst ohne Stammduplikation wie Weißtanne und Douglasie (Drénou, 2025). Deren Schlüssel beruhen jedoch auf Zweigvorhängen, die der Leitfaden für diese Gattung nicht nennt."},
+ calo:{es:"Las variedades columnares siguen la forma del calocedro (Drénou, 2025), que no tiene clave.",en:"Columnar varieties follow the incense cedar form (Drénou, 2025), which has no key.",fr:"Les variétés fastigiées suivent la forme du calocèdre (Drénou, 2025), qui n'a pas de clé.",de:"Säulenförmige Sorten folgen der Form der Weihrauchzeder (Drénou, 2025), für die es keinen Schlüssel gibt."},
+ ombu:{es:"Ni la guía ni el artículo de 2025 lo citan, y su tronco no es de madera normal. Toma el resultado solo como orientación.",en:"Neither the guide nor the 2025 article mentions it, and its trunk is not normal wood. Use the result only as a guide.",fr:"Ni le guide ni l'article de 2025 ne le citent, et son tronc n'est pas en bois normal. Résultat à titre indicatif seulement.",de:"Weder der Leitfaden noch der Artikel von 2025 nennen ihn, und sein Stamm besteht nicht aus normalem Holz. Ergebnis nur als Orientierung nutzen."},
+ palm:{es:"Las palmeras no se ramifican como los árboles de las claves. Drénou (2025) les da su propia forma, sin clave.",en:"Palms do not branch like the trees in the keys. Drénou (2025) gives them their own form, without a key.",fr:"Les palmiers ne se ramifient pas comme les arbres des clés. Drénou (2025) leur donne leur propre forme, sans clé.",de:"Palmen verzweigen sich nicht wie die Bäume der Schlüssel. Drénou (2025) gibt ihnen eine eigene Form, ohne Schlüssel."},
+ drago:{es:"No tienen ramas como las de los árboles de las claves. Drénou (2025) da al drago una forma propia, sin clave.",en:"They have no branches like those of the trees in the keys. Drénou (2025) gives the dragon tree its own form, without a key.",fr:"Ils n'ont pas de branches comme les arbres des clés. Drénou (2025) donne au dragonnier sa propre forme, sans clé.",de:"Sie haben keine Äste wie die Bäume der Schlüssel. Drénou (2025) gibt dem Drachenbaum eine eigene Form, ohne Schlüssel."},
+ colonia:{es:"Rebrota con fuerza: mira si se comporta como una colonia.",en:"It resprouts strongly: check whether it behaves as a colony.",fr:"Il rejette vigoureusement : vérifier s'il se comporte en colonie.",de:"Treibt stark aus: prüfen, ob er sich wie eine Kolonie verhält."},
+ ficus:{es:"Sus raíces aéreas pueden formar una colonia.",en:"Its aerial roots may form a colony.",fr:"Ses racines aériennes peuvent former une colonie.",de:"Seine Luftwurzeln können eine Kolonie bilden."},
+ perenne:{es:"Es de hoja perenne: mira la copa también desde dentro.",en:"It is evergreen: look at the crown from inside too.",fr:"Persistant : observer aussi le houppier de l'intérieur.",de:"Immergrün: die Krone auch von innen ansehen."},
+};
+const nkWhy=o=>(o.w||[]).map(c=>kTx(NKW[c])).join(' ');
 
 /* ============================================================
    GUÍA DE USO (condiciones de observación, guide p. 4-8)
@@ -2906,9 +2877,9 @@ const NONKEY = [
 const HOWTO = [
   ["Solo dominantes o codominantes","La clave solo se aplica a sujetos dominantes o codominantes y con buena visibilidad de la copa. Inservible con lluvia, niebla, nieve sobre las ramas o mucho muérdago."],
   ["Distancia ≈ altura del árbol","Sitúate a una distancia más o menos igual a la altura del árbol y rodéalo para elegir el mejor ángulo. En masas densas, suma observaciones parciales; en montaña, colócate ladera arriba."],
-  ["Época","En cualquier estación; en caducifolios, el invierno evita el estorbo del follaje. Tras una perturbación reciente (clareo, fuego, retirada de liana…), espere 2-3 años antes de la primera notación."],
+  ["Época","En cualquier estación; en caducifolios, el invierno evita el estorbo del follaje. Tras una perturbación reciente (clareo, fuego, retirada de liana…), espera 2-3 años antes de la primera notación."],
   ["Doble imagen","Imagen nº 1 (tronco, ramas maestras, arcadas, ramificación, mortalidad anormal) = cómo se construye. Imagen nº 2 (suplentes, rodetes, raíces internas) = cómo reacciona. ARCHI cruza ambas: estadio + estado."],
-  ["Qué da y qué no da ARCHI","Orienta sobre la vitalidad y la reversibilidad del decaimiento. No determina las causas ni evalúa la estabilidad mecánica: cuando la seguridad esté en juego, combine con análisis de riesgos, biomecánica y diagnóstico de causas."],
+  ["Qué da y qué no da ARCHI","Orienta sobre la vitalidad y la reversibilidad del decaimiento. No determina las causas ni evalúa la estabilidad mecánica: cuando la seguridad esté en juego, combina con análisis de riesgos, biomecánica y diagnóstico de causas."],
   ["Material útil","Prismáticos 10×42, cámara de fotos (repetir el mismo encuadre para el seguimiento) y trabajo en binomio (seguridad e intercambio de apreciaciones)."],
 ];
 
@@ -2926,9 +2897,21 @@ const HOWTO = [
 
 /* Inserta las especies ornamentales (sin clave) y no evaluables en el selector */
 function injectNonKeySpecies(){
-  const orn={g:"Ornamentales sin clave ARCHI", items:[]}, noev={g:"No evaluables con ARCHI", items:[]};
-  NONKEY.forEach(o=>{ (o.na?noev:orn).items.push({n:o.n, sci:o.sci, t:/Cipreses/.test(o.n)?"conifere":"feuillu", dup:true, nk:!o.na, na:!!o.na, nkAnalog:o.analog, nkNote:o.note}); });
+  const prox=SPECIES.find(g=>g.items.some(x=>x.prox)), orn={g:"Ornamentales sin clave ARCHI", items:[]}, noev={g:"No evaluables con ARCHI", items:[]};
+  NONKEY.forEach(o=>{ const it={n:o.n, sci:o.sci, t:o.con?'conifere':'feuillu', dup:!o.mono, troll:!!o.troll, w:o.w};
+    if(o.lv==='key') prox.items.push(Object.assign(it,{key:'chenes', prox:'forma'}));
+    else if(o.lv==='na') noev.items.push(Object.assign(it,{na:true}));
+    else orn.items.push(Object.assign(it,{nk:true, chk:o.lv==='chk'})); });
   SPECIES.push(orn, noev);
+}
+
+/* Especies sin clave: qué respalda cada caso */
+function renderNonkey(){
+  const el=document.getElementById('nonkeyList'); if(!el) return; const q=document.getElementById('nkSearch'), f=plain(q?q.value.trim():'');
+  document.getElementById('nkBox').innerHTML=t('nk_box');
+  const hit=o=>!f||plain([o.n,o.sci].concat(own(SPN,o.n)?SPN[o.n]:[]).join(' ')).includes(f);
+  el.innerHTML=['key','chk','sch','na'].map(lv=>{ const l=NONKEY.filter(o=>o.lv===lv&&hit(o)); if(!l.length) return '';
+    return `<div class="hub-sec-h">${t('nk_g_'+lv)} (${l.length})</div>${lv==='na'?'':`<p class="sec-sub">${t('nk_s_'+lv)}</p>`}`+l.map(o=>{ const w=nkWhy({w:o.w.filter(c=>c!=='none')}); return `<div class="nk-row nk-${lv}"><div class="nk-h"><b>${spName(o.n)}</b> <i>${o.sci}</i></div>${w?`<div class="nk-an">${w}</div>`:''}</div>`; }).join(''); }).join('')||`<p class="muted" style="font-size:13px; text-align:center; padding:20px">${t('no_match')}</p>`;
 }
 
 /* Render guía de uso + tabla de no-contempladas en pestaña Método */
@@ -2937,14 +2920,7 @@ function renderHowto(){
   const items=(typeof howtoItems==='function')?howtoItems():HOWTO;
   if(el) el.innerHTML = items.map(h=>
     `<div class="principle"><div class="pn">›</div><div><b>${h[0]}</b><span>${h[1]}</span></div></div>`).join('');
-  const nk=document.getElementById('nonkeyList');
-  if(nk){
-    const rows = NONKEY.map(o=>`<div class="nk-row">
-        <div class="nk-h"><b>${spName(o.n)}</b> <i>${o.sci}</i> <span class="nk-tag${o.na?' na':''}">${t(o.na?'nk_na':'nk_tag')}</span></div>
-        <div class="nk-an">${o.na||LANG!=='es'?'':'<b>'+t('nk_via')+'</b> '+o.analog+'<br>'}${nkNote(o.n,o.note)}</div>
-      </div>`).join('');
-    nk.innerHTML=rows;
-  }
+  renderNonkey();
 }
 
 
@@ -2961,6 +2937,7 @@ function init(){
   refreshSpeciesContext();
   document.getElementById('dmaSearch').addEventListener('input', e=>renderDMA(e.target.value));
   document.getElementById('glossSearch').addEventListener('input', e=>renderGloss(e.target.value));
+  document.getElementById('nkSearch').addEventListener('input', renderNonkey);
   document.getElementById('keyStartBtn').onclick=startKey;
   document.getElementById('schemaToggle').onclick=()=>{ schemaOpen=!schemaOpen; onAnswer(); if(schemaOpen) document.getElementById('block-filtro').scrollIntoView({behavior:'smooth',block:'start'}); };
   document.getElementById('ebSave').onclick=saveFromUI;
@@ -3076,9 +3053,11 @@ const RES_GROUPS = [
   {ic:'WEB',l:'FR',u:'https://www.cnpf.fr/archi',t:{es:'Página oficial del método ARCHI',en:'Official ARCHI method page',fr:'Page officielle de la méthode ARCHI',de:'Offizielle Seite der ARCHI-Methode'},m:{es:'CNPF. Reúne guías, claves, vídeos y formación.',en:'CNPF. Guides, keys, videos and training.',fr:'CNPF. Guides, clés, vidéos et formations.',de:'CNPF. Leitfäden, Schlüssel, Videos und Kurse.'}},
   {ic:'PDF',l:'FR',u:CNPF_F+'2025-02/Guide%20archi_bdef.pdf',t:{es:'Guía de bolsillo completa (gratis)',en:'Complete pocket guide (free)',fr:'Guide de poche complet (gratuit)',de:'Vollständiger Taschenleitfaden (kostenlos)'},m:"Drénou C., 2023. Évaluer la vitalité des arbres. CNPF-IDF, 64 p."},
   {ic:'7 €',l:'FR',u:'https://librairie.cnpf.fr/produit/446/9782916525907/evaluer-la-vitalite-des-arbres',t:{es:'La misma guía, impresa',en:'The same guide, printed',fr:'Le même guide, imprimé',de:'Derselbe Leitfaden, gedruckt'},m:'librairie.cnpf.fr · 10,5 × 14,8 cm'},
-  {ic:'PDF',l:'FR',u:CNPF_F+'2025-03/kakemono%20ARCHI.pdf',t:{es:'Cartel resumen del método',en:'Summary poster of the method',fr:'Kakémono : la méthode en une page',de:'Poster zur Methode'},m:'CNPF-IDF, 2021. 1 p.'} ]},
+  {ic:'PDF',l:'FR',u:CNPF_F+'2025-03/kakemono%20ARCHI.pdf',t:{es:'Cartel resumen del método',en:'Summary poster of the method',fr:'Kakémono : la méthode en une page',de:'Poster zur Methode'},m:'CNPF-IDF, 2021. 1 p.'},
+  {ic:'PDF',l:'FR',u:'https://www.reseau-aforce.fr/sites/reseau-aforce/files/2026-10/FR%20Plaquette%20de%20presentation%20ARCHI.pdf',t:{es:'Folleto del proyecto ARCHI',en:'ARCHI project leaflet',fr:'Plaquette du projet ARCHI',de:'Faltblatt zum ARCHI-Projekt'},m:'RMT AFORCE, 2026. 4 p.'} ]},
  { g:{es:'En español',en:'In Spanish',fr:'En espagnol',de:'Auf Spanisch'}, items:[
   {ic:'2025',l:'ES',u:'https://www.researchgate.net/publication/412219266_La_metodologia_ARCHI_una_clave_para_comprender_los_arboles',t:'La metodología ARCHI, una clave para comprender los árboles',m:{es:'Drénou C. (trad. E. Conde Pérez), diciembre de 2025. La Cultura del Árbol n.º 103, p. 14-25. Resumido en Más → Formas y vitalidad.',en:'Drénou C. (transl. E. Conde Pérez), December 2025. La Cultura del Árbol no. 103, p. 14-25. Summarised in More → Forms and vitality.',fr:'Drénou C. (trad. E. Conde Pérez), décembre 2025. La Cultura del Árbol n° 103, p. 14-25. Résumé dans Plus → Formes et vitalité.',de:'Drénou C. (Übers. E. Conde Pérez), Dezember 2025. La Cultura del Árbol Nr. 103, S. 14-25. Zusammenfassung unter Mehr → Formen und Vitalität.'}},
+  {ic:'2018',l:'ES',u:'https://www.researchgate.net/publication/331497523_Hablamos_ARCHI_Principales_definiciones_del_metodo_ARCHI',t:'¿Hablamos ARCHI? Principales definiciones del método',m:'Drénou C., Caraglio Y. (trad. E. Conde), 2018. La Cultura del Árbol n.º 82.'},
   {ic:'PDF',l:'ES',u:IML_F+'Guia-ARCHI_Quercus-suber_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque',en:'ARCHI guide: cork oak',fr:'Guide ARCHI : chêne-liège',de:'ARCHI-Leitfaden: Korkeiche'},m:'Drénou C. (trad. R. Piazzetta), 2022. CNPF-IDF / Institut Méditerranéen du Liège.'},
   {ic:'PDF',l:'ES',u:IML_F+'Guia-ARCHI_Quercus-suber-dehesa_2022_ES.pdf',t:{es:'Guía ARCHI del alcornoque en la dehesa',en:'ARCHI guide: cork oak in the dehesa',fr:'Guide ARCHI : chêne-liège de dehesa',de:'ARCHI-Leitfaden: Korkeiche in der Dehesa'},m:{es:'Drénou C., Piazzetta R., 2022. Proyecto ForManRisk. Su clave está en la app.',en:'Drénou C., Piazzetta R., 2022. ForManRisk project. Its key is in the app.',fr:'Drénou C., Piazzetta R., 2022. Projet ForManRisk. Sa clé est dans l’app.',de:'Drénou C., Piazzetta R., 2022. Projekt ForManRisk. Der Schlüssel ist in der App.'}},
   {ic:'PDF',l:'ES',u:IML_F+'Guia-ARCHI_Pinus-pinaster_2022_ES.pdf',t:{es:'Guía ARCHI del pino marítimo',en:'ARCHI guide: maritime pine',fr:'Guide ARCHI : pin maritime',de:'ARCHI-Leitfaden: Seekiefer'},m:'CNPF-IDF / Institut Méditerranéen du Liège, 2022.'},
@@ -3139,6 +3118,7 @@ let detailId=null;          // id del diagnóstico mostrado en el detalle
 function markDirty(){ dirty=true; }
 
 function resetEvalForm(){
+  ARC=[0,0,0,0];
   for(const k in ANS) delete ANS[k];
   fotoList=[]; lastGeo=null; editingId=null; lastResult=null; lastSaved=null;
   document.querySelectorAll('#view-eval input, #view-eval textarea').forEach(i=>{ if(i.type!=='file') i.value=''; else i.value=null; });
@@ -3250,6 +3230,93 @@ function renderRecordDetail(r){
   body.querySelectorAll('.gloss-link').forEach(b=>{ b.onclick=(e)=>{ e.stopPropagation(); if(typeof showGloss==='function') showGloss(+b.dataset.g); }; });
 }
 
+/* =======================================================================
+   v24 — dibujos propios: 12 formas arborescentes y 36 términos del glosario.
+   Trazados por código a partir de las definiciones (Drénou 2023 y 2025).
+   No calcan ni reproducen las ilustraciones de esos documentos.
+   ======================================================================= */
+const DW=(()=>{
+  const P=(c,w,d)=>`<path class="d-${c}" stroke-width="${w}" d="${d}"/>`;
+  const F=(x,y,r=2.4)=>`<circle class="d-f" cx="${x}" cy="${y}" r="${r}"/>`;
+  const both=(cx,fn)=>fn(1,cx)+fn(-1,cx);
+  const tip=(c,x,y,a=-90)=>{ const r=a*Math.PI/180, t=(d,g)=>(x+d*Math.cos(r+g)).toFixed(1)+' '+(y+d*Math.sin(r+g)).toFixed(1); return `<path class="d-${c}h" d="M${t(6,0)}L${t(4,2.35)}L${t(4,-2.35)}z"/>`; };
+  /* ramillas simétricas a lo largo de un eje vertical: [y, largo] */
+  const tw=(c,w,x,list,up=5)=>list.map(([y,l])=>P(c,w,`M${x} ${y}L${x+l} ${y-up}M${x} ${y}L${x-l} ${y-up}`)).join('');
+  const palm=(x,y,k,c='l')=>[[26,8,-10],[22,-8,-15],[11,-18,-12]].map(([dx,dy,m])=>both(x,d=>P(c,1.8,`M${x} ${y}Q${x+d*dx*.5*k} ${y+m*k} ${x+d*dx*k} ${y+dy*k}`))).join('');
+  return {P,F,both,tip,tw,palm};
+})();
+
+/* ---- 12 formas: el color de cada trazo es el de su aptitud (Ra, D, Pl, Re) ---- */
+const FSVG=(()=>{
+  const {P,both,tip,palm}=DW, T=(w,d)=>P('t',w,d), C=d=>`<path class="d-c" d="${d}"/>`;
+  const S=[
+    ()=>T(5,'M60 112Q56 70 62 36')+palm(62,36,1.15),
+    ()=>T(5,'M60 112V34')+palm(60,34,.95)+P('Re',3.2,'M60 84Q80 84 82 58')+palm(82,58,.5,'Re')+P('Re',3.2,'M60 94Q38 94 36 72')+palm(36,72,.5,'Re'),
+    ()=>T(5,'M60 112V78')+P('D',4,'M60 78L42 56M60 78L78 56')+P('D',3,'M42 56L28 38M42 56L50 34M78 56L70 34M78 56L92 38')+palm(28,38,.42)+palm(50,34,.42)+palm(70,34,.42)+palm(92,38,.42),
+    ()=>C('M14 40Q18 20 60 18Q102 20 106 40Q60 52 14 40z')+T(8,'M60 112V74')+P('D',5,'M60 76L36 56M60 76L84 56M60 76V54')+P('D',3,'M36 56L22 40M36 56L42 36M60 54L52 34M60 54L68 34M84 56L78 36M84 56L98 40')+P('Re',2.6,'M57 96Q42 94 40 78M40 78L35 72M40 78L45 71'),
+    ()=>`<path class="d-cd" d="M60 14L90 98H30z"/>`+T(4.5,'M60 112V20')+both(60,d=>[88,74,60,46,33].map((y,i)=>P('Ra',1.8,`M60 ${y}L${60+d*(23-i*4.4)} ${y+3}`)).join(''))+'<text class="d-n" x="99" y="40" font-size="20">?</text>',
+    ()=>C('M60 6Q70 30 82 92Q60 100 38 92Q50 30 60 6z')+T(6,'M60 112V10')+both(60,d=>[86,75,64,53,42,31,21].map((y,i)=>P('Ra',1.7,`M60 ${y}Q${60+d*(10-i)} ${y+1} ${60+d*(20-i*2.6)} ${y+6-i*.4}`)).join(''))+P('Re',2.8,'M60 66Q69 66 70 46M60 82Q49 82 48 60')+tip('Re',70,45)+tip('Re',48,59),
+    ()=>C('M60 8Q82 30 82 98Q60 104 38 98Q38 30 60 8z')+T(5,'M60 112V14')+P('D',3,'M60 96Q72 94 73 40M60 88Q48 86 47 36M60 72Q66 70 67 26M60 64Q54 62 53 22')+both(60,d=>[92,78,62,46].map(y=>P('Ra',1.4,`M${60+d*13} ${y}l${d*6} -5`)).join('')),
+    ()=>C('M60 4Q76 30 75 100Q60 106 45 100Q44 30 60 4z')+T(5,'M60 112V10')+P('D',2.8,'M60 94Q69 88 70 48M60 86Q51 80 50 42M60 68Q65 62 66 28M60 60Q55 54 54 22')+both(60,d=>[74,58,42].map(y=>P('Ra',1.3,`M${60+d*9} ${y}l${d*4} -8`)).join(''))+P('Re',2.6,'M60 106Q78 106 80 88M60 108Q42 108 40 92')+tip('Re',80,87)+tip('Re',40,91),
+    ()=>C('M10 48Q14 20 60 18Q106 20 110 48Q86 56 60 54Q34 56 10 48z')+T(6,'M60 112V66')+P('D',4,'M60 68L34 46M60 68L86 46M60 68V42')+P('D',2.6,'M34 46L20 36M34 46L42 30M60 42L52 27M60 42L68 27M86 46L78 30M86 46L100 36')+P('Ra',1.4,'M20 36l-5 2M20 36l1 -7M100 36l5 2M100 36l-1 -7M42 30l-6 -2M78 30l6 -2M27 41l-7 5M93 41l7 5'),
+    ()=>C('M12 58Q8 34 30 26Q42 8 62 12Q84 8 94 28Q114 38 108 60Q104 78 84 76Q60 86 38 76Q16 78 12 58z')+T(8,'M60 112V74')+P('D',5,'M60 76L36 52M60 76L84 52')+P('D',3,'M36 52L22 40M36 52L44 28M84 52L76 28M84 52L98 40')+P('Ra',1.6,'M46 62L24 64M74 62L96 64M40 40L30 32M80 40L90 32M44 28l-7 -6M44 28l5 -8M76 28l7 -6M76 28l-5 -8M22 40l-6 0M98 40l6 0')+P('Re',2.8,'M60 92Q72 92 73 74M70 66V44M48 64V44')+tip('Re',73,73)+tip('Re',70,43)+tip('Re',48,43),
+    ()=>C('M16 36Q18 20 58 18Q104 18 108 32Q100 44 66 44Q28 48 16 36z')+T(6,'M58 112V44')+P('Pl',4.4,'M58 45Q58 28 76 28H98')+P('D',3.2,'M58 58Q42 54 36 30M58 52Q72 48 78 34')+P('D',2.4,'M36 40L22 30')+P('Ra',1.6,'M58 74L34 70M58 70L82 66M58 82L40 80M84 28l5 -7M92 28l5 -6M22 30l-5 3M36 30l-3 -7M36 30l5 -6'),
+    ()=>C('M10 38Q12 22 56 20Q108 18 112 32Q104 44 62 42Q24 48 10 38z')+C('M8 68Q14 56 58 60Q104 54 112 66Q104 76 60 74Q18 78 8 68z')+T(7,'M58 112V40')+P('Pl',4.6,'M58 42Q58 28 76 28H102')+P('Ra',2.6,'M58 70H16M58 66H104')+P('Ra',1.4,'M42 70l-6 -7M28 70l-6 -7M78 66l6 -7M92 66l6 -7M86 28l5 -7M94 28l5 -6')+P('D',3.2,'M58 54Q40 52 34 32M34 44L18 34')+P('Re',2.7,'M58 88Q72 88 74 74M34 69V52')+tip('Re',74,73)+tip('Re',34,51),
+  ];
+  return (i,al)=>`<svg class="fsvg" viewBox="0 0 120 118" role="img" aria-label="${al}"><path class="d-g" d="M22 112H98"/>${S[i]()}</svg>`;
+})();
+
+/* ---- glosario y dendromarcadores ----
+   k: imagen n.º 1 · r: imagen n.º 2 · x: muerto · y: lo que nombra el término · l, c: follaje */
+const GSVG=(()=>{
+  const {P,F,both,tip,tw}=DW, C=(d,c='c')=>`<path class="d-${c}" d="${d}"/>`, N=(x,y,n,s=9)=>`<text class="d-n" x="${x}" y="${y}" font-size="${s}">${n}</text>`;
+  const B=(x,y,n)=>`<circle class="d-b" cx="${x}" cy="${y}" r="6"/><text class="d-bn" x="${x}" y="${y+3}" font-size="8.5">${n}</text>`;
+  const gnd='<path class="d-g" d="M20 96H130"/>', sun='<circle class="d-sun" cx="16" cy="14" r="6"/><path class="d-sr" d="M16 3v-2M16 25v3M5 14H2M27 14h3M8 6L6 4M24 6l2 -2M8 22l-2 2M24 22l2 2"/>';
+  const crown=(x,y,s,c='c')=>{ const q=(a,b)=>(x+a*s).toFixed(1)+' '+(y+b*s).toFixed(1); return C(`M${q(-34,2)}Q${q(-36,-20)} ${q(-14,-24)}Q${q(0,-34)} ${q(14,-24)}Q${q(36,-20)} ${q(34,2)}Q${q(20,16)} ${q(0,13)}Q${q(-20,16)} ${q(-34,2)}z`,c); };
+  const limbs='M75 60L52 38M75 60L98 38M52 38L42 24M52 38L60 20M98 38L90 20M98 38L108 24';
+  const ageo=(x,y)=>['q-9 -9 -22 -9','q-5 -14 -15 -22','q0 -14 -3 -28','q6 -12 10 -25','q8 -9 22 -15','q10 -4 22 -2'].map(d=>P('r',1.6,`M${x} ${y}${d}`)).join('')+F(x-22,y-9)+F(x-15,y-22)+F(x-3,y-28)+F(x+10,y-25)+F(x+22,y-15)+F(x+22,y-2);
+  const S={
+    orto:()=>gnd+P('k',5,'M75 96V18')+tip('k',75,16)+tw('k',2,75,[[84,24],[70,21],[56,17],[43,13],[31,9]],6)+P('k',2,'M75 77l8 5M75 63l-8 5M75 49l7 4'),
+    plagio:()=>P('p',7,'M12 98V2')+P('k',4,'M12 60Q70 52 128 52')+tip('k',129,52,0)+[34,54,74,94,112].map((x,i)=>P('k',1.8,`M${x} ${57-i}l${14-i*1.6} -${17-i*2.4}M${x} ${57-i}l${14-i*1.6} ${17-i*2.4}`)).join(''),
+    ageo:()=>P('k',7,'M4 74Q75 68 146 74')+ageo(75,70),
+    suplente:()=>P('k',7,'M18 98V6')+P('k',4.6,'M18 66Q56 58 92 56')+P('x',3.4,'M96 56L142 54')+P('k',1.4,'M92 51l4 3l-3 3l4 4')+P('r',4,'M62 58V16')+tip('r',62,14)+tw('r',1.8,62,[[48,17],[38,13],[28,9]],6),
+    reit:()=>gnd+crown(75,38,1.15)+P('k',5,'M75 96V60')+P('k',2.6,limbs)+P('r',3,'M98 38V8')+P('r',1.8,'M98 24L88 12M98 24L108 12M98 30L90 24M98 30L106 24'),
+    arcada:()=>[['M6 44Q38 6 66 66',3.6],['M36 26Q68 -4 98 64',3],['M66 18Q100 -4 134 66',2.4]].map(([d,w])=>P('k',w,d)).join('')+P('k',1.3,'M52 38v14M60 52v13M44 28v12M84 36v15M92 50v14M74 23v13M116 34v15M126 50v14M106 20v14'),
+    tocon:()=>P('p',16,'M38 100V0')+P('y',10,'M44 52H84')+P('k',1.6,'M84 46l5 3l-4 3l5 3l-5 3')+P('x',4,'M96 52H146M116 52l14 -16M124 52l14 14')+N(52,74,'> 3 cm',11),
+    copaori:()=>gnd+crown(75,42,1.2,'cy')+P('k',6,'M75 96V60')+P('k',2.6,'M75 60L48 38M75 60L102 38M48 38L40 24M48 38L58 18M102 38L92 18M102 38L110 24')+P('r',2.6,'M75 78Q92 78 94 62M75 82Q58 82 56 66')+C('M46 66Q44 54 56 54Q66 54 66 66Q56 72 46 66zM84 62Q82 50 94 50Q104 50 104 62Q94 68 84 62z','cr'),
+    domin:()=>P('k',4,'M38 98V10')+tip('k',38,8)+tw('k',2,38,[[84,20],[68,16],[52,12],[36,8]],6)+N(12,18,'+',15)+P('k',3,'M112 98V46')+P('k',2.4,'M112 84L88 58V34M112 84L136 58V34M112 68L99 50V28M112 68L125 50V28')+N(138,18,'–',15),
+    brotes:()=>P('k',4,'M4 62H92')+P('y',3,'M92 62H140')+tip('y',140,62,0)+[100,110,120,130].map((x,i)=>P('l',1.8,`M${x} 62l6 ${i%2?-13:13}`)).join('')+[20,44,68].map(x=>P('y',3.4,`M${x} 62V50`)+P('l',1.7,`M${x} 50l-9 -7M${x} 50l-5 -13M${x} 50v-15M${x} 50l5 -13M${x} 50l9 -7`)).join('')+N(38,86,'RC',11)+N(108,92,'RL',11),
+    desdif:()=>gnd+P('k',6,'M58 96V50')+P('x',4,'M58 46V6M58 30l-14 -10M58 30l12 -12')+P('k',3,'M58 66L26 60')+P('y',4,'M58 64H84Q106 64 106 40V14')+tip('y',106,12)+tw('y',1.8,106,[[42,14],[32,11],[23,7]],5),
+    descenso:()=>gnd+C('M40 72Q36 52 56 52Q75 42 94 52Q114 52 110 72Q94 82 75 78Q56 82 40 72z')+P('x',2.8,'M75 54V26M75 40L56 20M75 40L94 20M75 26L68 8M75 26L82 8')+P('k',6,'M75 96V52')+P('r',3,'M75 78Q56 78 52 58M75 74Q94 74 98 54M75 66Q84 64 86 48')+tip('r',52,57)+tip('r',98,53)+tip('r',86,47),
+    colonia:()=>gnd+P('x',2,'M50 96Q46 70 54 52M100 96Q104 70 96 52')+[[40,20,.36],[75,14,.42],[110,22,.36]].map(([x,y,s])=>crown(x,y,s)).join('')+P('r',4,'M62 78Q42 66 40 26M75 78V22M88 78Q108 66 110 28')+P('r',1.7,'M62 78Q58 88 54 96M62 78Q66 88 64 96M75 78V96M75 78Q80 88 82 96M88 78Q92 88 96 96M88 78Q86 88 90 96'),
+    repliegue:()=>gnd+C('M22 74Q26 58 52 60Q75 54 98 60Q124 58 128 74Q104 84 75 80Q46 84 22 74z')+P('x',2.8,'M75 52V10M75 40L54 24M75 40L96 24M75 26L64 10M75 26L86 10')+P('k',6,'M75 96V52')+P('k',3,'M75 74H34M75 70H116')+P('k',1.5,'M60 74l-7 -8M46 74l-7 -7M90 70l7 -8M104 70l7 -7'),
+    cimita:()=>gnd+C('M26 62Q12 48 26 36Q26 20 44 24Q54 8 70 18Q86 6 98 20Q118 16 120 34Q138 44 124 60Q116 76 98 68Q75 78 54 68Q36 76 26 62z')+C('M70 18Q86 6 98 20Q104 32 92 38Q76 40 70 30Q67 24 70 18z','cy')+P('k',5,'M75 96V62')+P('k',2.4,'M75 64L48 44M75 64L102 44M75 60L82 30M48 44L40 34M102 44L110 34'),
+    horq:()=>P('k',5.6,'M52 98V76')+P('k',4.4,'M52 76L32 58M52 76L74 60')+P('k',3.4,'M74 60L64 42M74 60L94 44')+P('k',2.6,'M94 44L86 26M94 44L112 28')+P('k',2,'M112 28L106 12M112 28L126 14')+B(52,76,1)+B(74,60,2)+B(94,44,3)+B(112,28,4),
+    luz:()=>sun+gnd+crown(18,64,.72,'cg')+crown(132,64,.72,'cg')+P('p',4,'M18 96V74M132 96V74')+C('M52 66Q48 56 75 56Q102 56 98 66Q92 80 75 80Q58 80 52 66z','cg')+C('M46 52Q40 24 60 18Q75 6 90 18Q110 24 104 52Q75 60 46 52z','cy')+P('k',5,'M75 96V30M75 52L58 34M75 52L92 34M75 70L60 62M75 70L90 62'),
+    mortal:()=>sun+gnd+crown(75,42,1.25)+P('k',6,'M75 96V62')+P('k',2.6,'M75 62L50 42M75 62L100 42M50 42L36 34M100 42L112 26')+P('x',2.8,'M50 42L56 10M53 26L42 16M100 42L92 6M96 22L104 10M75 58V8M75 32L66 18M75 32L84 18'),
+    ramif:()=>P('k',3.4,'M34 98V8')+tw('k',1.8,34,[[86,26],[70,21],[54,16],[38,11],[24,7]],8)+P('k',1.1,'M50 81l3 -9M18 81l-3 -9M47 65l3 -8M21 65l-3 -8M44 49l2 -7M24 49l-2 -7')+P('p',1,'M70 6V96')+P('k',3,'M94 98V10')+tw('k',1.4,94,[[88,5],[78,5],[68,5],[58,5],[48,5],[38,5],[28,5],[18,5]],3)+P('k',2,'M126 98Q120 60 128 34Q132 20 126 8')+P('k',1.3,'M126 8l-4 -5M126 8l4 -5'),
+    hilo:()=>P('k',5,'M4 20Q75 8 146 20')+[22,40,58,76,94,112,130].map((x,i)=>{ const y=17-(i>1&&i<5?2:0), l=[52,64,58,70,60,66,50][i], s=i%2?1:-1; return P('y',1.7,`M${x} ${y}q${s*7} ${l/3} ${s*1} ${l*.6}t${s*2} ${l*.4}`)+P('l',1.3,`M${x+s*3} ${y+l}l-4 5M${x+s*3} ${y+l}v7M${x+s*3} ${y+l}l4 5`); }).join(''),
+    cortina:()=>P('p',9,'M8 98V0')+P('k',4,'M8 24Q70 10 142 30')+[24,36,48,60,72,84,96,108,120,131].map((x,i)=>{ const y=21-Math.sin(i/9*2.6)*4.4+i*.75, l=[20,34,46,54,56,50,42,32,22,13][i]; return P('y',1.8,`M${x} ${y}V${y+l}`)+P('l',1.1,`M${x} ${y+l*.4}l-4 5M${x} ${y+l*.4}l4 5M${x} ${y+l*.72}l-4 5M${x} ${y+l*.72}l4 5`); }).join(''),
+    flecha:()=>gnd+P('k',4.6,'M75 96V48')+[[92,46],[82,42],[72,38],[62,33],[53,28]].map(([y,l])=>both(75,d=>P('k',2,`M75 ${y}Q${75+d*l*.5} ${y+1} ${75+d*l} ${y-4}`))).join('')+P('y',3.6,'M75 48V4')+[[44,24],[37,20],[30,16],[23,12],[16,8],[10,5]].map(([y,l])=>both(75,d=>P('y',1.9,`M75 ${y}l${d*l} -4`))).join(''),
+    modulo:()=>P('k',3.6,'M6 84L42 66M104 34L142 16')+P('y',4.6,'M42 66L104 34')+P('y',2,'M58 58l-2 -20M74 50l-2 -20M66 54l18 10M84 45l18 9')+'<circle class="d-bud" cx="42" cy="66" r="4.4"/><circle class="d-bud" cx="104" cy="34" r="4.4"/>',
+    contorno:()=>[['M18 20L34 78H2z'],['M56 24Q76 24 74 52Q72 78 56 78Q40 78 38 52Q36 24 56 24z'],['M80 66Q72 56 80 46Q76 32 90 32Q96 22 104 32Q118 32 114 46Q122 56 114 66Q108 80 97 74Q86 80 80 66z'],['M124 60Q120 44 130 40L132 52L138 34Q148 40 146 56L140 60L144 72Q132 78 128 70z']].map(([d])=>C(d)).join('')+P('k',2.6,'M18 90V30M56 90V54M56 58l-9 -14M56 58l9 -14M97 90V60M97 62l-10 -14M97 62l10 -14M135 90V62M135 64l-8 -10')+P('x',1.8,'M135 62V22M135 40l8 -14')+N(15,99,1,8)+N(53,99,2,8)+N(94,99,3,8)+N(132,99,4,8),
+    conteo:()=>gnd+crown(75,43,1.22)+P('k',5,'M75 96V70')+P('p',2.6,'M75 70L54 50M54 50L40 38M54 50L58 32')+P('y',3.6,'M75 70L92 54L88 40L102 30L98 18L108 10')+P('p',2,'M92 54L112 48M88 40L74 30M102 30L118 28M98 18L88 10')+B(75,70,1)+B(92,54,2)+B(88,40,3)+B(102,30,4)+B(98,17,5),
+    fruto:()=>gnd+crown(40,46,.95)+crown(112,46,.95)+P('k',4.4,'M40 96V58M112 96V58')+[[26,48],[34,54],[44,54],[54,48],[40,46],[30,41],[49,41]].map(a=>F(...a)).join('')+[[82,44],[88,32],[98,24],[108,18],[119,22],[130,30],[140,42],[134,52],[122,54],[108,56],[94,54],[100,38],[112,34],[124,42],[106,46],[116,48]].map(a=>F(...a)).join(''),
+    desvia:()=>gnd+P('x',2.4,'M58 46V4')+P('k',6,'M58 96V62')+P('y',5,'M58 62Q58 38 88 38H124')+tip('y',125,38,0)+P('k',1.8,'M58 76l-18 -8M58 68l16 -9M78 40l-4 -15M94 38l3 -16M110 38l3 -14M88 38l4 13M104 38l4 12'),
+    vertic:()=>P('k',4.4,'M36 98V66M36 72L20 56M36 72L52 56M36 66V52')+P('y',3,'M20 56V12M52 56V12M36 52V6')+tip('y',20,11)+tip('y',52,11)+tip('y',36,5)+P('p',1,'M75 8V94')+P('k',4.4,'M114 98V66M114 74L100 58M114 74L128 58')+P('p',2.6,'M100 58Q92 24 84 48M128 58Q136 24 144 48M114 66Q116 24 128 40M108 66Q104 26 96 38'),
+    dupram:()=>P('p',9,'M8 98V0')+P('k',4.6,'M8 50H44')+P('y',3.8,'M44 50L78 30M44 50L78 70')+P('y',2.8,'M78 30L108 18M78 30L108 40M78 70L108 60M78 70L108 82')+P('k',1.3,'M108 18l14 -6M108 18l14 5M108 40l14 -5M108 40l14 6M108 60l14 -6M108 60l14 5M108 82l14 -5M108 82l14 6M20 50l8 -11M20 50l8 11M32 50l7 -9M32 50l7 9'),
+    sorto:()=>P('k',9,'M4 82Q75 74 146 82')+P('r',7,'M75 78V66')+P('r',4,'M75 70V12')+tip('r',75,10)+tw('r',2,75,[[60,28],[48,23],[37,17],[26,11]],8),
+    splagio:()=>P('k',10,'M22 100V0')+P('r',4,'M26 56Q76 50 128 52')+tip('r',129,52,0)+[44,62,80,98,114].map((x,i)=>P('r',1.8,`M${x} ${54-i*.5}l${14-i*1.6} -${18-i*2.6}M${x} ${54-i*.5}l${14-i*1.6} ${18-i*2.6}`)).join(''),
+    copa2:()=>gnd+crown(75,42,1.2,'cd')+P('x',2.4,'M75 50V8M75 34L52 16M75 34L98 16')+P('k',6,'M75 96V50')+C('M46 70Q42 48 60 46Q75 34 90 46Q108 48 104 70Q88 78 75 74Q62 78 46 70z','cr')+P('r',3,'M75 76Q62 74 58 52M75 72Q88 70 92 50M75 62V42')+tip('r',58,51)+tip('r',92,49)+tip('r',75,41),
+    raices:()=>gnd+P('k',4,'M46 96Q42 60 48 4M104 96Q108 60 102 4')+C('M56 90Q50 54 62 34Q75 26 88 34Q100 54 94 90z','cg')+P('r',4,'M96 40Q116 34 118 6')+tip('r',118,5)+P('r',2.4,'M94 42Q82 48 80 66Q78 80 80 95M90 44Q72 52 68 72Q66 84 64 95M80 66Q86 80 90 95M68 72Q74 84 74 95'),
+    polici:()=>P('k',3.6,'M75 98V84')+P('y',3.6,'M75 84V10')+tip('y',75,8)+[84,60,36].map(y=>P('k',1.6,`M69 ${y}h12M69 ${y-2.6}h12`)).join('')+[74,50,26].map(y=>P('l',1.9,`M75 ${y}l-16 -7M75 ${y}l16 -7M75 ${y+5}l-13 1M75 ${y+5}l13 1`)).join('')+P('p',1.4,'M112 84h7V10h-7')+N(100,76,1)+N(100,52,2)+N(100,28,3),
+    inmed:()=>P('k',4,'M40 98V52')+P('y',3.4,'M40 52V10')+tip('y',40,8)+P('l',1.7,'M40 42l-10 -4M40 34l10 -4M40 26l-9 -4M40 18l8 -3')+tw('k',1.8,40,[[88,20],[76,16],[64,12]],7)+P('p',1,'M75 8V94')+P('k',4,'M112 98V52')+P('y',3.4,'M112 52V10')+tip('y',112,8)+tw('y',1.9,112,[[46,18],[36,14],[26,10]],7)+tw('k',1.8,112,[[88,22],[76,19],[64,16]],7),
+  };
+  const G={0:'orto',1:'plagio',2:'ageo',3:'suplente',4:'reit',5:'arcada',6:'tocon',7:'copaori',8:'domin',9:'brotes',10:'desdif',11:'descenso',12:'colonia',13:'repliegue',14:'cimita',15:'horq',16:'luz',17:'mortal',18:'ramif',19:'hilo',20:'cortina',21:'flecha',22:'modulo'};
+  const D={"Contour du houppier":'contorno',"Nombre de fourches maîtresses":'conteo',"Fructification":'fruto',"Mortalité anormale":'mortal',"Déviation horizontale du tronc":'desvia',"Branches verticales et rectilignes":'vertic',"Arcures":'arcada',"Ramification normale et appauvrie":'ramif',"Duplication de branches":'dupram',"Draperies":'cortina',"Suppléants orthotropes":'sorto',"Suppléants plagiotropes":'splagio',"Suppléants agéotropes":'ageo',"Deuxième houppier":'copa2',"Racines internes":'raices',"Dominance apicale":'domin',"Polycyclisme":'polici',"Ramification immédiate":'inmed',"Axes dédifférenciés":'desdif',"Axes en ficelles":'hilo'};
+  const draw=(id,al)=>S[id]?`<svg class="gsvg" viewBox="0 0 150 100" role="img" aria-label="${esc(al)}">${S[id]()}</svg>`:'';
+  return {gloss:(i,al)=>draw(G[i],al), dma:(fr,al)=>draw(D[fr],al), n:Object.keys(S).length};
+})();
 /* ============================================================
    FORMAS ARBORESCENTES Y VITALIDAD — resumen propio
    Fuente leída completa: Drénou C., 2025, La metodología ARCHI, una clave para
@@ -3310,7 +3377,7 @@ function renderForms(){
   el.innerHTML=`<p class="sec-sub">${X('intro')}</p>
     <h3 class="fh">${X('h1')}</h3><div class="procs">${PROC.map(p=>`<div><i class="ap ap-${p[0]}">${p[0]}</i><p><b>${kTx(p[1])}.</b> ${kTx(p[2])}</p></div>`).join('')}</div>
     <h3 class="fh">${X('h2')}</h3><p class="fnote">${X('h2n')}</p>
-    <div class="forms">${FORMS.map(f=>`<div class="form"><div><b>${kTx(f[0])}</b>${f[1]?` <em>${f[1]}</em>`:''}<span>${kTx(f[3])}</span></div><div class="aps">${chips(f[2])}</div></div>`).join('')}</div>
+    <div class="forms">${FORMS.map((f,i)=>`<div class="form"><div class="ffig">${FSVG(i,esc(kTx(f[0])))}</div><div class="fbd"><b>${kTx(f[0])}</b>${f[1]?`<em>${f[1]}</em>`:''}<span>${kTx(f[3])}</span><div class="aps">${chips(f[2])}</div></div></div>`).join('')}</div><p class="note mauth">${t('fm_leg')}</p>
     <h3 class="fh">${X('h3')}</h3><p class="fnote">${X('h3n')}</p>
     <div class="vwrap"><table class="vit"><thead><tr><th></th>${VIT_ST.map(s=>`<th>${stageTr(s)}</th>`).join('')}</tr></thead><tbody>${Object.keys(VIT).map(k=>`<tr><th>${stTr(k).name}</th>${VIT[k].map(v=>`<td class="v${v}">${v?kTx(VIT_L[v]):`<span>${X('imp')}</span>`}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
     <h3 class="fh">${X('h4')}</h3><p class="fnote">${X('h4n')}</p>
@@ -3614,10 +3681,13 @@ function layoutEval(){
   const ks=document.querySelector('#keyStartBtn span'); if(ks) ks.textContent=t(key&&lastResult&&lastResult.clave?'key_redo':'key_start');
   const info=document.getElementById('spInfo');
   if(info){
-    let h=''; if(!sp.none) h=sp.na?t('na_txt'):key?(sp.prox?t('sp_prox'):t('sp_official')):t('sp_none');
+    let h=''; if(!sp.none) h=sp.na?t('na_txt'):sp.chk?t('sp_chk'):key?(sp.prox?t(sp.prox==='forma'?'sp_form':'sp_prox'):t('sp_official')):t('sp_none');
     info.textContent=h; info.className='sp-info '+(sp.none?'hidden':sp.na?'na':key&&!sp.prox?'ok':'mid');
     const more=x=>{ const d=document.createElement('span'); d.className='sp-more'; d.append(...x); info.append(d); };
     if(sp.tip) more([t('tip_'+sp.tip)]);
+    if(sp.caut) more([t('caut_'+sp.caut)]);
+    if(sp.prox==='forma'&&sp.w) more([nkWhy(sp)]);
+    if(sp.troll) more([t('troll_tip')]);
     if(sp.dehesa){ const b=document.createElement('button'); b.type='button'; b.className='sp-btn'; b.textContent=t('sp_dehesa_link'); b.onclick=()=>{ const f=document.getElementById('f-especie'); selectSpecies(sp.dehesa); f.dispatchEvent(new Event('change',{bubbles:true})); }; more([t('sp_dehesa')+' ',b]); }
   }
   const miss=sch?schemaMissing():[]; const ms=document.getElementById('schMissing');
@@ -3628,14 +3698,14 @@ function layoutEval(){
 const qLabel=k=>{ const f=document.querySelector('[data-q="'+k+'"]'); const l=f&&f.closest('.field').querySelector('label'); return l?l.textContent.replace(/\s+/g,' ').trim():k; };
 
 /* selecciona la especie de una ficha; admite los nombres de versiones anteriores */
-const SP_ALIAS={'Pino (carrasco, piñonero, silvestre, laricio, negral, negro)':'Pino (otro)','Picea / abeto rojo':'Pícea / abeto rojo'};
+const SP_ALIAS={'Álamo / Chopo':'Álamo blanco y otros chopos','Pino (carrasco, piñonero, silvestre, laricio, negral, negro)':'Pino (otro)','Picea / abeto rojo':'Pícea / abeto rojo'};
 const spByName=n=>{ n=SP_ALIAS[n]||n; for(const g of SPECIES) for(const it of g.items) if(it.n===n) return it; return null; };
 function selectSpecies(n){ const it=spByName(n); document.getElementById('f-especie').value=it?it.sci+'|'+it.n:''; return it; }
 
 function reopenRecord(id){
   const r=getStore().find(x=>x.id===id); if(!r) return;
   for(const k in ANS) delete ANS[k];
-  editingId=id; selectSpecies(r.especie);
+  editingId=id; const spx=selectSpecies(r.especie); ARC=spx&&spx.chk&&r.clave?[1,1,1,1]:[0,0,0,0];
   const S=(i,v)=>{ document.getElementById(i).value=v==null?'':v; };
   S('f-etiqueta',r.etiqueta); S('f-local',r.local); S('f-fecha',r.fecha); S('f-evaluador',r.evaluador);
   S('f-perim',r.perim); S('f-altura',r.altura); S('f-obs',r.obs); applyProfile();
@@ -3705,8 +3775,12 @@ function runSchema(){
    ======================================================================= */
 let KEYRUN=null;   // {keyId, ans:[…], old:[…]}
 const keyTitle=id=>kTx(KEYS[id].title);
-const viaText=(clave,especie)=>{ if(!clave) return t('via_schema'); const sp=spByName(especie); return t('via_key')+': '+keyTitle(clave.k)+(sp&&sp.prox?' ('+t('via_prox')+')':'')+' — '+(KEYS[clave.k].cite||'Drénou, 2023')+', p. '+KEYS[clave.k].page; };
-function keyForSpecies(sp){ return sp&&sp.key&&own(KEYS,sp.key)?KEYS[sp.key]:null; }
+const viaText=(clave,especie)=>{ if(!clave) return t('via_schema'); const sp=spByName(especie); return t('via_key')+': '+keyTitle(clave.k)+(sp&&(sp.prox||sp.nk)?' ('+t(sp.nk?'via_arch':sp.prox==='forma'?'via_form':'via_prox')+')':'')+' — '+(KEYS[clave.k].cite||'Drénou, 2023')+', p. '+KEYS[clave.k].page; };
+/* especies sin fuente: la clave de robles y haya solo se abre si se cumplen las cuatro comprobaciones */
+let ARC=[0,0,0,0];
+const spKey=sp=>sp?(sp.key||(sp.chk&&ARC.every(Boolean)?'chenes':'')):'';
+const nkMsg=clave=>clave?esc(t('arch_caution')):`<b>${esc(t('analog_nokey'))}</b> ${esc(t('nonkey_caution'))}`;
+function keyForSpecies(sp){ const k=spKey(sp); return k&&own(KEYS,k)?KEYS[k]:null; }
 function openKey(keyId, answers, old){
   if(!own(KEYS,keyId)) return;
   KEYRUN={keyId, ans:(answers||[]).slice(), old:(old||[]).slice()};
@@ -3724,7 +3798,7 @@ function renderKeyNode(){
   document.getElementById('keyCrumb').textContent=keyTitle(KEYRUN.keyId)+' · p. '+key.page+(w.stage&&w.stage!==SP_?' · '+stageTr(w.stage):'');
   document.getElementById('keyStep').textContent=t('key_step')+' '+(i+1);
   const box=document.getElementById('keyBody');
-  box.innerHTML=`<div class="keyq"><p class="keyq-main">${linkifyGloss(esc(kTx(q)))}</p>${q.h?`<p class="keyq-help">${linkifyGloss(esc(kTx(q.h)))}</p>`:''}</div>
+  box.innerHTML=`<div class="keyq"><p class="keyq-main">${linkifyGloss(esc(kTx(q)))}</p>${q.h?`<p class="keyq-help">${linkifyGloss(esc(kTx(q.h)))}</p>`:''}${currentSpecies().troll&&/ort[oó]trop|orthotrop/i.test(kTx(q)+(q.h?kTx(q.h):''))?`<p class="keyq-help troll">${esc(t('troll_tip'))}</p>`:''}</div>
     <div class="keyopts">${['y','n','u'].filter(a=>nd[kIdx[a]]).map(a=>`<button type="button" class="keyopt${a===was?' was':''}${a==='u'?' unk':''}" data-a="${a}">${esc(kTx(KANS[a]))}</button>`).join('')}</div>
     <p class="keyq-fr">${q.t&&LANG!=='fr'?`${esc(t('key_terms'))} <i>${esc(q.t)}</i>. `:''}<a href="${key.pdf}" target="_blank" rel="noopener noreferrer">${esc(t('key_pdf'))}</a></p>`;
   box.scrollTop=0;
@@ -3739,15 +3813,20 @@ function finishKey(w){
 /* abre la clave de la especie; si ya había respuestas, por la última */
 function startKey(){
   const sp=currentSpecies(); if(!keyForSpecies(sp)) return;
-  const c=lastResult&&lastResult.clave; if(c&&c.k===sp.key) openKey(sp.key,c.p.slice(0,-1),c.p); else openKey(sp.key);
+  const c=lastResult&&lastResult.clave; const k=spKey(sp); if(c&&c.k===k) openKey(k,c.p.slice(0,-1),c.p); else openKey(k);
 }
 const pathHTML=(clave,tap)=>{ const rows=pathRows(clave); return !rows.length?'':`<div class="rblock"><h3>${t('r_path')}</h3>${tap?`<p class="path-hint">${t('r_path_hint')}</p>`:''}<ol class="path">${rows.map((r,i)=>`<li><${tap?`button type="button" data-step="${i}"`:'div'} class="pstep"><span>${esc(r[0])}</span><b class="pa-${clave.p[i]}">${esc(r[1])}</b></${tap?'button':'div'}></li>`).join('')}</ol></div>`; };
 
+const keyCardTxt=(sp,key)=>{ document.querySelector('#keyCard .ctx-txt').innerHTML=`<b>${esc(keyTitle(spKey(sp)))}</b> · p. ${key.page}<br>${esc(t('key_card_official').replace('{c}',key.cite||'Drénou, 2023'))}`; };
 function refreshSpeciesContext(){
   const sp=currentSpecies(), key=keyForSpecies(sp);
-  if(sp.na) document.querySelector('#naCard .ctx-txt').textContent=nkNote(sp.n,sp.nkNote)||t('na_txt');
-  if(key){ document.querySelector('#keyCard .ctx-txt').innerHTML=`<b>${esc(keyTitle(sp.key))}</b> · p. ${key.page}<br>${esc(t('key_card_official').replace('{c}',key.cite||'Drénou, 2023'))}`; }
-  if(sp.nk) document.querySelector('#analogCard .ctx-txt').innerHTML=`<b>${esc(t('analog_nokey'))}</b><br>${esc(nkNote(sp.n,sp.nkNote))}`+(LANG==='es'?`<br><span class="ctx-an">${esc(t('analog_route'))}</span> ${esc(sp.nkAnalog||'')}.`:'');
+  if(sp.na) document.querySelector('#naCard .ctx-txt').textContent=nkWhy(sp)||t('na_txt');
+  if(key) keyCardTxt(sp,key);
+  if(sp.nk){ const box=document.querySelector('#analogCard .ctx-txt');
+    box.innerHTML=`<b>${esc(t('analog_nokey'))}</b><br>${nkWhy(sp)}`+(sp.chk?`<div class="arc"><b>${t('ac_title')}</b><span>${t('ac_sub')}</span>${[1,2,3,4].map(i=>`<label><input type="checkbox" data-i="${i-1}"${ARC[i-1]?' checked':''}><span>${t('ac_'+i)}</span></label>`).join('')}<p class="arc-res" aria-live="polite"></p></div>`:'');
+    const res=()=>{ const e=box.querySelector('.arc-res'), k=ARC.every(Boolean); if(e){ e.textContent=t(k?'ac_ok':'ac_no'); e.classList.toggle('ok',k); } };
+    box.querySelectorAll('input').forEach(c=>c.onchange=()=>{ ARC[+c.dataset.i]=c.checked?1:0; res(); if(!ARC.every(Boolean)&&lastResult&&lastResult.clave){ lastResult=null; renderResult(); } schemaOpen=false; const k=keyForSpecies(sp); if(k) keyCardTxt(sp,k); layoutEval(); });
+    res(); }
   layoutEval();
 }
 
@@ -3828,6 +3907,29 @@ Object.assign(I21,{
  models_sub:["Los 23 modelos de Hallé, Oldeman y Tomlinson (1978), con esquemas propios. Clasifican al árbol joven.","The 23 models of Hallé, Oldeman and Tomlinson (1978), with our own diagrams. They classify the young tree.","Les 23 modèles de Hallé, Oldeman et Tomlinson (1978), avec des schémas propres. Ils classent l'arbre jeune.","Die 23 Modelle von Hallé, Oldeman und Tomlinson (1978) mit eigenen Schemata. Sie klassifizieren den jungen Baum."],
  hub_models:["Los 23 modelos, con esquema","The 23 models, with diagrams","Les 23 modèles, avec schéma","Die 23 Modelle mit Schema"],
 });
+/* v24 */
+Object.assign(I21,{
+ nonkey_sub:["Qué hacer cuando tu especie no tiene clave propia.","What to do when your species has no key of its own.","Que faire quand votre espèce n'a pas de clé propre.","Was tun, wenn die Art keinen eigenen Schlüssel hat."],
+ nk_box:["<b>Qué dice la guía (p. 5).</b> Puedes usar la clave de una especie próxima: del mismo género, de la misma familia o de arquitectura parecida. Si no la hay, esquematiza.<br><br><b>Qué no dice.</b> No da una lista de especies próximas. Las propuestas de esta página son nuestras y se apoyan en las 12 formas de Drénou (2025).<br><br><b>Qué cambia.</b> Con clave obtienes un diagnóstico con código; esquematizando, una hipótesis. La guía reserva las claves a quien ha hecho un curso ARCHI.","<b>What the guide says (p. 5).</b> You may use the key of a close species: same genus, same family or similar architecture. If there is none, schematise.<br><br><b>What it does not say.</b> It gives no list of close species. The proposals on this page are ours and rely on Drénou's 12 forms (2025).<br><br><b>What changes.</b> A key gives a coded diagnosis; schematising gives a hypothesis. The guide reserves the keys for people who have taken an ARCHI course.","<b>Ce que dit le guide (p. 5).</b> On peut utiliser la clé d'une espèce proche : même genre, même famille ou architecture proche. À défaut, on schématise.<br><br><b>Ce qu'il ne dit pas.</b> Il ne donne pas de liste d'espèces proches. Les propositions de cette page sont les nôtres et s'appuient sur les 12 formes de Drénou (2025).<br><br><b>Ce qui change.</b> Une clé donne un diagnostic codifié ; la schématisation, une hypothèse. Le guide réserve les clés à ceux qui ont suivi une formation ARCHI.","<b>Was der Leitfaden sagt (S. 5).</b> Man darf den Schlüssel einer nahen Art nutzen: gleiche Gattung, gleiche Familie oder ähnliche Architektur. Sonst schematisieren.<br><br><b>Was er nicht sagt.</b> Er nennt keine Liste naher Arten. Die Vorschläge dieser Seite sind unsere und stützen sich auf Drénous 12 Formen (2025).<br><br><b>Was sich ändert.</b> Ein Schlüssel ergibt eine codierte Diagnose, die Schematisierung eine Hypothese. Der Leitfaden behält die Schlüssel Personen mit ARCHI-Schulung vor."],
+ nk_g_key:["Puedes usar la clave de robles y haya","You may use the oak and beech key","Vous pouvez utiliser la clé chênes et hêtre","Eichen- und Buchenschlüssel nutzbar"], nk_s_key:["Drénou escribe que, de adultos, acaban con la misma forma que el roble común.","Drénou writes that, as adults, they end up with the same form as the pedunculate oak.","Drénou écrit qu'adultes, ils prennent la même forme que le chêne pédonculé.","Drénou schreibt, dass sie adult dieselbe Form wie die Stieleiche annehmen."],
+ nk_g_chk:["Compruébalo en tu árbol","Check it on your tree","À vérifier sur votre arbre","Am Baum prüfen"], nk_s_chk:["No hemos encontrado ninguna fuente que lo confirme. En Evaluar, la app te hace cuatro preguntas y te dice si puedes usar la clave o te toca esquematizar.","We found no source confirming it. In Assess, the app asks four questions and tells you whether you can use the key or should schematise.","Nous n'avons trouvé aucune source qui le confirme. Dans Évaluer, l'app pose quatre questions et indique si la clé est utilisable ou s'il faut schématiser.","Wir fanden keine Quelle, die es bestätigt. Unter Bewerten stellt die App vier Fragen und sagt, ob der Schlüssel nutzbar ist oder schematisiert werden muss."],
+ nk_g_sch:["Esquematiza","Schematise","Schématisez","Schematisieren"], nk_s_sch:["Su forma no coincide con la de ninguna clave que se le pueda aplicar.","Its form does not match any key that could be applied to it.","Sa forme ne correspond à aucune clé applicable.","Ihre Form passt zu keinem anwendbaren Schlüssel."],
+ nk_g_na:["ARCHI no se aplica","ARCHI does not apply","ARCHI ne s'applique pas","ARCHI ist nicht anwendbar"],
+ ph_sp:["Buscar especie…","Search species…","Rechercher une espèce…","Art suchen…"],
+ sp_prox:["Sin clave propia: se usa la de una especie del mismo género, como permite la guía (p. 5).","No key of its own: the key of a species of the same genus is used, as the guide allows (p. 5).","Pas de clé propre : on utilise celle d'une espèce du même genre, comme le permet le guide (p. 5).","Kein eigener Schlüssel: der einer Art derselben Gattung wird verwendet, wie der Leitfaden erlaubt (S. 5)."],
+ sp_form:["Sin clave propia. De adulto tiene la misma forma que el roble (Drénou, 2025): se usa su clave, por arquitectura próxima (guía, p. 5).","No key of its own. As an adult it has the same form as the oak (Drénou, 2025): the oak key is used, by similar architecture (guide, p. 5).","Pas de clé propre. Adulte, il a la même forme que le chêne (Drénou, 2025) : on utilise sa clé, par architecture proche (guide, p. 5).","Kein eigener Schlüssel. Adult hat er dieselbe Form wie die Eiche (Drénou, 2025): deren Schlüssel wird wegen ähnlicher Architektur verwendet (Leitfaden, S. 5)."],
+ sp_chk:["Sin clave ARCHI. Responde a las cuatro comprobaciones de abajo.","No ARCHI key. Answer the four checks below.","Pas de clé ARCHI. Répondez aux quatre vérifications ci-dessous.","Kein ARCHI-Schlüssel. Die vier Prüffragen unten beantworten."],
+ via_prox:["por proximidad: mismo género","by proximity: same genus","par proximité : même genre","wegen Nähe: gleiche Gattung"], via_form:["por proximidad: misma forma adulta, Drénou 2025","by proximity: same adult form, Drénou 2025","par proximité : même forme adulte, Drénou 2025","wegen Nähe: gleiche adulte Form, Drénou 2025"], via_arch:["por arquitectura próxima, a criterio del evaluador","by similar architecture, at the assessor's judgement","par architecture proche, selon l'évaluateur","wegen ähnlicher Architektur, nach Ermessen des Bewerters"],
+ troll_tip:["En esta especie, donde la clave dice «suplentes ortótropos», busca suplentes verticales (guía, p. 24).","In this species, where the key says 'orthotropic substitute shoots', look for vertical substitute shoots (guide, p. 24).","Chez cette espèce, là où la clé dit « suppléants orthotropes », chercher des suppléants verticaux (guide, p. 24).","Bei dieser Art statt „orthotroper Ersatztriebe“ auf senkrechte Ersatztriebe achten (Leitfaden, S. 24)."],
+ caut_pinea:["Ojo: Drénou (2025) pone este pino en otra forma. No tumba el tronco ni acaba en meseta, como los pinos de la clave. Toma el estadio con cautela.","Note: Drénou (2025) places this pine in another form. Its trunk does not bend over and it does not end as a plateau, unlike the pines of the key. Treat the stage with caution.","Attention : Drénou (2025) place ce pin dans une autre forme. Son tronc ne se couche pas et il ne finit pas en plateau, contrairement aux pins de la clé. Stade à prendre avec prudence.","Achtung: Drénou (2025) ordnet diese Kiefer einer anderen Form zu. Der Stamm legt sich nicht um und sie endet nicht als Plateau, anders als die Kiefern des Schlüssels. Stadium mit Vorsicht deuten."],
+ ac_title:["¿Tu árbol se parece a un roble adulto?","Does your tree resemble an adult oak?","Votre arbre ressemble-t-il à un chêne adulte ?","Ähnelt der Baum einer adulten Eiche?"], ac_sub:["Marca lo que se cumpla. Las cuatro salen de la clave oficial y de la tabla de Drénou (2025); reunirlas así es una propuesta de esta app.","Tick what applies. The four come from the official key and Drénou's table (2025); combining them this way is this app's proposal.","Cochez ce qui est vrai. Les quatre viennent de la clé officielle et du tableau de Drénou (2025) ; les réunir ainsi est une proposition de cette app.","Zutreffendes ankreuzen. Die vier stammen aus dem offiziellen Schlüssel und Drénous Tabelle (2025); die Kombination ist ein Vorschlag dieser App."],
+ ac_1:["Es adulto o mayor, y su forma es libre o semilibre.","It is adult or older, and its form is free or semi-free.","Il est adulte ou plus âgé, de forme libre ou semi-libre.","Er ist adult oder älter, mit freier oder halbfreier Form."], ac_2:["El tronco se divide en ramas maestras que forman horquillas.","The trunk divides into main limbs that form forks.","Le tronc se divise en branches maîtresses formant des fourches.","Der Stamm teilt sich in Hauptäste, die Gabeln bilden."], ac_3:["Echa brotes verticales nuevos en el tronco o las ramas cuando lo podan o sufre.","It produces new upright shoots on the trunk or branches when pruned or stressed.","Il émet de nouvelles pousses verticales sur le tronc ou les branches après taille ou stress.","Er bildet nach Schnitt oder Stress neue aufrechte Triebe an Stamm oder Ästen."], ac_4:["Ni el tronco se tumba ni la copa acaba en meseta.","The trunk does not bend over and the crown does not end as a plateau.","Le tronc ne se couche pas et le houppier ne finit pas en plateau.","Der Stamm legt sich nicht um, und die Krone endet nicht als Plateau."],
+ ac_ok:["Se cumplen las cuatro. Puedes usar la clave de robles y haya. En la ficha quedará escrito que es por arquitectura próxima y a tu criterio.","All four apply. You may use the oak and beech key. The record will state that it is by similar architecture and at your judgement.","Les quatre sont remplies. Vous pouvez utiliser la clé chênes et hêtre. La fiche indiquera que c'est par architecture proche et selon votre jugement.","Alle vier treffen zu. Der Eichen- und Buchenschlüssel ist nutzbar. Im Eintrag steht, dass dies wegen ähnlicher Architektur und nach Ihrem Ermessen erfolgt."], ac_no:["Si falta alguna, no uses la clave: esquematiza aquí debajo.","If any is missing, do not use the key: schematise below.","S'il en manque une, n'utilisez pas la clé : schématisez ci-dessous.","Fehlt eine, den Schlüssel nicht nutzen: unten schematisieren."],
+ arch_caution:["Clave usada por arquitectura próxima, a criterio del evaluador. No hay ninguna fuente publicada que la avale para esta especie: tómalo como orientación.","Key used by similar architecture, at the assessor's judgement. No published source supports it for this species: treat it as guidance.","Clé utilisée par architecture proche, selon l'évaluateur. Aucune source publiée ne la valide pour cette espèce : à titre indicatif.","Schlüssel wegen ähnlicher Architektur nach Ermessen des Bewerters genutzt. Keine veröffentlichte Quelle bestätigt ihn für diese Art: nur als Orientierung."],
+ dl_k:["Lo que el árbol construye","What the tree builds","Ce que l'arbre construit","Was der Baum aufbaut"], dl_r:["Suplentes: cómo reacciona","Substitute shoots: how it reacts","Suppléants : sa réaction","Ersatztriebe: wie er reagiert"], dl_x:["Muerto o perdido","Dead or lost","Mort ou perdu","Tot oder verloren"], dl_y:["Lo que nombra el término","What the term names","Ce que nomme le terme","Was der Begriff benennt"],
+ dl_auth:["Dibujos propios de esta app, hechos a partir de las definiciones. El negro y el rojo siguen el código de la guía (p. 8) para las imágenes n.º 1 y n.º 2.","This app's own drawings, made from the definitions. Black and red follow the guide's code (p. 8) for images no. 1 and no. 2.","Dessins propres à cette app, réalisés à partir des définitions. Le noir et le rouge suivent le code du guide (p. 8) pour les images n° 1 et n° 2.","Eigene Zeichnungen dieser App nach den Definitionen. Schwarz und Rot folgen dem Code des Leitfadens (S. 8) für Bild Nr. 1 und Nr. 2."],
+ fm_leg:["El color de cada trazo es el de su etiqueta. Dibujos propios, hechos a partir de la tabla de Drénou (2025).","Each stroke has the colour of its label. Our own drawings, made from Drénou's table (2025).","Chaque trait a la couleur de son étiquette. Dessins propres, d'après le tableau de Drénou (2025).","Jeder Strich hat die Farbe seines Etiketts. Eigene Zeichnungen nach Drénous Tabelle (2025)."],
+});
 for(const k in I21) for(const l in LX) T[l][k]=I21[k][LX[l]];
 
 /* nombres comunes de las especies: castellano → [inglés, francés, alemán] */
@@ -3839,17 +3941,7 @@ const SPN={"Plátano de sombra":["London plane","Platane commun","Platane"],"Enc
 "Jacarandá":["Jacaranda","Jacaranda","Jacaranda"],"Naranjo amargo":["Bitter orange","Bigaradier","Bitterorange"],"Almez / Lironero":["Hackberry","Micocoulier","Zürgelbaum"],"Olmo":["Elm","Orme","Ulme"],"Tilo":["Lime","Tilleul","Linde"],"Sófora / Acacia del Japón":["Pagoda tree","Sophora du Japon","Schnurbaum"],"Castaño de Indias":["Horse chestnut","Marronnier d'Inde","Rosskastanie"],"Tipuana / Palo rosa":["Tipu tree","Tipuana","Tipubaum"],"Braquiquito":["Kurrajong","Brachychiton","Flaschenbaum"],"Melia / Cinamomo":["Chinaberry","Mélia","Zedrachbaum"],"Catalpa":["Catalpa","Catalpa","Trompetenbaum"],"Falsa acacia / Robinia":["Black locust","Robinier","Robinie"],"Acacia de tres espinas":["Honey locust","Févier d'Amérique","Gleditschie"],"Fresno":["Ash","Frêne","Esche"],"Arce":["Maple","Érable","Ahorn"],"Álamo / Chopo":["Poplar","Peuplier","Pappel"],"Sauce":["Willow","Saule","Weide"],"Morera":["Mulberry","Mûrier","Maulbeerbaum"],"Ficus / Higuera de Bahía":["Moreton Bay fig / Ficus","Ficus","Großblättrige Feige / Ficus"],"Olivo (ornamental)":["Olive (ornamental)","Olivier (ornement)","Olivenbaum (Zier)"],"Ginkgo":["Ginkgo","Ginkgo","Ginkgo"],"Liquidámbar":["Sweetgum","Copalme d'Amérique","Amberbaum"],"Árbol del amor":["Judas tree","Arbre de Judée","Judasbaum"],"Júpiter / crespón":["Crape myrtle","Lilas des Indes","Kreppmyrte"],"Jabonero de China":["Golden rain tree","Savonnier","Blasenesche"],"Paulonia":["Foxglove tree","Paulownia","Blauglockenbaum"],"Acacia de Constantinopla":["Silk tree","Arbre à soie","Seidenbaum"],"Falso pimentero":["Pepper tree","Faux-poivrier","Pfefferbaum"],"Aligustre del Japón":["Glossy privet","Troène luisant","Glänzender Liguster"],"Magnolio":["Southern magnolia","Magnolia à grandes fleurs","Immergrüne Magnolie"],"Algarrobo":["Carob","Caroubier","Johannisbrotbaum"],"Ailanto":["Tree of heaven","Ailante","Götterbaum"],"Eucalipto":["Eucalyptus","Eucalyptus","Eukalyptus"],"Grevillea":["Silky oak","Grévillée","Silbereiche"],"Ombú / bella sombra":["Ombu","Belombra","Ombubaum"],"Cipreses / Tuyas":["Cypresses / Thujas","Cyprès / Thuyas","Zypressen / Lebensbäume"],"Palmeras (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)":["Palms (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)","Palmiers (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)","Palmen (Phoenix, Washingtonia, Chamaerops, Trachycarpus…)"],"Drago, Yuca, Cica":["Dragon tree, yucca, cycad","Dragonnier, yucca, cycas","Drachenbaum, Yucca, Palmfarn"],
 "Frondosas con clave ARCHI":["Broadleaves with an ARCHI key","Feuillus avec clé ARCHI","Laubbäume mit ARCHI-Schlüssel"],"Coníferas con clave ARCHI":["Conifers with an ARCHI key","Conifères avec clé ARCHI","Nadelbäume mit ARCHI-Schlüssel"],"Con la clave de una especie próxima":["With the key of a close species","Avec la clé d'une espèce proche","Mit dem Schlüssel einer nahen Art"],"Otras, sin clave":["Others, without a key","Autres, sans clé","Andere, ohne Schlüssel"],"Ornamentales sin clave ARCHI":["Ornamentals without an ARCHI key","Ornementaux sans clé ARCHI","Ziergehölze ohne ARCHI-Schlüssel"],"No evaluables con ARCHI":["Not assessable with ARCHI","Non évaluables avec ARCHI","Mit ARCHI nicht bewertbar"]};
 const spName=n=>LANG==='es'||!own(SPN,n)?n:SPN[n][LX[LANG]-1];
-/* notas de las especies sin clave en los demás idiomas, por tipo de árbol */
-const NKT={
- troll:[["Almez","Olmo","Tilo","Sófora"],"Troll's model: the trunk is built from stacked horizontal axes. In image no. 2, look for vertical substitute shoots.","Modèle de Troll : le tronc s'édifie par empilement d'axes horizontaux. Dans l'image n° 2, chercher les suppléants verticaux.","Troll-Modell: der Stamm entsteht aus gestapelten waagerechten Achsen. In Bild Nr. 2 auf senkrechte Ersatztriebe achten."],
- colonia:[["Falsa acacia","Ailanto","Eucalipto","Ficus","Álamo","Sauce","Paulonia"],"It resprouts strongly. Watch for internal roots and suckers: it may behave as a colony.","Rejette vigoureusement. Surveiller racines internes et drageons : peut se comporter en colonie.","Treibt stark aus. Auf innere Wurzeln und Ausläufer achten: kann sich wie eine Kolonie verhalten."],
- perenne:[["Naranjo","Olivo","Aligustre","Magnolio","Algarrobo","Falso pimentero"],"Evergreen with a dense crown: look at the branching from inside and at several points.","Persistant à houppier dense : observer la ramification de l'intérieur et en plusieurs points.","Immergrün mit dichter Krone: Verzweigung von innen und an mehreren Stellen ansehen."],
- conif:[["Cipreses"],"Schematise with conifer terms.","Schématiser avec les termes des conifères.","Mit den Begriffen der Nadelbäume schematisieren."],
- ombu:[["Ombú"],"Atypical growth, without true wood. Use the result only as a guide.","Croissance atypique, sans vrai bois. Ne prendre le résultat qu'à titre indicatif.","Untypisches Wachstum ohne echtes Holz. Ergebnis nur als Orientierung nutzen."],
- na:[["Palmeras","Drago"],"ARCHI does not apply: these plants do not have the branched architecture that the method reads.","ARCHI ne s'applique pas : ces plantes n'ont pas l'architecture ramifiée que lit la méthode.","ARCHI ist nicht anwendbar: diese Pflanzen haben nicht die verzweigte Architektur, die die Methode liest."],
-};
-const NKG=["No key of its own: schematise the tree with images no. 1 and no. 2.","Pas de clé propre : schématiser l'arbre avec les images n° 1 et n° 2.","Kein eigener Schlüssel: den Baum mit den Bildern Nr. 1 und Nr. 2 schematisieren."];
-const nkNote=(n,es)=>{ if(LANG==='es') return es; const g=Object.values(NKT).find(x=>x[0].some(p=>n.startsWith(p))), i=LX[LANG]-1; return g?g[i+1]:NKG[i]; };
+Object.assign(SPN,{"Nogal":["Walnut","Noyer","Walnuss"],"Álamo negro / chopo":["Black poplar","Peuplier noir","Schwarzpappel"],"Álamo blanco y otros chopos":["White and other poplars","Peuplier blanc et autres","Silber- und andere Pappeln"],"Chopo lombardo":["Lombardy poplar","Peuplier d'Italie","Pyramidenpappel"],"Cerezo silvestre":["Wild cherry","Merisier","Vogelkirsche"],"Tejo":["Yew","If","Eibe"],"Flamboyán":["Flame tree","Flamboyant","Flammenbaum"],"Araucaria":["Araucaria","Araucaria","Araukarie"],"Secuoya gigante":["Giant sequoia","Séquoia géant","Riesenmammutbaum"]});
 
 
 /* ---- arranque ---- */
@@ -3930,7 +4022,7 @@ function saveProfile(){
   if(typeof renderInicio==='function') renderInicio();
   if(typeof toast==='function') toast(t('prof_saved'));
 }
-const APP_VERSION='v23';
+const APP_VERSION='v24';
 (function wireV18(){
   document.querySelectorAll('.app-ver').forEach(e=>{ e.textContent='ARCHI '+APP_VERSION; });
   const on=(id,fn)=>{ const e=document.getElementById(id); if(e) e.onclick=fn; };
